@@ -10,16 +10,10 @@ expect view 12
 tap HOME
 expect view 2
 expect fxpage 0
-# HOME again = GLOBAL; leave; HOME = GLOBAL
-tap HOME
-expect view 10
-tap LFO
-tap HOME
-expect view 10
-# HOME = MIX 2 (cycle), leave, HOME = MIX 2
+# wip755: HOME again = MIX 2 (the HOME cycle has two pages now, GLOBAL moved to GLO / MEMORY); leave; HOME = MIX 2
 tap HOME
 expect view 8
-tap ENV
+tap LFO
 tap HOME
 expect view 8
 # FX, FX = SENDS; leave; FX = SENDS
@@ -71,3 +65,22 @@ tap GLO
 tap ENV
 tap GLO
 expect view 4
+# wip755: GLOBAL is MEMORY's 2nd page: from the settings list GLO x4 = MEMORY, ALGORITHM right = GLOBAL; leave; GLO comes back to GLOBAL; ALGORITHM left = MEMORY; HOME on MEMORY goes back to the page before it
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+turn ALGO 1
+wait 100
+expect view 10
+tap ENV
+tap GLO
+expect view 10
+turn ALGO -1
+wait 100
+expect view 4
+tap ENV
+tap GLO
+expect view 4
+tap HOME
+expect view 12

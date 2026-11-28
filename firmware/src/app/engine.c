@@ -368,6 +368,7 @@ void engine_apply_sound(const sound_t *s)
     for (v = 0; v < TN_VOICES; v++) {                              /* wip289: the shelving cuts */
         engine_set(T_909, v, TN_POT_LOSH, s->v[T_909][SH_LO_ROW][v]);
         engine_set(T_909, v, TN_POT_HISH, 127 - s->v[T_909][SH_HI_ROW][v]);
+        engine_set(T_909, v, TN_POT_CSND, s->v[T_909][CHO_ROW][v]);   /* wip739: the track's chorus send */
     }
     engine_set(T_MST, 0, MST_COMP1, s->v[T_MST][0][MST_COMP1]);   /* the macros first: the pots they set */
     engine_set(T_MST, 0, MST_FTYPE, s->v[T_MST][0][MST_FTYPE]);
@@ -395,6 +396,7 @@ int engine_last_note(void) { return tn_last_semis; }   /* host tests */
 void engine_tonic_choke(int mask) { cq_put(C_TNCHOKE, (uint32_t)(mask & 0xFF), 0, 0); }   /* wip328 */
 void engine_tonic_sidechain(int input, int intensity, int mask) { cq_put(C_TNSC, (uint32_t)(input & 7), (uint32_t)(intensity < 0 ? 0 : intensity > 127 ? 127 : intensity), (uint32_t)(mask & 0xFF)); }   /* wip348 */
 int engine_tonic_duck(void) { return tonic_duck_peak(&tn); }   /* wip352 */
+int engine_tonic_sc_level(void) { return tonic_sc_level(&tn); }   /* wip731: the SIDECHAIN page's input meter */
 void engine_brk_live(int key, int down) { cq_put(C_BRK, (uint32_t)key, (uint32_t)(down != 0), 0); }
 
 /* ------------------------------------------------------- sequencer sink --- */
@@ -674,7 +676,12 @@ volatile uint32_t eng_dbg_wait, eng_dbg_nsub;  /* 24 MHz ticks waiting for core 
 
 /* the mix of one stretch between two events: dry left and right, the reverb and delay sends;
  * kbuf the break's, mono the 909's kit send */
-static float dry_l[256], dry_r[256], rev[256], dly[256], kbuf[256], mono[256];
+static float dry_l[256], dry_r[256], rev[256], dly[256], cho[256];   /* cho (wip739): the tracks' chorus sends */
+/* wip740 (RAM was full: 1 KB cho overflowed .bss by 968 B, and the pool wants 8 KB spare): the break's buffer and the
+ * 909's mono kit send are not arrays of their own any more; they borrow the stretch's two OUTPUT buffers, which
+ * fxbus_process_st only writes at the very end, after both are finished with (kbuf = out_l, mono = out_r; set at the
+ * top of render_sub, before the second core starts). Same numbers, 2 KB less RAM. */
+static float *kbuf;
 
 /* a glide applied in place to a buffer that started at zero: buf * c is 0 + buf * c exactly, so this
  * is add_glide(zeros, buf) to the bit (the same steps of c) */
@@ -725,13 +732,16 @@ __attribute__((noinline)) static void kit_sends(int b, const float *m, uint32_t 
 static void render_sub(float *out_l, float *out_r, uint32_t n)
 {
     uint32_t arg = n & 0xFFu, i, pt;
-    int on2 = plat_cpu2_run(core2_job, arg | 0x100u);
+    float *mono = out_r;                                  /* wip740: scratch, see kbuf */
+    int on2;
+    kbuf = out_l;
+    on2 = plat_cpu2_run(core2_job, arg | 0x100u);
     for (i = 0; i < n; i++)
-        dry_l[i] = dry_r[i] = rev[i] = dly[i] = 0.0f;
+        dry_l[i] = dry_r[i] = rev[i] = dly[i] = cho[i] = 0.0f;
     {   /* the Tonic drums, straight into the mix: L and R (it has no sends of its own; the part's sends take the kit) */
         PROF_T(p9);
         if (tonic_active(&tn)) {
-            tonic_render_sends(&tn, dry_l, dry_r, rev, dly, mix_level[PART_909], (int)n);   /* wip242: and each track's own reverb / delay sends */
+            tonic_render_sends(&tn, dry_l, dry_r, rev, dly, cho, mix_level[PART_909], (int)n);   /* wip242: and each track's own reverb / delay sends */
             mix_targets(PART_909, mix_level[PART_909]);
             for (i = 0; i < n; i++)                       /* the kit send: the whole machine, both sides */
                 mono[i] = (dry_l[i] + dry_r[i]) * 0.5f;   /* (centred: L exactly) */
@@ -769,9 +779,14 @@ static void render_sub(float *out_l, float *out_r, uint32_t n)
     }
     {
         PROF_T(pf);
-        fxbus_process_st(&fx, dry_l, dry_r, rev, dly, out_l, out_r, (int)n);
+        fxbus_process_st(&fx, dry_l, dry_r, rev, dly, cho, out_l, out_r, (int)n);
         PROF_ADD(PR_FX, pf);
     }
+}
+
+void engine_set_chorus(int value)
+{
+    fxbus_set_chorus(&fx, value);                         /* wip735 */
 }
 
 void engine_render(int32_t *out_lr, uint32_t n)

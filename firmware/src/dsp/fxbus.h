@@ -28,6 +28,7 @@
 #define FX_RV_COMB_TOTAL (1116 + 1188 + 1277 + 1356)
 #define FX_RV_AP_TOTAL (556 + 441)
 #define FX_RV_APR_TOTAL (579 + 457)   /* X0X: the right side's allpasses */
+#define FX_CHO_LEN 512                /* wip743: the chorus line, int16 (the same 1 KB as the old float line of 256): 11.6 ms at 44.1 kHz */
 
 enum { FX_VOLUME, FX_DIST, FX_DRIVE, FX_COMP,
        FX_RV_DECAY, FX_RV_TONE, FX_RV_HPF, FX_RV_LEVEL,
@@ -55,6 +56,14 @@ struct fxbus {
     float dcur, lp, tape_hp;
     uint32_t wow_ph, flut_ph;
     int32_t dl_ping;                  /* X0X: ping-pong, a second tap at twice the time */
+    /* wip743: CHORUS, the 3rd send = the Signalsmith Basics chorus (MIT, see fxbus.c): six taps of one line, one
+     * slow LFO, a different phase per tap, rotating stereo weights. Fixed depth / detune / stereo for now. The line
+     * is int16 (scale FX_CHO_SC) so it is the same 1 KB as the old chorus. The send is the master amount; each
+     * track's own send arrives on the cho bus. */
+    float cho_send, cho_cur;          /* the target (0 .. 1) and the smoothed value (no zipper noise) */
+    int16_t cho_buf[FX_CHO_LEN];
+    int32_t cho_w, cho_quiet;
+    uint32_t cho_ph, cho_ph2;         /* the main LFO phase and the (slower) stereo phase, 2^32 = one turn */
     /* master */
     float drive, volume, comp;
     int32_t dist_mode;
@@ -72,8 +81,9 @@ void fxbus_set_bpm(fxbus_t *f, float bpm);
 void fxbus_process(fxbus_t *f, const float *dry, const float *rev, const float *dly, float *out, int n);
 /* X0X stereo: dry in L / R, the sends mono; with everything centred and no reverb, out_l and out_r
  * are fxbus_process's out exactly */
-void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
+void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly, const float *cho,
                       float *out_l, float *out_r, int n);
+void fxbus_set_chorus(fxbus_t *f, int value);      /* wip735: the chorus send, 0 .. 127 (0 = off, no cost) */
 int fxbus_nparams(void);
 const x0x_param_t *fxbus_param(int i);
 void fxbus_set(fxbus_t *f, int i, int value);

@@ -1,0 +1,55 @@
+# wip751: on the SIDECHAIN page K3 does nothing, K4 = THRESHOLD too (turning K4 on SENDS jumps there, so it must keep working): K4 +2 = scint 80 -> 78.
+# wip732: SENDS = K1 reverb, K2 delay, K3 CHORUS (placeholder), K4 THRESHOLD; the input selector is only on the SIDECHAIN page.
+# wip731: the SIDECHAIN page in his skin RESPONDS: K1 = THRESHOLD, K2 = INPUT (the same two commands as K3 / K4 of the SENDS page), K3 / K4 do nothing there;
+# the threshold channel shows the live level of the input track (purple), so the threshold can be set against it.
+# Track 1 = the input (hits on steps 1 and 9), track 2 ducked.
+palette 6
+wait 300
+tapkey b0
+tapkey w0
+tapkey w8
+tap FX
+tap FX
+turn ALGO 1
+wait 100
+expect dck 1
+tapkey b1
+expect scmask 2
+turn K1 -80 80
+wait 50
+expect scint 80
+turn K2 3 80
+wait 50
+expect scin 3
+turn K3 -20 80
+turn K4 2 80
+wait 50
+expect scint 78
+expect scin 3
+turn K2 -3 80
+wait 50
+expect scin 0
+shot sc_knobs_idle.png
+tap PLAY
+wait 90
+shot sc_knobs_hit_a.png
+wait 60
+shot sc_knobs_hit_b.png
+wait 60
+shot sc_knobs_hit_c.png
+wait 300
+expect sclevel >-900
+tap PLAY
+wait 600
+turn ALGO -1
+expect dck 0
+turn K3 -20 80
+wait 50
+expect scint 78
+wait 900
+shot sc_sends_chorus.png
+turn K4 -20 80
+wait 50
+expect scint 98
+wait 900
+shot sc_sends_thr.png

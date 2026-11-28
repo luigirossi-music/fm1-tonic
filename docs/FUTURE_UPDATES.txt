@@ -7,5 +7,5 @@
 # Keep the " | " (a space, a bar, a space) between the title and the text.
 
 NEROTONIC | a dark skin: every colour stays, the labels turn white and the light grey background turns black.
-CHORUS | a new effect with one amount knob and an animated icon: blue diamonds that open to the left and right as the chorus grows.
+CHORUS SETTINGS | a second chorus page for the speed, the depth and the width of the chorus (today they are fixed).
 Knob zoom: yes / 25 % / no | the ZOOM KNOB setting gets a middle choice: 25 % makes the knob you turn only a little bigger instead of filling the screen.

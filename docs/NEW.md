@@ -2,6 +2,11 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.8i · 28 November 2026
+
+- DONE (wip755, firmware 1.8i) **GLOBAL page moved.** GLOBAL (RATE, SWING, FILL RATE, TEMPO) is now the second page of GLO > MEMORY: turn ALGORITHM right on MEMORY, left to go back. HOME has two pages, MIX 2 and PERFORM.
+- DONE (wip760, firmware 1.8i) **MEMORY page: new look.** GLO > MEMORY in the GRIGIOTONIC theme is a pill that fills with blue as the project memory fills; the percentage sits on the fill, a purple line marks 90 %, from 90 % the pill turns purple with NEARLY FULL (FULL at 100 %). The other themes keep the old bucket.
+
 ## FM1 Tonic 1.8h · 26 November 2026
 
 - DONE (wip722, firmware 1.8h) **TRIG % only while the step is held.** The big TRIG % / TRIG CONDITION screen is gone the moment you let go of the step (it used to stay about a second).

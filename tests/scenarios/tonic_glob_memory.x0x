@@ -1,0 +1,43 @@
+# wip755: GLOBAL (RATE / SWING / FILL RATE / TEMPO) is the 2nd page of the GLO MEMORY page: GLO x4 = MEMORY, ALGORITHM right = GLOBAL (the triangle shows on both),
+# ALGORITHM left = back to MEMORY; HOME no longer has a GLOBAL page (MIX PAGE 2 <-> PERFORM only); the GLO button does not stop on GLOBAL in its cycle.
+palette 6
+wait 300
+tap HOME
+expect view 8
+tap HOME
+expect view 2
+expect fxpage 0
+tap HOME
+expect view 8
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+wait 100
+expect view 4
+shot glob_mem_page.png
+wait 130
+shot glob_mem_page2.png
+wait 130
+shot glob_mem_page3.png
+turn ALGO -1
+wait 50
+expect view 4
+turn ALGO 1
+wait 100
+expect view 10
+shot glob_mem_global.png
+wait 130
+shot glob_mem_global2.png
+wait 130
+shot glob_mem_global3.png
+turn K2 10 80
+wait 50
+expect swing 10
+turn ALGO -1
+wait 100
+expect view 4
+tap GLO
+expect view 4
+tap GLO
+expect view 15

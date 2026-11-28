@@ -67,8 +67,6 @@ h1 { font: 700 2.6rem/1.1 "Barlow Semi Condensed", "Barlow", sans-serif; margin:
 .ways strong { font: 600 1.25rem "Barlow Semi Condensed", "Barlow", sans-serif; color: var(--accent); display: block; }
 .ways span { color: var(--muted); font-size: .95rem; }
 p.small { color: var(--muted); font-size: .9rem; }
-.video { position: relative; aspect-ratio: 16 / 9; max-width: 100%; margin: 1.5rem 0; border-radius: 6px; overflow: hidden; background: #000; }
-.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 a { color: var(--accent); }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
@@ -79,8 +77,6 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <p class="lede">Groovebox firmware for the M-VAVE FM-1. A 909, an 808, two 303s with the TB-3PO
 line generator, and a breakbeat player, all running at once, with patterns, a song mode and
 recorded knob moves.</p>
-<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/cZLYrZaLDUk" title="Tonic running on the FM-1"
-  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>
 <div class="status">FM1 Tonic installs and uninstalls the way Felucca does, and the installer can put M-VAVE's own firmware back. Installing is
 at your own risk.</div>
 <nav class="ways" aria-label="Get Tonic">

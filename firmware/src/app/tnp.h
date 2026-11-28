@@ -21,7 +21,7 @@
 #define TNP_NPAT_MAX 16u
 #define TNP_SIZE(npat) (TNP_HDR + 8u * TNP_VOICE + (npat) * TNP_PAT)
 #define TNP_NAME_LEN 24u
-#define TNP_NPAT_SAVE 16u           /* wip651: SAVE AS keeps patterns 1-16 (was 1-8 only: patterns 9-16 were lost in a slot); 392 + 16 x 196 + 112 (TFX3) = 3640 bytes < PLAT_STORE_MAX 3840 */
+#define TNP_NPAT_SAVE 16u           /* wip651: SAVE AS keeps patterns 1-16 (was 1-8 only: patterns 9-16 were lost in a slot); 392 + 16 x 196 + 121 (TFX4) = 3649 bytes < PLAT_STORE_MAX 3840 */
 #define TNP_NPAT_LOAD 16u           /* wip651: the firmware loads patterns 1-16 (a file's others are not loaded, 17-32 stay empty); the CHAIN flags only count on 1-8 (NPAT_TONIC) */
 
 /* wip227: OPTIONAL TRAILER after the patterns (a preset made by SAVE AS has it; a Microtonic conversion and the factory presets do not): the
@@ -39,3 +39,7 @@
  * Total TNP_SIZE(npat) + TNP_FX3_LEN. SAVE AS writes this one; TFX2, TFX1 and no trailer still load (no shelving cut then). */
 #define TNP_FX3_TAG "TFX3"
 #define TNP_FX3_LEN 112u
+/* wip736: "TFX4" = TFX3 + the CHORUS: 112 the master chorus send (0-127), 113..120 the 8 tracks' own chorus sends (RESERVED, written 0 until the per-track chorus
+ * send is built). Total TNP_SIZE(npat) + TNP_FX4_LEN. SAVE AS writes this one; TFX3, TFX2, TFX1 and no trailer still load (no chorus then). */
+#define TNP_FX4_TAG "TFX4"
+#define TNP_FX4_LEN 121u

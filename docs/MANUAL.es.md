@@ -135,7 +135,7 @@ Excepciones: en PERFORM, MUTE / SOLO, en la página de patterns y en el mixer GL
 | SEQ | Knobs, SELECT, ALGORITHM, {o:FILL + SEQ} | Ver la tabla de SEQ en el capítulo 3. |
 | GLO > VEL | {r:FUNC + knob 4} | Un sonido aleatorio nuevo para la pista seleccionada. |
 | SEL | {r:FUNC + knob 4} | Un sonido aleatorio nuevo para TODAS las pistas. |
-| GLOBAL (HOME, 3ª pulsación) | Knob 4 (o HOME mantenido + SELECT) | El tempo. |
+| GLOBAL (GLO > MEMORY, ALGORITHM a la derecha) | Knob 4 (o HOME mantenido + SELECT) | El tempo. |
 
 ## 2. Ruta de la señal
 
@@ -169,14 +169,13 @@ El sidechain es un compresor con una entrada lateral: escucha la pista de entrad
 
 ### HOME
 
-Pulsar = MIX 2 → PERFORM → GLOBAL → MIX 2. Mantener = DELAY.
+Pulsar = MIX 2 → PERFORM → MIX 2. Mantener = DELAY.
 
 | Página | Knob 1 · 2 · 3 · 4 | También en esta página |
 |---|---|---|
 | **MIX 2** | LEVEL · PAN · LOW CUT (20-663 Hz, nunca apagado) · HIGH CUT (de 20 kHz a 1 kHz) | Los dos cuts están en gris en classic. |
 | **PERFORM** (2ª pulsación) | REVERB D/W · DELAY D/W (0-100 %, 0 al encender) · MASTER LOW CUT (20-663 Hz) · ALL FX (derecha activado, izquierda desactivado) | El número grande es el pattern que suena. Cuando hay un pattern en cola, una caja morada que dice PATTERN n (el que viene) parpadea encima. SELECT: las páginas FX siguientes (se detiene en los extremos). ALGORITHM a la derecha: MUTE / SOLO. Teclas negras 1 a 8: mute. Teclas blancas 1 a 16: siguiente pattern (en modo song no hacen nada: manda la song, y la caja morada muestra el siguiente compás de la song). {r:FUNC toque}: modo MUTE, o quita todos los mutes. {o:FILL toque}: modo SOLO, o quita todos los solos. Sin p-locks. |
 | **MUTE / SOLO** (PERFORM, ALGORITHM a la derecha) | igual que PERFORM | Ocho cajas en lugar del número: azul = la pista suena. Las teclas negras 1 a 8 hacen mute (modo MUTE) o añaden / quitan un solo (modo SOLO, varios a la vez). ALGORITHM a la izquierda: volver. |
-| **GLOBAL** | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | SWING es el mismo control que en SEQ: un solo valor para todos los patterns (salvo que el ajuste SWING sea PER PATTERN). |
 
 ALL FX en off silencia los dos sends D/W de PERFORM y el low cut master; los sends propios de las pistas siguen funcionando. Los mutes y solos los comparten PERFORM y MUTE / SOLO; los solos no se guardan y terminan al cargar un preset. El modo que elegiste (MUTE o SOLO) se queda al salir de la página y volver. En las teclas negras una pista en mute parpadea y una pista en solo parpadea más rápido; la tecla blanca del pattern que suena parpadea despacio; las teclas no destellan con cada golpe en PERFORM, en la página de patterns ni en el mixer de GLO. Las páginas de efectos son globales (todas las pistas las comparten): SELECT recorre PERFORM, REVERB, DELAY, REVERB 2, DELAY 2.
 
@@ -203,7 +202,8 @@ Pulsar = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
 | **VEL** | OSC · NOISE · PITCH MOD (cuánto mueve la velocity a cada uno) · RANDOM | {r:FUNC + knob 4}: la pista seleccionada recibe un sonido aleatorio nuevo (solo los 21 ajustes de sonido). El knob 4 solo muestra un recordatorio. Página de pista: los p-locks funcionan. |
 | **MIXER** | LEVEL de las cuatro pistas mostradas | Ocho sliders altos; SELECT cambia entre las pistas 1 a 4 / 5 a 8 y, como dice la pista azul en pantalla, alterna level / pan (pan centro = rojo). Un golpe ilumina su slider. Las teclas son las de PERFORM: {r:FUNC toque}: modo MUTE, o quitar todos los mutes; {o:FILL toque}: modo SOLO, o borrar todos los solos; las teclas negras 1 a 8 silencian (modo MUTE) o ponen en solo (modo SOLO) esa pista, y una pista que el solo silencia se ve gris; teclas blancas 1 a 16: siguiente pattern (no en modo song). Un punto rojo bajo un slider = con duck, morado = entrada del sidechain. |
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Compresor master, ratio 4:1, una aguja muestra la reducción de ganancia. Por defecto: nada comprimido (0.0 dB / 0.0 dB). Solo SAVE lo guarda. |
-| **MEMORY** | - | Una batería muestra cuánta memoria del proyecto está ocupada (patterns, song, motion, notas de ARP). Morado desde el 90 %, FULL al 100 %: entonces se rechaza el guardado. |
+| **MEMORY** | - | Una batería muestra cuánta memoria del proyecto está ocupada (patterns, song, motion, notas de ARP). Morado desde el 90 %, FULL al 100 %: entonces se rechaza el guardado. ALGORITHM a la derecha: la página GLOBAL. |
+| **GLOBAL** (MEMORY, ALGORITHM a la derecha) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM a la izquierda: vuelve a MEMORY. SWING es el mismo control que en SEQ: un solo valor para todos los patterns (salvo que el ajuste SWING sea PER PATTERN). |
 | **SETTINGS** | lista (SELECT mueve) | Filas: clock out, notes out, canal MIDI de Tonic, output level, USB audio, key light, 4/4 LED, tema de color, zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Las que no son obvias se explican justo debajo. Los cambios se guardan solos más o menos un segundo y medio después de que dejes de tocar (el secuenciador debe estar parado). |
 
 #### Ajustes de GLO: los que no son obvios

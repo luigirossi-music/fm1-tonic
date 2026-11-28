@@ -75,7 +75,7 @@ int main(void)
             rev[i] = 0.0f;
         }
         fxbus_process(&f1, dry, rev, dly, a, N);
-        fxbus_process_st(&f2, dry, dry, rev, dly, l, r, N);
+        fxbus_process_st(&f2, dry, dry, rev, dly, 0, l, r, N);
         same &= !memcmp(a, l, sizeof a) && !memcmp(a, r, sizeof a);
     }
     check(same, "fx: centred stereo, no reverb == mono, bit for bit (dist, delay, glue comp)");
@@ -91,7 +91,7 @@ int main(void)
                 dry[i] = dly[i] = 0.0f;
             }
             fxbus_process(&f1, dry, rev, dly, a, N);
-            fxbus_process_st(&f2, dry, dry, rev, dly, l, r, N);
+            fxbus_process_st(&f2, dry, dry, rev, dly, 0, l, r, N);
             same &= !memcmp(a, l, sizeof a);
             for (i = 0; i < N; i++) {
                 sl += (double)l[i] * l[i];
@@ -115,7 +115,7 @@ int main(void)
                 dry[i] = rev[i] = 0.0f;
                 dly[i] = (b == 2 && i == 0) ? 1.0f : 0.0f;
             }
-            fxbus_process_st(&f2, dry, dry, rev, dly, l, r, N);
+            fxbus_process_st(&f2, dry, dry, rev, dly, 0, l, r, N);
             for (i = 0; i < N; i++) {
                 t = b * N + i - 2 * N;
                 if (first_l < 0 && fabsf(l[i]) > 0.01f) first_l = t;

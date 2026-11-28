@@ -1,8 +1,12 @@
-# wip557: the GRIGIOTONIC HOME 3rd press page (GLOBAL: quantization, swing, fill rate sliders; knobs QNT SWG fill-rate tempo).
+# wip557: the GRIGIOTONIC GLOBAL page (quantization, swing, fill rate sliders; knobs QNT SWG fill-rate tempo).
+# wip755: it is the 2nd page of the GLO MEMORY page now: GLO x4 = MEMORY, ALGORITHM right = GLOBAL (it was HOME's 3rd press).
 wait 300
-tap HOME
-tap HOME
-tap HOME
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+turn ALGO 1
+wait 100
 expect view 10
 shot gt_home3_a.png
 turn K1 8 80

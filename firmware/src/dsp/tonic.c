@@ -69,11 +69,13 @@ void tonic_init(tonic_t *t, uint32_t sr)
     t->sr = sr;
     t->choke = 0;
     t->sc_in = 0; t->sc_int = 0; t->sc_mask = 0; t->sc_p = 0.0f; t->sc_e = 0.0f;   /* wip348: no sidechain */
+    t->sc_mp = t->sc_mpk = 0.0f; t->sc_mttl = 0;       /* wip731: the page's meter is off */
     for (v = 0; v < TN_VOICES; v++) {
         for (i = 0; i < TN_NPARAMS; i++) t->p[v][i] = INIT[i];
         t->pan[v] = 64;
         t->snd_rev[v] = t->snd_dly[v] = 0;
         t->snd_rev_f[v] = t->snd_dly_f[v] = 0.0f;
+        t->snd_cho[v] = 0; t->snd_cho_f[v] = 0.0f;
         t->sh_lo[v] = 0; t->sh_hi[v] = 127;               /* wip289: no shelving cut */
         { int q; for (q = 0; q < 2; q++) t->sh_lo_z[v][q] = t->sh_hi_z[v][q] = 0.0f; }
         shelf_coef(t->sh_lo_c[v], 0, 0, sr);              /* wip318: the cuts are never off: LOW CUT 20 Hz, HIGH CUT 20 kHz (nothing audible) */
@@ -165,6 +167,27 @@ int tonic_duck_peak(tonic_t *t)                      /* wip356; wip619: the deep
     d = d > 1.0f ? 1.0f : d;
     return (int)(d * 255.0f + 0.5f);
 }
+int tonic_sc_level(tonic_t *t)                       /* wip731: the SIDECHAIN page's meter: the input voice's level (the same RMS as the detector) so the threshold can be set against it */
+{
+    float pk = t->sc_mpk > t->sc_mp ? t->sc_mpk : t->sc_mp;
+    int d;
+    t->sc_mttl = 400;                                /* keep measuring for the next blocks (the screen asks every frame) */
+    t->sc_mpk = t->sc_mp;
+    if (pk < 1e-9f) return -1200;
+    d = (int)(30.103f * fm_log2f(pk));               /* 10 log10(power) in tenths of dB */
+    return d < -1200 ? -1200 : d > 0 ? 0 : d;
+}
+static void sc_meter(tonic_t *t, const float *x, float gain, int got, int m)   /* the meter's follower over the input's samples (got of them; x = 0: silent) */
+{
+    float p = t->sc_mp, kp = 1.0f / (0.005f * (float)t->sr);
+    int k;
+    for (k = 0; k < m; k++) {
+        float s = (x && k < got) ? x[k] * gain : 0.0f;
+        p += kp * (s * s - p);
+        if (p > t->sc_mpk) t->sc_mpk = p;
+    }
+    t->sc_mp = fm_flush(p);
+}
 static void sc_follow(tonic_t *t, const float *x, float gain, int got, int m, float *duck)   /* the duck gain of the next m samples; x = the input's samples (got of them), 0 = silent */
 {
     float p = t->sc_p, e = t->sc_e, thr = tonic_sc_thr_db((int)t->sc_int), tgt = e;
@@ -232,16 +255,20 @@ int tonic_active(const tonic_t *t)
 
 void tonic_render_st(tonic_t *t, float *l, float *r, int n)
 {
-    tonic_render_sends(t, l, r, 0, 0, 0.0f, n);
+    tonic_render_sends(t, l, r, 0, 0, 0, 0.0f, n);
 }
 
-void tonic_render_sends(tonic_t *t, float *l, float *r, float *rev, float *dly, float gain, int n)
+void tonic_render_sends(tonic_t *t, float *l, float *r, float *rev, float *dly, float *cho, float gain, int n)
 {
     float tmp[TN_MAX_BLOCK], duck[TN_MAX_BLOCK];
     int v, vi, ord[TN_VOICES];
     while (n > 0) {
         int m = n > TN_MAX_BLOCK ? TN_MAX_BLOCK : n, k;
-        int sc = t->sc_int > 0 && t->sc_mask != 0, in = t->sc_in;
+        int sc = t->sc_int > 0 && t->sc_mask != 0, in = t->sc_in, mt = t->sc_mttl > 0;
+        if (mt) {
+            t->sc_mttl--;
+            if (!t->active[in]) sc_meter(t, 0, 0.0f, 0, m);       /* wip731: a silent input: the meter runs down */
+        }
         for (vi = 0; vi < TN_VOICES; vi++) ord[vi] = vi;
         if (sc) {                                            /* wip348: the input first (the others are ducked by what it sounds like in this very block) */
             int q = 1;
@@ -278,6 +305,7 @@ void tonic_render_sends(tonic_t *t, float *l, float *r, float *rev, float *dly, 
                 t->kill[v] = (int16_t)kk;
                 if (kk == 0) t->active[v] = 0;
             }
+            if (mt && v == in) sc_meter(t, tmp, t->vgain[v], (int)got, m);   /* wip731: the page's meter, also with the sidechain off */
             if (sc) {                                        /* wip348: SIDECHAIN */
                 if (v == in) sc_follow(t, tmp, t->vgain[v], (int)got, m, duck);
                 else if (t->sc_mask & (1u << v)) for (k = 0; k < (int)got; k++) tmp[k] *= duck[k];
@@ -298,9 +326,16 @@ void tonic_render_sends(tonic_t *t, float *l, float *r, float *rev, float *dly, 
                 t->snd_rev_f[v] = tr;
                 t->snd_dly_f[v] = td;
             }
+            if (cho) {                                  /* wip739: this track's CHORUS send, the same ramp */
+                float tc = (float)t->snd_cho[v] * (1.0f / 127.0f) * t->vgain[v] * gain, cc = t->snd_cho_f[v];
+                float sc_ = got ? (tc - cc) / (float)got : 0.0f;
+                if (cc != 0.0f || tc != 0.0f)
+                    for (k = 0; k < (int)got; k++) { cc += sc_; cho[k] += tmp[k] * cc; }
+                t->snd_cho_f[v] = tc;
+            }
             if (po32_synth_voice_done(&t->vc[v])) t->active[v] = 0;
         }
-        l += m; r += m; if (rev && dly) { rev += m; dly += m; } n -= m;
+        l += m; r += m; if (rev && dly) { rev += m; dly += m; } if (cho) cho += m; n -= m;
     }
 }
 
@@ -363,6 +398,10 @@ static void shelf_coef(float *cf, int hi, int pot, uint32_t sr)   /* wip295: one
 }
 void tonic_set_pot(tonic_t *t, int v, int i, int pot)
 {
+    if (v >= 0 && v < TN_VOICES && i == TN_POT_CSND) {      /* wip739: the track's chorus send */
+        t->snd_cho[v] = (uint8_t)(pot < 0 ? 0 : pot > 127 ? 127 : pot);
+        return;
+    }
     if (v >= 0 && v < TN_VOICES && (i == TN_POT_LOSH || i == TN_POT_HISH)) {   /* wip289 */
         if (pot < 0) pot = 0;
         if (pot > 127) pot = 127;

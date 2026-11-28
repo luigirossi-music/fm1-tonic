@@ -1,0 +1,20 @@
+# wip751: turning the THRESHOLD knob (K4) on the SENDS page goes to the SIDECHAIN page (like ALGORITHM right), no zoom on SENDS; K4 keeps moving the threshold there.
+palette 6
+wait 300
+tap FX
+tap FX
+wait 100
+expect dck 0
+turn K3 -20 80
+wait 50
+expect dck 0
+turn K4 -10 80
+wait 50
+expect dck 1
+shot sends_thr_jump.png
+turn K4 -10 80
+wait 50
+expect dck 1
+turn ALGO -1
+wait 50
+expect dck 0

@@ -68,6 +68,29 @@ int main(void)
     memcpy(r_free, r, sizeof r);
     free_rms = rms(r_free, 0, 2400);
     CHECK(free_rms > 0.001f, "the bass is silent (%.5f)", free_rms);
+    /* wip731: the SIDECHAIN page's INPUT METER: it measures the input voice even with the sidechain OFF (intensity 0, no mask), in tenths of dB; silence = -1200;
+     * a quieter input reads lower; the meter does not change the sound (the bit for bit check below runs after it) */
+    {
+        int lv_on, lv_quiet, lv_none;
+        setup(&t, 3000);
+        lv_none = tonic_sc_level(&t);                  /* (arms the meter) */
+        run(&t, 4800);
+        lv_none = tonic_sc_level(&t);
+        CHECK(lv_none == -1200, "silent input reads %d, not -1200", lv_none);
+        tonic_trigger(&t, 0, 127);
+        run(&t, 2400);
+        lv_on = tonic_sc_level(&t);
+        CHECK(lv_on > -400 && lv_on <= 0, "a hit reads %d tenths of dB (want -40 .. 0 dB)", lv_on);
+        setup(&t, 3000);
+        t.p[0][TNP_LEVEL] = 30000;                     /* the same hit, the track level lower */
+        tonic_sc_level(&t);
+        run(&t, 4800);
+        tonic_trigger(&t, 0, 127);
+        run(&t, 2400);
+        lv_quiet = tonic_sc_level(&t);
+        CHECK(lv_quiet < lv_on - 20, "a quieter input must read lower (%d vs %d)", lv_quiet, lv_on);
+        printf("  input meter: silent %d, hit %d, quieter hit %d (tenths of dB)\n", lv_none, lv_on, lv_quiet);
+    }
     /* intensity 0 with an input and a mask = the same as no sidechain, bit for bit */
     setup(&t, 3000); setup(&u, 3000);
     tonic_set_sidechain(&u, 0, 0, 6);

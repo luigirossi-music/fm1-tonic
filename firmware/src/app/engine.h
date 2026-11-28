@@ -30,6 +30,7 @@ enum { MX_LEVEL, MX_REV, MX_DLY, MX_PAN, MX_NPARAMS };
  * sound keeps its size: SH_LO_ROW = the low cut (0 = off), SH_HI_ROW = the high cut as stored (127 - the knob: 0 = off, so an older save reads as off) */
 #define SH_LO_ROW 8
 #define SH_HI_ROW 9
+#define CHO_ROW 10                     /* wip739: the Tonic's per-track CHORUS send (0-127) in T_909 row 10 (unused before), same idea: the saved sound keeps its size; older saves read 0 = no chorus */
 #define NPARAMS_MAX 24                 /* params per (target, voice): the Tonic has 22 */
 
 /* the sound of a project: every pot of every engine, mirrored here by the main loop */
@@ -91,6 +92,8 @@ void engine_tonic_sidechain(int input, int intensity, int mask);   /* wip348: th
 void engine_remote_ch(int ch);                              /* wip385: the remote panel's MIDI channel 0-15, -1 = OFF */
 void engine_cc_cfg(int mode, int base);                      /* wip386: CC MODE (0 OFF, 1 SELECTED TRACK = Tonic channel, 2 CHANNELS = block of 8 from channel base + 1, 3 BOTH) */
 int engine_midi_pop(uint32_t *pkt);                         /* wip384: the next packet for the UI (control change on the Tonic's channel), 1 = got one; main loop only */
+void engine_set_chorus(int value);                         /* wip735: the master CHORUS send, 0 .. 127 (SENDS K3) */
+int engine_tonic_sc_level(void);                            /* wip731: the sidechain INPUT track's level, tenths of dB (0 = full scale, -1200 = silence): the SIDECHAIN page's meter, also with the sidechain off */
 int engine_tonic_duck(void);                                /* wip352: the sidechain's duck right now, 0-255 (the UI's pulsing dot) */
 void engine_tonic_choke(int mask);                          /* wip328: the CHOKE group (bit v = Tonic voice v): a hit of one cuts the others */
 void engine_tonic_note(int voice, int semis, float vel);

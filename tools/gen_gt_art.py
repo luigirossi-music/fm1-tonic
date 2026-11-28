@@ -227,6 +227,68 @@ def draw_sknob(c, A0=90):
     c.inset(c.disc(cx, cy, rin - 0.1), d=0.5 * SK, blur=0.7 * SK, a_dark=0.15, a_light=0.15)
 
 
+# wip730: the SIDECHAIN page (docs/grigiotonic_sidechain_mockup.png; colours sampled from it): the tall pill with its channel (30 x 152, channel 8 wide), the 8 pads (32 x 32, radius 9: grey / blue / purple),
+# the round INPUT knob (R 24, groove, inner button, NO arc / number: the code draws them) and the white thumb (r 4.4, with its soft shadow)
+SPM = 4
+SPW, SPH = 30, 152
+SPS_W, SPS_H = SPW + 2 * SPM, SPH + 2 * SPM
+def draw_scpill(c):
+    m = c.pill(SPM, SPM, SPM + SPW, SPM + SPH)
+    c.tint(m, (190, 192, 191))
+    c.inset(m, d=1.5, blur=1.6)
+    cx = SPM + SPW / 2.0
+    ch = c.pill(cx - 4.0, SPM + 4.0, cx + 4.0, SPM + SPH - 4.0)
+    c.tint(ch, (175, 178, 177))
+    c.inset(ch, d=0.8, blur=0.9, a_dark=0.5, a_light=0.6)
+
+PM, PW, PR = 6, 32.0, 9.0
+PS = int(PW) + 2 * PM           # 44, centre at PS / 2 (a pixel edge)
+def draw_scpad(c, top=None, bot=None):
+    cx = cy = PS / 2.0
+    m = rrect(c, cx, cy, PW, PW, PR)
+    if top is None:                                   # grey: raised, light edge top left, soft shadow bottom right
+        c.raised(m, d=1.8, blur=2.0, a_light=0.9, a_dark=0.8)
+        c.tint(m, (204, 204, 204))
+        return
+    c.tint(c.blurred(c.shifted(m, 0.8, 1.8), 2.0), DARK, 0.75)        # coloured: a soft shadow only, then the gradient body
+    c.tint(c.blurred(c.shifted(m, -1.2, -1.2), 1.6), LIGHT, 0.45)
+    grad = Image.new("RGB", (c.W, c.H), top)
+    gd = ImageDraw.Draw(grad)
+    t0, t1 = int(c.px(cy - PW / 2)), int(c.px(cy + PW / 2))
+    for yy in range(t0, t1):
+        gd.line([0, yy, c.W, yy], fill=lerp(top, bot, (yy - t0) / max(1, t1 - t0)))
+    c.img.paste(grad, mask=m)
+
+SCKR = 24.0
+SCKM = 8
+SCKS = 2 * (int(SCKR) + SCKM) + 1      # 65, centre at SCKS / 2 (a pixel centre)
+SC_RA, SC_AW = 19.8, 4.4
+def draw_scknob(c):
+    cx = cy = SCKS / 2.0
+    outer = c.disc(cx, cy, SCKR)
+    c.tint(outer, (203, 204, 203))
+    c.raised(outer, d=1.7, blur=1.9, a_light=0.9, a_dark=0.8)
+    gm = c.blank(); gdw = ImageDraw.Draw(gm)
+    box = [c.px(cx - SC_RA), c.px(cy - SC_RA), c.px(cx + SC_RA), c.px(cy + SC_RA)]
+    gdw.arc(box, 90, 90 + 330.0, fill=255, width=int(c.px(SC_AW)))
+    for a in (90, 90 + 330.0):
+        ex, ey = cx + SC_RA * math.cos(math.radians(a)), cy + SC_RA * math.sin(math.radians(a))
+        gdw.ellipse([c.px(ex - SC_AW / 2), c.px(ey - SC_AW / 2), c.px(ex + SC_AW / 2), c.px(ey + SC_AW / 2)], fill=255)
+    c.tint(gm, (170, 172, 171), 1.0)
+    rin = 17.4
+    im_ = c.disc(cx, cy, rin)
+    c.tint(im_, (206, 207, 206))
+    c.raised(im_, d=1.3, blur=1.4, a_light=0.8, a_dark=0.6)
+    c.inset(c.disc(cx, cy, rin - 0.1), d=0.5, blur=0.7, a_dark=0.15, a_light=0.15)
+
+WTS = 20                                # the white thumb: 20 x 20, centre at WTS / 2 (a pixel edge)
+def draw_wthumb(c):
+    cx = cy = WTS / 2.0
+    m = c.disc(cx, cy, 4.4)
+    c.tint(c.blurred(c.shifted(m, 0.4, 1.3), 1.2), (104, 106, 105), 0.7)
+    c.tint(m, (250, 250, 250))
+
+
 # ---------------- glyph atlas ----------------
 TEXT_GAMMA = 0.7          # < 1 = bolder small text (the mockup was reduced with Lanczos from 3x: crisper, darker)
 CHARS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:+-/%'#,()&*<>=!?"
@@ -244,6 +306,7 @@ FACES = [          # name, file, em in screen pixels (the sizes of the mockup)
     ("DIALR", "Poppins-Regular.ttf", 10.0),
     ("KNOBS", "Poppins-Medium.ttf", round(14.6 * 27.0 / 56.0, 2)),     # wip564: the label of the small pan knobs (14.6 scaled with the knob)
     ("PNUM", "Poppins-Medium.ttf", 48.0, "0123456789"),               # wip568: the big pattern number in the PERFORM circle (digits only: the other glyphs are empty, adv 0)
+    ("SCNUM", "Poppins-Medium.ttf", 22.0, "0123456789"),             # wip730: the big INPUT number inside the sidechain knob
     ("ZVAL", "Poppins-Medium.ttf", 34.0, "0123456789+-.%/ ABCDEFGHIJKLMNOPQRSTUVWXYZ"),         # wip576: the big value of the knob zoom (digits, signs, capitals)
 ]
 
@@ -274,15 +337,42 @@ def face(fname, em, only=None):
     return mid, glyphs
 
 
+def palettize(c5, al):
+    """c5 = RGB565 per pixel, al = alpha. Returns (palette, index per pixel). Only pixels with alpha > 0 need their colour (the blit skips alpha 0).
+    More than 256 colours: the least used colour is merged into the nearest one until it fits (RGB565 distance)."""
+    from collections import Counter
+    cnt = Counter(int(v) for v, a in zip(c5, al) if a > 0)
+    cols = sorted(cnt)
+    if not cols: cols = [0]
+    def rgb(v): return ((v >> 11) & 31, (v >> 5) & 63, v & 31)
+    remap = {}
+    while len(cols) > 256:
+        lo = min(cols, key=lambda v: cnt[v])
+        r0 = rgb(lo)
+        near = min((v for v in cols if v != lo), key=lambda v: sum((x - y) ** 2 for x, y in zip(rgb(v), r0)))
+        cnt[near] += cnt[lo]; del cnt[lo]; cols.remove(lo); remap[lo] = near
+    def fin(v):
+        while v in remap: v = remap[v]
+        return v
+    pos = {v: i for i, v in enumerate(cols)}
+    idx = [pos[fin(int(v))] if a > 0 else 0 for v, a in zip(c5, al)]
+    return cols, idx
+
+
 def main():
     o = []
     o.append("/* GENERATED by tools/gen_gt_art.py (wip547): Grigiotonic sprites (RGB565 + alpha 0..255) and the Poppins glyph atlas.\n"
              " * Geometry and shadows = tools/grigiotonic_mix_mockup.py. Do not edit by hand. */")
-    for name, (w, h, fn) in (("GROOVE", (GW + 2 * GM, GH + 2 * GM, draw_groove)), ("THUMB", (SW, SH, draw_thumb)), ("GROOVE20", (GW + 2 * GM, GH20 + 2 * GM, draw_groove20)), ("THUMB15", (SW, SH15, draw_thumb15)), ("KNOB", (KS, KS, draw_knob)), ("BTNOFF", (BS, BS, draw_btn_off)), ("BTNON", (BS, BS, draw_btn_on)), ("CHKOFF", (CS, CS, draw_chk_off)), ("CHKON", (CS, CS, draw_chk_on)), ("FADER", (FSW, FSH, draw_fader)), ("SKNOB", (SKS, SKS, draw_sknob)), ("KNOBP", (KS, KS, lambda c: draw_knob(c, 105))), ("SKNOBP", (SKS, SKS, lambda c: draw_sknob(c, 105)))):
+    for name, (w, h, fn) in (("GROOVE", (GW + 2 * GM, GH + 2 * GM, draw_groove)), ("THUMB", (SW, SH, draw_thumb)), ("GROOVE20", (GW + 2 * GM, GH20 + 2 * GM, draw_groove20)), ("THUMB15", (SW, SH15, draw_thumb15)), ("KNOB", (KS, KS, draw_knob)), ("BTNOFF", (BS, BS, draw_btn_off)), ("BTNON", (BS, BS, draw_btn_on)), ("CHKOFF", (CS, CS, draw_chk_off)), ("CHKON", (CS, CS, draw_chk_on)), ("FADER", (FSW, FSH, draw_fader)), ("SKNOB", (SKS, SKS, draw_sknob)), ("KNOBP", (KS, KS, lambda c: draw_knob(c, 105))), ("SKNOBP", (SKS, SKS, lambda c: draw_sknob(c, 105))),
+                                 ("SCPILL", (SPS_W, SPS_H, draw_scpill)), ("SCPADG", (PS, PS, draw_scpad)), ("SCPADB", (PS, PS, lambda c: draw_scpad(c, (67, 197, 238), (30, 143, 216)))),
+                                 ("SCPADP", (PS, PS, lambda c: draw_scpad(c, (195, 154, 240), (139, 85, 208)))), ("SCKNOB", (SCKS, SCKS, draw_scknob)), ("WTHUMB", (WTS, WTS, draw_wthumb))):
         col, al = matte(fn, w, h)
         c5 = rgb565(col)
+        pal, idx = palettize(c5.flatten(), al.flatten())
         o.append("#define GTS_%s_W %d\n#define GTS_%s_H %d" % (name, w, name, h))
-        o.append("static const uint16_t gts_%s_c[%d] = {%s};" % (name.lower(), w * h, ",".join("%d" % v for v in c5.flatten())))
+        # wip737: the colour is a 1 byte index into a small palette (every sprite has well under 256 colours): half the flash of the old uint16 colour array
+        o.append("static const uint16_t gts_%s_p[%d] = {%s};" % (name.lower(), len(pal), ",".join("%d" % v for v in pal)))
+        o.append("static const uint8_t gts_%s_i[%d] = {%s};" % (name.lower(), w * h, ",".join("%d" % v for v in idx)))
         o.append("static const uint8_t gts_%s_a[%d] = {%s};" % (name.lower(), w * h, ",".join("%d" % v for v in al.flatten())))
     atlas = []
     tabs = []
@@ -295,7 +385,7 @@ def main():
             rows.append("{%d,%d,%d,%d,%d,%d}" % (int(round(adv * 8)), ox, oy, w, h, off))
         tabs.append((name, mid, rows))
     o.append("#define GTF_FIRST 32\n#define GTF_COUNT %d" % len(CHARS))
-    o.append("typedef struct { uint8_t adv8; int8_t ox, oy; uint8_t w, h; uint16_t off; } gt_glyph_t;")
+    o.append("typedef struct { uint16_t adv8; int8_t ox, oy; uint8_t w, h; uint16_t off; } gt_glyph_t;")
     o.append("static const uint8_t gtf_atlas[%d] = {%s};" % (len(atlas), ",".join("%d" % v for v in atlas)))
     # the characters are not contiguous in ASCII: a 96 entry map to the glyph index (255 = none)
     mp = [255] * 96

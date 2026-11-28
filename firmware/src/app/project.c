@@ -60,6 +60,7 @@ void project_defaults(void)
     proj.set.name_manual = 0;            /* wip324: GENERATE */
     proj.set.choke = 0;                  /* wip335 */
     proj.set.sc_int = 0; proj.set.sc_in = 0; proj.set.sc_mask = 0;   /* wip353: no sidechain */
+    proj.set.cho_send = 0;               /* wip736: no chorus */
     proj.set.cc_mode = 0; proj.set.cc_base = 0;      /* wip386: CC MODE = OFF, the channel block starts at channel 1 */
     proj.set.clk_out = 0;                /* wip437: CLOCK OUT = OFF by default */
     proj.set.notes_out = 0;
@@ -265,13 +266,21 @@ int project_preset_unpack(const uint8_t *b, uint32_t n)
     uint32_t npat, i, k;
     int v, j;
     const uint8_t *fxb = 0;
-    int fx2 = 0, fx3 = 0;
+    int fx2 = 0, fx3 = 0, fx4 = 0;
     if (n < TNP_SIZE(1) || b[0] != 'T' || b[1] != 'N' || b[2] != 'P' || b[3] != '1')
         return -1;
     npat = b[9];
     if (npat < 1 || npat > TNP_NPAT_MAX || n < TNP_SIZE(npat))
         return -2;
-    if (rd16(b + 4) == TNP_SIZE(npat) + TNP_FX3_LEN) {  /* wip289: with the tracks' shelving cuts too */
+    if (rd16(b + 4) == TNP_SIZE(npat) + TNP_FX4_LEN) {  /* wip736: with the chorus too */
+        const uint8_t *f = b + TNP_SIZE(npat);
+        if (n < TNP_SIZE(npat) + TNP_FX4_LEN || f[0] != 'T' || f[1] != 'F' || f[2] != 'X' || f[3] != '4')
+            return -2;
+        fxb = f;
+        fx2 = 1;
+        fx3 = 1;
+        fx4 = 1;
+    } else if (rd16(b + 4) == TNP_SIZE(npat) + TNP_FX3_LEN) {  /* wip289: with the tracks' shelving cuts too */
         const uint8_t *f = b + TNP_SIZE(npat);
         if (n < TNP_SIZE(npat) + TNP_FX3_LEN || f[0] != 'T' || f[1] != 'F' || f[2] != 'X' || f[3] != '3')
             return -2;
@@ -312,6 +321,7 @@ int project_preset_unpack(const uint8_t *b, uint32_t n)
         proj.sound.v[T_909][v][TN_POT_DSND] = 0;
         proj.sound.v[T_909][SH_LO_ROW][v] = 0;           /* wip289: the shelving cuts: the preset's (TFX3) or none */
         proj.sound.v[T_909][SH_HI_ROW][v] = 0;
+        proj.sound.v[T_909][CHO_ROW][v] = 0;             /* wip739: the tracks' chorus sends: the preset's (TFX4) or none */
     }
     proj.set.bpm_x10 = (uint16_t)rd16(b + 6);
     for (i = 0; i < NPAT; i++) {                       /* the tempo feel is the preset's in every slot ... */
@@ -364,6 +374,10 @@ int project_preset_unpack(const uint8_t *b, uint32_t n)
     }
     proj.set.sc_int = fxb ? (uint8_t)(fxb[78] > 127 ? 127 : fxb[78]) : 0;
     proj.set.sc_in = fxb ? (uint8_t)(fxb[79] & 7u) : 0;
+    if (fx4)
+        for (v = 0; v < TN_VOICES && v < 8; v++)         /* wip739: bytes 113..120 */
+            proj.sound.v[T_909][CHO_ROW][v] = fxb[113 + v] > 127 ? 127 : fxb[113 + v];
+    proj.set.cho_send = fx4 ? (uint8_t)(fxb[112] > 127 ? 127 : fxb[112]) : 0;   /* wip736: the preset's chorus send (older presets: none) */
     return 0;
 }
 
@@ -372,7 +386,7 @@ int project_preset_unpack(const uint8_t *b, uint32_t n)
 static void wr16(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 uint32_t project_preset_pack(uint8_t *out, uint32_t max, const char *name, unsigned bpm_x10, unsigned mutes)
 {
-    uint32_t base = TNP_SIZE(TNP_NPAT_SAVE), total = base + TNP_FX3_LEN, i, k;
+    uint32_t base = TNP_SIZE(TNP_NPAT_SAVE), total = base + TNP_FX4_LEN, i, k;
     int v, j;
     if (max < total)
         return 0;
@@ -413,7 +427,7 @@ uint32_t project_preset_pack(uint8_t *out, uint32_t max, const char *name, unsig
     }
     {                                                  /* wip227: the compressor, reverb and delay as they are now */
         uint8_t *f = out + base;
-        f[0] = 'T'; f[1] = 'F'; f[2] = 'X'; f[3] = '3';   /* wip242: TFX2 = TFX1 + the tracks' own sends; wip289: TFX3 = TFX2 + the shelving cuts */
+        f[0] = 'T'; f[1] = 'F'; f[2] = 'X'; f[3] = '4';   /* wip242: TFX2 = TFX1 + the tracks' own sends; wip289: TFX3 = TFX2 + the shelving cuts; wip736: TFX4 = TFX3 + the chorus */
         for (j = 0; j < NPARAMS_MAX; j++) {
             f[4 + j] = proj.sound.v[T_FX][0][j];
             f[28 + j] = proj.sound.v[T_FX][1][j];
@@ -429,6 +443,9 @@ uint32_t project_preset_pack(uint8_t *out, uint32_t max, const char *name, unsig
             f[96 + v] = proj.sound.v[T_909][SH_LO_ROW][v];
             f[104 + v] = proj.sound.v[T_909][SH_HI_ROW][v];
         }
+        f[112] = proj.set.cho_send;                      /* wip736: the master chorus send */
+        for (v = 0; v < TN_VOICES && v < 8; v++)
+            f[113 + v] = proj.sound.v[T_909][CHO_ROW][v];   /* wip739: the 8 tracks' own chorus sends */
     }
     return total;
 }
@@ -809,6 +826,7 @@ void project_apply_io(void)
     engine_usb_full(proj.set.usb_full);
     seq.choke = proj.set.choke;                        /* wip335: the CHOKE group comes back at power-on, after a restore and a preset load */
     engine_tonic_choke(seq.choke);
+    engine_set_chorus(0);                              /* wip740: no master chorus send any more: the chorus is a send PER TRACK (SENDS K3); the old master byte stays in the file, unused */
     engine_tonic_sidechain(proj.set.sc_in, proj.set.classic ? 0 : proj.set.sc_int, proj.set.classic ? 0 : proj.set.sc_mask);   /* wip353: the SIDECHAIN comes back with the project (CLASSIC = none in the sound) */
 }
 

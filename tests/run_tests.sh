@@ -45,6 +45,9 @@ run lz sh -c "$CC $W -o $OUT/lz_test tests/host/lz_test.c && $OUT/lz_test"
 run ext-spot sh -c "$CC $W -o $OUT/ext_spot_test tests/host/ext_spot_test.c && $OUT/ext_spot_test"   # wip657: the second spot of a project (song + lanes + ARP notes in one object)
 run motion sh -c "$CC $W -o $OUT/motion_test tests/host/motion_test.c firmware/src/seq/motion.c && $OUT/motion_test"
 run stereo sh -c "$CC -O2 -ffp-contract=off -w -Ifirmware/src/dsp -Ifirmware/src -Ibuild/gen -o $OUT/stereo_test tests/host/stereo_test.c firmware/src/dsp/master.c firmware/src/dsp/fxbus.c -lm && $OUT/stereo_test"
+run chorus sh -c "$CC $W -Ifirmware/src/dsp -Ifirmware/src -Ibuild/gen -o $OUT/chorus_test tests/host/chorus_test.c firmware/src/dsp/fxbus.c firmware/src/dsp/drum_tables.c -lm && $OUT/chorus_test"   # wip735: the CHORUS send in the master bus
+run chorus-track sh -c "$CC $W -Ifirmware/src/dsp -Ifirmware/src -Ibuild/gen -o $OUT/chorus_track_test tests/host/chorus_track_test.c firmware/src/dsp/tonic.c firmware/src/dsp/po32/po32_synth.c firmware/src/dsp/fxbus.c firmware/src/dsp/drum_tables.c -lm && $OUT/chorus_track_test"   # wip739: each track's own chorus send
+run chorus-sig sh -c "$CC $W -Wno-double-promotion -Ifirmware/src/dsp -Ifirmware/src -Ibuild/gen -o $OUT/chorus_sig_test tests/host/chorus_sig_test.c firmware/src/dsp/fxbus.c firmware/src/dsp/drum_tables.c -lm && $OUT/chorus_sig_test"   # wip743: the Signalsmith chorus port against the straight maths
 run master sh -c "$CC $W -Wno-double-promotion -o $OUT/master_test tests/host/master_test.c firmware/src/dsp/master.c -lm && $OUT/master_test"
 for t in breaks; do
     [ -f "tests/host/run_$t.sh" ] && run "$t" sh "tests/host/run_$t.sh"

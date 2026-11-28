@@ -1,0 +1,46 @@
+autosave 1
+# wip740: the selected track's CHORUS send (SENDS K3) is kept: by SAVE AS + loading the place back (TFX4), and by the autosave over a power-off
+wait 300
+expect sound0.10.0 0
+tap FX
+tap FX
+wait 100
+turn K3 20 80
+wait 100
+expect sound0.10.0 20
+# SAVE AS puts the project into place 3 (as tonic_quicksave.x0x)
+tap SAVE
+tap OCT+
+tap OCT+
+tap OCT+
+expect presetcur 3
+# turn the send back to 0, load place 3 again: 20 is back
+turn K3 -40 80
+wait 100
+expect sound0.10.0 0
+turn PRESET 1
+tap OCT+
+wait 100
+turn PRESET -1
+tap OCT+
+wait 100
+expect presetcur 3
+expect sound0.10.0 20
+# the autosave keeps it over a power-off (autosave 1 at the top: AUTOSAVE is OFF by default since wip437)
+tap FX
+wait 100
+shot chorus_save_page.png
+turn K3 5 80
+wait 100
+expect sound0.10.0 25
+wait 6000
+reboot
+wait 500
+expect sound0.10.0 25
+# wip740: K3 is PER TRACK: select track 2, turn K3, track 1 stays as it was (and the engine pot follows)
+tap FX
+tap FX
+potget 0 26
+expect lastpot 25
+potget 1 26
+expect lastpot 0

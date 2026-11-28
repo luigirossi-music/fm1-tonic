@@ -230,7 +230,7 @@ static void warn(const char *a, const char *b) { say_as(a, b, ANN_NOW | ANN_KEEP
 enum { R_NONE, R_ENG, R_SWING, R_DLEN, R_DRATE, R_BRKSET,
        R_BRKSLOT, R_TEMPO, R_ACCENT, R_CLKOUT, R_NOTEOUT, R_PALETTE, R_KEYLED, R_KEYSOUND, R_AUTOSAVE, R_ACT, R_SBAR, R_SPAT,
        R_SLEN, R_STALLS, R_HDR, R_TAPE, R_MIDICH, R_OUTLOUD, R_SREP, R_BATT, R_USBFULL, R_CORES,
-       R_QUANT, R_FILLR, R_ZOOM, R_FIXLEN, R_SCROLL, R_FXALL, R_BEAT, R_ARPO, R_SHLO, R_SHHI, R_CLASSIC, R_NAMEMODE, R_SCINT, R_SCIN, R_REMCH, R_CCMODE, R_CCBASE, R_GACC, R_SWMODE };   /* R_SHLO / R_SHHI (wip289): the track's low / high shelving cut (a = the track) */   /* R_ARPO (wip251): the ARP page's keyboard octave */   /* wip74, GLOBAL PARAMETERS: R_QUANT = the pattern's step grid (slider position 1/8 .. 1/32), R_FILLR = FILL RATE (2x 4x 8x) */   /* R_TAPE: FX's one-knob TAPE (DIGI .. worn tape) */          /* R_HDR: a list's section header (a = its group), never selected */
+       R_QUANT, R_FILLR, R_ZOOM, R_FIXLEN, R_SCROLL, R_FXALL, R_BEAT, R_ARPO, R_SHLO, R_SHHI, R_CLASSIC, R_NAMEMODE, R_SCINT, R_SCIN, R_CHO, R_REMCH, R_CCMODE, R_CCBASE, R_GACC, R_SWMODE };   /* R_SHLO / R_SHHI (wip289): the track's low / high shelving cut (a = the track) */   /* R_ARPO (wip251): the ARP page's keyboard octave */   /* wip74, GLOBAL PARAMETERS: R_QUANT = the pattern's step grid (slider position 1/8 .. 1/32), R_FILLR = FILL RATE (2x 4x 8x) */   /* R_TAPE: FX's one-knob TAPE (DIGI .. worn tape) */          /* R_HDR: a list's section header (a = its group), never selected */
 typedef struct { uint8_t kind, a, b, c; } pref_t;
 #define PR(k, a, b, c) ((pref_t){(k), (a), (b), (c)})
 #define NONE PR(R_NONE, 0, 0, 0)
@@ -253,6 +253,8 @@ static const x0x_param_t SHLO_P = {"LOW CUT", 127, 0, 0};       /* wip289: MIX 2
 static const x0x_param_t SHHI_P = {"HIGH CUT", 127, 127, 0};     /* wip289: MIX 2 K4: 127 = 20 kHz (no OFF, wip318) .. 0 = 1 kHz */
 static const x0x_param_t SCINT_P = {"SIDECHAIN THRESHOLD", 127, 0, 0};    /* wip349, SENDS K3: the sidechain's depth, 0 = no ducking (shown 0-100 %) */
 static const x0x_param_t SCIN_P = {"SIDECHAIN INPUT", 7, 0, 0};          /* wip349, SENDS K4: the track whose sound ducks the others (shown 1-8) */
+static const x0x_param_t CHO_P = {"CHORUS SEND", 127, 0, 0};            /* wip732, SENDS K3: the CHORUS send (the 3rd send after reverb and delay): wip735: the chorus engine listens (fxbus.c), the value is not stored in the project yet, it is 0 at power-on */
+/* (wip736: the value lives in proj.set.cho_send) */                                   /* wip732: the chorus send's value (placeholder, not saved) */
 static const x0x_param_t ARPO_P = {"OCTAVE", 6, 3, ARPO_N};         /* ARP K1: the keyboard's octave (value 3 = 0: the key C sounds the voice's own pitch) */
 static const x0x_param_t SCROLL_P = {"AUTOSCRL", 1, 0, ONOFF_N};      /* SEQ K2: the step page follows the playhead */
 static const char *const YESNO_N[] = {"NO", "YES"};
@@ -421,6 +423,7 @@ static const x0x_param_t *pref_desc(pref_t r)
     case R_ARPO: return &ARPO_P;
     case R_SCINT: return &SCINT_P;
     case R_SCIN: return &SCIN_P;
+    case R_CHO: return &CHO_P;
     case R_SHLO: return &SHLO_P;
     case R_SHHI: return &SHHI_P;
     case R_FXALL: return &FXALL_P;
@@ -485,6 +488,7 @@ static int pref_get(pref_t r)
     case R_ARPO: return ui.arp_oct + 3;
     case R_SCINT: return 127 - proj.set.sc_int;                /* wip580: the knob runs like the compressor's THRESHOLD: all the way RIGHT = no ducking (inactive), turning left = more */
     case R_SCIN: return proj.set.sc_in;
+    case R_CHO: return proj.sound.v[T_909][CHO_ROW][r.a & 7];            /* wip740: the TRACK's own chorus send (like the reverb / delay sends) */
     case R_SHLO: return proj.sound.v[T_909][SH_LO_ROW][r.a & 7];
     case R_SHHI: return 127 - proj.sound.v[T_909][SH_HI_ROW][r.a & 7];
     case R_FXALL: return !fx_all_off;
@@ -544,7 +548,7 @@ static int extra_off(pref_t r)
 {
     if (!proj.set.classic)
         return 0;
-    if (r.kind == R_SHLO || r.kind == R_SHHI || r.kind == R_SCINT || r.kind == R_SCIN)   /* wip350: the sidechain is an extra too */
+    if (r.kind == R_SHLO || r.kind == R_SHHI || r.kind == R_SCINT || r.kind == R_SCIN || r.kind == R_CHO)   /* wip350: the sidechain is an extra too */
         return 1;
     return r.kind == R_ENG && r.a == T_909 && (r.c == TN_POT_RSND || r.c == TN_POT_DSND);
 }
@@ -660,6 +664,10 @@ static void pref_set(pref_t r, int v)
     case R_ARPO: ui.arp_oct = (int8_t)(v - 3); break;
     case R_SCINT: proj.set.sc_int = (uint8_t)(127 - v); sc_send(); break;   /* wip349; wip580: inverted (the stored intensity is unchanged: projects and presets stay compatible) */
     case R_SCIN: proj.set.sc_in = (uint8_t)v; sc_send(); break;
+    case R_CHO:                                        /* wip740: SENDS K3 = the selected track's CHORUS send: stored in the spare Tonic row CHO_ROW, sent as the knob (saved with the sound / presets, TFX4 bytes 113..120) */
+        proj.sound.v[T_909][CHO_ROW][r.a & 7] = (uint8_t)v;
+        engine_set(T_909, r.a & 7, TN_POT_CSND, v);
+        break;
     case R_SHLO:                                       /* wip289: the shelving cuts: stored in the spare Tonic rows (the high one inverted), sent as the knob */
         proj.sound.v[T_909][SH_LO_ROW][r.a & 7] = (uint8_t)v;
         engine_set(T_909, r.a & 7, TN_POT_LOSH, v);
@@ -989,6 +997,7 @@ static void pref_value_of(pref_t r, int v, char *num, char *unit)
         return;
     }
     case R_SCIN: put_i(num, v + 1); return;                                      /* wip349: track 1-8 */
+    case R_CHO: put_i(num, (v * 100 + 63) / 127); put_s(unit, "%"); return;       /* wip732: 0 .. 100 % like the other sends */
     case R_SBAR: put_i(num, v + 1); return;
     case R_SPAT: num[0] = 'P'; put_i(num + 1, v + 1); return;
     case R_MIDICH: case R_REMCH: if (v) put_i(num, v); else put_s(num, "OFF"); return;
@@ -1183,7 +1192,7 @@ static void build_pages(void)
         {
             int v = ui.sel[0];
             add_page("MIX 2", find_ref(T_909, v, "Level"), find_ref(T_909, v, "Pan"), PR(R_SHLO, v, 0, 0), PR(R_SHHI, v, 0, 0));   /* wip289: K3 / K4 = the track's low / high shelving cut */
-            add_page("SENDS", find_ref(T_909, v, "Rev"), find_ref(T_909, v, "Dly"), PR(R_SCINT, 0, 0, 0), PR(R_SCIN, 0, 0, 0));   /* wip598: K3 = THRESHOLD, K4 = INPUT (his order: the outlined sidechain section reads THRESHOLD, INPUT) */   /* wip349: K3 = sidechain intensity, K4 = sidechain input (global, not per track). wip288: HOME 2nd press: the track's own reverb / delay sends on K1 / K2 (they were K3 / K4 of MIX 2) */
+            add_page("SENDS", find_ref(T_909, v, "Rev"), find_ref(T_909, v, "Dly"), PR(R_CHO, v, 0, 0), PR(R_SCINT, 0, 0, 0));   /* wip732: K3 = CHORUS (placeholder), K4 = THRESHOLD; the INPUT selector lives only on the SIDECHAIN page (K2). wip598 (older): K3 = THRESHOLD, K4 = INPUT (his order: the outlined sidechain section reads THRESHOLD, INPUT) */   /* wip349: K3 = sidechain intensity, K4 = sidechain input (global, not per track). wip288: HOME 2nd press: the track's own reverb / delay sends on K1 / K2 (they were K3 / K4 of MIX 2) */
         }
         break;
     case V_MIX1:                                       /* FX, 1st press: the selected track's Mix, EQ Freq, Distort, EQ Gain */
@@ -1193,7 +1202,7 @@ static void build_pages(void)
                      find_ref(T_909, v, "EQGain"));
         }
         break;
-    case V_GLOB:                                       /* HOME, 2nd press: the pattern's grid, swing and fill rate (no track number) */
+    case V_GLOB:                                       /* wip755: GLO, MEMORY, ALGORITHM right: the pattern's grid, swing and fill rate (no track number) (it was HOME's 3rd press) */
         add_page("GLOBAL", PR(R_QUANT, 0, 0, 0), PR(R_SWING, 0, 0, 0), PR(R_FILLR, 0, 0, 0), PR(R_TEMPO, 0, 0, 0));   /* K4: the tempo, a slider at the bottom */
         break;
     case V_PMOD:                                       /* SEL: the selected track's pitch mod: shape, amount, rate */
@@ -2453,7 +2462,7 @@ static void saveas_open(void)
 /* wip652: SAVE AS / QUICK SAVE pack into pbuf (the preset-viewing buffer above, 3840 bytes, already in the pool): a save never runs while a
  * preset is being read (quick_write_to copies the name out of it BEFORE packing and does not touch it afterwards), so no second 3640-byte buffer.
  * (wip651 had a separate one: the pool headroom check failed, 5172 B < 8192 B) */
-typedef char pbuf_big_enough[(sizeof pbuf >= TNP_SIZE(TNP_NPAT_SAVE) + TNP_FX3_LEN) ? 1 : -1];
+typedef char pbuf_big_enough[(sizeof pbuf >= TNP_SIZE(TNP_NPAT_SAVE) + TNP_FX4_LEN) ? 1 : -1];
 
 /* wip657 (E2b of "a project = 2 spots"): a project is saved into its place as TWO spots: the main one (the TNP1 blob: sounds, patterns 1-16, FX) and the second
  * one (project_ext_pack: the song, the motion lanes and the ARP notes, lz-packed, plat_ext_*, same slot number). One buffer only (pbuf: the pool has no room for
@@ -2839,10 +2848,11 @@ static int32_t accel(int role, int32_t s, int range)
 
 /* wip696: the 2nd-page states of a view (MUTE / SOLO, DUCK, CHOKE, pattern page) are kept when you leave it, and put back by restore_sub() when a button brings you back */
 static uint8_t sub_mem[NVIEWS];
-static uint8_t home_mem;               /* wip696: the last page of the HOME group: 0 MIX 2, 1 PERFORM, 2 GLOBAL */
+static uint8_t home_mem;               /* wip696: the last page of the HOME group: 0 MIX 2, 1 PERFORM (wip755: GLOBAL left HOME for the GLO MEMORY page) */
 static uint8_t fx_pg;                  /* wip696: the effects page (V_FX page 1..4) last seen in the FX group (ui.fx_mem == 2) */
 
-static uint8_t glo_mem;                /* wip697: the last page of the GLO group: 0 VEL, 1 MIXER, 2 COMP, 3 MEMORY, 4 SETTINGS list */
+static uint8_t glo_mem;                /* wip697: the last page of the GLO group: 0 VEL, 1 MIXER, 2 COMP, 3 MEMORY, 4 SETTINGS list, 5 GLOBAL (wip755: the 2nd page of MEMORY) */
+static uint8_t glob_prev;              /* wip755: the page that was before MEMORY, kept while GLOBAL (MEMORY's 2nd page) is open, so HOME on MEMORY still goes where it did */
 
 static void note_groups(void)          /* wip696: remember where each button group was left (called every frame and when HOME / FX is pressed) */
 {
@@ -2852,6 +2862,8 @@ static void note_groups(void)          /* wip696: remember where each button gro
         glo_mem = 1;
     else if (ui.view == V_GLO)
         glo_mem = ui.overlay == O_NONE ? 2 : ui.overlay == O_MEM ? 3 : ui.overlay == O_LIST ? 4 : glo_mem;
+    else if (ui.view == V_GLOB && ui.overlay == O_NONE)
+        glo_mem = 5;                                   /* wip755 */
     if (ui.overlay != O_NONE)
         return;
     switch (ui.view) {
@@ -2870,7 +2882,6 @@ static void note_groups(void)          /* wip696: remember where each button gro
             fx_pg = (uint8_t)cur_page();
         }
         break;
-    case V_GLOB: home_mem = 2; break;
     default: break;
     }
 }
@@ -3536,6 +3547,15 @@ static int dck_page(void)                             /* wip350: the DUCK screen
 {
     return ui.view == V_MIX2 && ui.dck && tonic_part() && ui.overlay == O_NONE && !ui.help;
 }
+static int grigio(void);
+/* wip731: the knob's reference on the page: the SIDECHAIN page in his skin has its OWN knobs, K1 = THRESHOLD, K2 = INPUT (the SENDS page keeps K3 / K4); K3 does nothing there;
+ * wip751: K4 = THRESHOLD too (turning K4 on SENDS jumps to this page, so the knob under the hand must keep working) */
+static pref_t knob_ref(int i)
+{
+    if (grigio() && dck_page())
+        return i == 0 || i == 3 ? PR(R_SCINT, 0, 0, 0) : i == 1 ? PR(R_SCIN, 0, 0, 0) : NONE;
+    return pg.r[cur_page()][i];
+}
 static void dck_voice(int v)                          /* wip350: a black key 1-8 on the DUCK screen: the track is ducked / not ducked */
 {
     char tn[2] = {(char)('1' + v), 0};
@@ -4189,16 +4209,14 @@ static void button_tap(int b)
         ui.rec = !ui.rec;
         say(ui.rec ? "RECORD ON: KEYS + KNOBS" : "RECORD OFF", 0);
         break;
-    case B_HOME:                                      /* MIX PAGE 2, PERFORM, GLOBAL, MIX PAGE 2 again; from another page: the HOME page you left (wip696) */
+    case B_HOME:                                      /* MIX PAGE 2, PERFORM, MIX PAGE 2 again (wip755: GLOBAL moved to GLO / MEMORY); from another page (GLOBAL too): the HOME page you left (wip696) */
         note_groups();
         if (ui.overlay != O_NONE || ui.view == V_GLO)
             close_overlay();
         else if (ui.view == V_MIX2 && cur_page() == 0) {  /* wip695: MIX PAGE 2 (level, pan) -> PERFORM */
             *page_of(V_FX) = 0;
             set_view(V_FX);
-        } else if (ui.view == V_FX && cur_page() == 0) {  /* PERFORM -> GLOBAL */
-            set_view(V_GLOB);
-        } else if (ui.view == V_GLOB) {                   /* GLOBAL -> MIX PAGE 2 */
+        } else if (ui.view == V_FX && cur_page() == 0) {  /* wip755: PERFORM -> MIX PAGE 2 (GLOBAL is not in the HOME cycle any more: it is MEMORY's 2nd page) */
             set_view(V_MIX2);
             *page_of(V_MIX2) = 0;
             build_pages();
@@ -4206,8 +4224,6 @@ static void button_tap(int b)
             *page_of(V_FX) = 0;
             set_view(V_FX);
             restore_sub(V_FX);
-        } else if (home_mem == 2) {
-            set_view(V_GLOB);
         } else {
             set_view(V_MIX2);
             *page_of(V_MIX2) = 0;
@@ -4275,6 +4291,10 @@ static void button_tap(int b)
             ui.overlay = O_MEM;                       /* wip267: COMP -> MEMORY (the battery) */
         else if (ui.view == V_GLO && ui.overlay == O_MEM)
             open_global();                            /* MEMORY -> the settings list */
+        else if (ui.view == V_GLOB) {                 /* wip755: GLOBAL (MEMORY's 2nd page) -> the settings list, like MEMORY */
+            set_view(V_GLO);
+            open_global();
+        }
         else if (ui.view == V_GLO) {
             ui.overlay = O_NONE;                      /* the list -> back to the first page, VEL */
             set_view(V_VEL);
@@ -4287,7 +4307,10 @@ static void button_tap(int b)
             ui.part = PART_909;
             if (glo_mem == 1)                         /* wip697: from another page: the GLO page you left (MIXER, COMP, MEMORY, SETTINGS) */
                 set_view(V_MIX);
-            else if (glo_mem >= 2) {
+            else if (glo_mem == 5) {                  /* wip755: GLOBAL */
+                glob_prev = ui.view;
+                set_view(V_GLOB);
+            } else if (glo_mem >= 2) {
                 set_view(V_GLO);
                 if (glo_mem == 3)
                     ui.overlay = O_MEM;
@@ -4543,6 +4566,13 @@ static void input(void)
         } else if (ui.view == V_SONG && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip624: the SONG screen: ALGORITHM moves the bar row like K1 (0 .. END, stops at the ends) */
             int mx = song()->len < NSONG ? (int)song()->len : NSONG - 1, nr = (int)ui.song_sel + (e > 0 ? 1 : -1);
             ui.song_sel = (uint8_t)(nr < 0 ? 0 : nr > mx ? mx : nr);
+        } else if (ui.view == V_GLO && ui.overlay == O_MEM && e > 0 && tonic_part() && !ui.help) {   /* wip755: MEMORY: ALGORITHM right = GLOBAL (RATE / SWING / FILL RATE / TEMPO) */
+            glob_prev = ui.prev_view;
+            set_view(V_GLOB);
+        } else if (ui.view == V_GLOB && ui.overlay == O_NONE && e < 0 && tonic_part() && !ui.help) {   /* wip755: GLOBAL: ALGORITHM left = back to MEMORY */
+            set_view(V_GLO);
+            ui.overlay = O_MEM;
+            ui.prev_view = glob_prev;
         } else if (ui.view == V_MIX2 && (ui.dck || cur_page() == 1) && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip350: SENDS: ALGORITHM right = the DUCK screen, left = back */
             ui.dck = (uint8_t)(e > 0);
         } else if (ui.view == V_NEV && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip333: EDIT: ALGORITHM right = show who is in the CHOKE group, left = back */
@@ -4622,24 +4652,30 @@ static void input(void)
             continue;
         }
         if (lock_step() >= 0) {                         /* EDIT, a step held: its p-lock */
-            lock_turn(pg.r[cur_page()][i], e, EN_K1 + (int)i);
+            lock_turn(knob_ref((int)i), e, EN_K1 + (int)i);
             continue;
         }
         if (ui.btn & (1u << B_SAVE)) {                  /* SAVE + knob: forget that knob's motion */
             ui.btn_used |= 1u << B_SAVE;
-            motion_forget(pg.r[cur_page()][i]);
+            motion_forget(knob_ref((int)i));
             continue;
         }
         if (ui.btn & (1u << B_ENV)) {                   /* ENV + knob: back to its power-on value (#19) */
-            pref_t r = pg.r[cur_page()][i];
+            pref_t r = knob_ref((int)i);
             const x0x_param_t *d = pref_desc(r);
             ui.btn_used |= 1u << B_ENV;
             if (d && r.kind != R_ACT && pref_get(r) != d->def) {
                 pref_set(r, d->def);
                 motion_touch(r);
             }
-        } else
-            turn_ref(pg.r[cur_page()][i], e, EN_K1 + (int)i);
+        } else {
+            turn_ref(knob_ref((int)i), e, EN_K1 + (int)i);
+            if (i == 3 && ui.view == V_MIX2 && cur_page() == 1 && !ui.dck && ui.overlay == O_NONE && tonic_part() && !ui.help) {
+                ui.dck = 1;                              /* wip751: turning the THRESHOLD (K4) on SENDS goes to the SIDECHAIN page, like ALGORITHM right (to choose the input and who ducks); the turn itself counts, no zoom */
+                ui.touched = -1;
+                continue;
+            }
+        }
         ui.touched = (int8_t)i;
         ui.touch_until = plat_ms() + 600u;
     }
@@ -5748,20 +5784,50 @@ static void draw_chk(int o)
 }
 
 /* wip350: the DUCK screen (SENDS, ALGORITHM right): blue = the track is ducked, grey = it is not, PURPLE = the sidechain's INPUT track (same colours as the SOLO page) */
+static int sc_disp(void);
+/* wip730: the SIDECHAIN page (replaces the old DUCK screen; same way in, SENDS + ALGORITHM right): THRESHOLD fader at the left (blue fill from the bottom, 0.0 dB at the top = off), GR fader at the right
+   (purple fill from the top down = how much the sidechain ducks now), the 8 pads (blue = ducked, grey = not, PURPLE = the INPUT, its word above it), the INPUT number in a round knob at the bottom.
+   DRAWING ONLY: the values are the existing ones (sc_int, sc_in, sc_mask), K3 / K4 still move them; the GR number in dB and K1 / K2 on this page come in a later step. */
 static void draw_dck(int o)
 {
-    int v;
+    int v, si = proj.set.sc_int, in = proj.set.sc_in, gr = sc_disp(), fh = 112, fy = 40, lx = 8, rx = 216, ty, t10;
+    char t[12], *q;
     cv_oy = -o;
-    text_c(120, vc(&FONT_M, 4, 40), &FONT_M, "DUCK", C_WHITE);
-    cv_rect(60, 48, 120, 1, C_LINE);
-    for (v = 0; v < NDRUM_TONIC; v++) {
-        int x = 6 + (v % 4) * 58, y = 58 + (v / 4) * 62, in = v == proj.set.sc_in, dk = (proj.set.sc_mask >> v) & 1;
-        char t[4];
-        rbox(x, y, 52, 54, 6, in ? C_TBOTH : dk ? C_SLBLUE : C_LINE);
-        put_i(t, v + 1);
-        text_c(x + 26, vc(&FONT_L, y, 54), &FONT_L, t, in || dk ? C_WHITE : C_GRAY);
+    text_c(120, vc(&FONT_M, 2, 22), &FONT_M, "SIDECHAIN", C_WHITE);
+    text_c(lx + 14, vc(&FONT_XS, 28, 10), &FONT_XS, "THRESH", C_GRAY);       /* THRESHOLD fader: 0.0 dB (off) at the top, -59 dB, then -INF at the bottom */
+    rbox(lx, fy, 16, fh, 8, C_LINE);
+    ty = fy + fh - 16 - ((fh - 16) * (127 - si) + 63) / 127;                 /* the thumb: from the stored intensity (127 - sc_int = the knob) */
+    rbox(lx, ty, 16, fy + fh - ty, 8, C_SLBLUE);
+    dot(lx + 8, ty + 8, 6, C_SLTHUMB);
+    q = t;
+    if (si >= 127) {
+        put_s(t, "-INF");
+    } else {
+        t10 = (si * 590 + 63) / 126;                                         /* the same dB as the SENDS knob (wip620) */
+        if (t10 > 0)
+            *q++ = '-';
+        q = put_i(q, t10 / 10);
+        *q++ = '.';
+        q = put_i(q, t10 % 10);
+        put_s(q, "dB");
     }
-    text_c(120, vc(&FONT_XS, 188, 12), &FONT_XS, "PRESS THE TRACKS TO DUCK", C_GRAY);
+    text_c(lx + 14, vc(&FONT_XS, fy + fh + 4, 10), &FONT_XS, t, C_GRAY);
+    text_c(rx + 8, vc(&FONT_XS, 28, 10), &FONT_XS, "GR", C_GRAY);            /* GR fader: empty = no ducking, the purple comes down from the top */
+    rbox(rx, fy, 16, fh, 8, C_LINE);
+    if (gr > 0 && !proj.set.classic)
+        rbox(rx, fy, 16, 16 + ((fh - 16) * gr + 127) / 255, 8, C_TBOTH);
+    for (v = 0; v < NDRUM_TONIC; v++) {                                      /* the pads: 4 + 4, as the sequencer's tracks */
+        int x = 38 + (v % 4) * 42, y = 40 + (v / 4) * 56, dk = (proj.set.sc_mask >> v) & 1;
+        char n[4];
+        rbox(x, y, 38, 42, 6, v == in ? C_TBOTH : dk ? C_SLBLUE : C_LINE);
+        put_i(n, v + 1);
+        text_c(x + 19, vc(&FONT_L, y, 42), &FONT_L, n, v == in || dk ? C_WHITE : C_GRAY);
+    }
+    text_c(38 + (in % 4) * 42 + 19, vc(&FONT_XS, in < 4 ? 28 : 84, 10), &FONT_XS, "INPUT", C_TBOTH);   /* the word sits over the purple pad and moves with it (row 2: in the gap between the rows) */
+    dot(104, 172, 26, C_TBOTH);                                              /* the INPUT knob: a round number (the arc comes later) */
+    dot(104, 172, 23, C_LINE);
+    put_i(t, in + 1);
+    text_c(104, vc(&FONT_L, 172 - 23, 46), &FONT_L, t, C_WHITE);
     cv_oy = 0;
 }
 
@@ -6554,7 +6620,7 @@ static uint16_t footer_text(const char **a, const char **b, const char **c)
         *b = "SEL: YES";
     } else if (ui.overlay == O_MEM) {
         *a = "GLO: SETTINGS";
-        *b = "HOME: BACK";
+        *c = ALGO_WORD;                                           /* wip755: ALGORITHM right = GLOBAL (no room for HOME: BACK beside it) */
     } else if (ui.overlay == O_LIST) {
         *a = "SELECT: MOVE";
         *b = "ALGO: CHANGE";
@@ -6580,6 +6646,10 @@ static uint16_t footer_text(const char **a, const char **b, const char **c)
         *a = "BLACK: DUCK/NOT";
         *b = "PURPLE: INPUT";
         *c = "ALGO: BACK";
+    } else if (ui.view == V_GLOB && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip755: GLOBAL, MEMORY's 2nd page */
+        *a = "GLO: SETTINGS";
+        *b = "HOME: BACK";
+        *c = "ALGO LEFT: BACK";
     } else if (chk_page()) {                                      /* wip328: CHOKE */
         *a = "BLACK: IN/OUT";
         *b = "GREY: NOT IN";
@@ -6623,6 +6693,12 @@ static uint16_t footer_text(const char **a, const char **b, const char **c)
 static int algo_page_dir(void)
 {
     int c;
+    if (!ui.help && tonic_part()) {                   /* wip755: MEMORY <-> GLOBAL */
+        if (ui.view == V_GLO && ui.overlay == O_MEM)
+            return 1;
+        if (ui.view == V_GLOB && ui.overlay == O_NONE)
+            return -1;
+    }
     if (ui.help || ui.overlay != O_NONE || !tonic_part())
         return 0;
     if (ui.view == V_MIX2 && cur_page() == 1 && tonic_part())
@@ -6652,17 +6728,31 @@ static int algo_level(void)                       /* wip359: the triangle fades 
     int f = (int)(ui.frame & 63u), t = f < 32 ? f : 63 - f;
     return 3 + t * 13 / 31;
 }
+/* wip750: THE blink of EVERY triangle (2nd-page arrows, way-back arrows, old skin too) = the one of the PERFORM page's big arrow: on 8 frames, off 8, full strength (no slow fade, no pulse) */
+static int tri_on(void) { return (ui.frame & 8u) == 0; }
+/* wip750: a solid black triangle w x h, pointing right (dir > 0) or left, edges anti-aliased (the same shape as the skin's 2nd-page arrows); the caller checks tri_on() */
+static void gt_tri_solid(int32_t x0, int32_t y0, int32_t w, int32_t h, int dir)
+{
+    int32_t i, j;
+    for (j = 0; j < h; j++)
+        for (i = 0; i < w; i++) {
+            float fy = (float)j + 0.5f - (float)h * 0.5f, fx = (float)(dir > 0 ? i : w - 1 - i) + 0.5f;
+            float edge = ((float)w - 0.5f) - fx - fm_fabsf(fy) * (((float)w - 0.5f) / ((float)h * 0.5f));
+            float a = fm_clampf(edge * 0.7f + 0.5f, 0.0f, 1.0f) * fm_clampf(fx + 0.5f, 0.0f, 1.0f);
+            px_blend(x0 + i, y0 + j, RGB(0, 0, 0), (uint32_t)(a * 16.0f + 0.5f));
+        }
+}
 static void gt_footer(int y, int dir, const char *a, const char *b, const char *c, uint16_t col);
+static void gt_sc_footer(int y);
 static int grigio(void);
 /* wip594: the BIG way-back triangle of the DUCK / CHOKE screens in the skin: 16 x 24, black, bottom left of the area (o = the canvas's first row), same slow blink + pulse */
 static void gt_back_tri(int32_t o)
 {
     const int32_t w = 16, h = 24, x0 = 3, y0 = 180;
     int32_t i, j;
-    uint32_t lv;
-    if (!grigio() || (ui.frame & 8u) != 0)
+    const uint32_t lv = 16u;                          /* wip750: full strength, the blink of the PERFORM arrow (was a soft pulse) */
+    if (!grigio() || !tri_on())
         return;
-    lv = (uint32_t)(9 + (algo_level() - 3) * 7 / 13);
     for (j = 0; j < h; j++) {
         int32_t py = y0 + j - o;
         if (py < 0 || py >= 104)
@@ -6692,6 +6782,10 @@ static void draw_footer_y(int y)
         cv_oy = 0;
         return;
     }
+    if (grigio() && dck_page()) {                     /* wip730: the SIDECHAIN page: ONE blue line, Poppins Medium, big, as his mockup ('BLACK: DUCK / NOT'); no tiny 3-word hint */
+        gt_sc_footer(y);
+        return;
+    }
     if (grigio()) {                                   /* wip550: Poppins, one blue line centred (the mockup), the triangles as before */
         gt_footer(y, dir, a, b, c, col);
         return;
@@ -6704,8 +6798,8 @@ static void draw_footer_y(int y)
         segs(226 - tw(&FONT_T, c), vc(&FONT_T, y, 9), &FONT_T, col, FOOT_GAP, c, 0, 0, 0);
     } else
         segs(dir < 0 ? 15 : 4, vc(&FONT_T, y, 9), &FONT_T, col, FOOT_GAP, a, b, c, 0);   /* (on a 2nd page the text starts after the triangle) */
-    if (dir)                                          /* wip341: our blue, bottom right = there is a page to the right; bottom LEFT = there is one to the left (the way back); wip359: it fades slowly in and out, the footer stays */
-        algo_tri(dir > 0 ? 229 : 4, vc(&FONT_T, y, 9), dir, dim(C_SLBLUE, algo_level()));
+    if (dir && tri_on())                              /* wip341: our blue, bottom right = there is a page to the right; bottom LEFT = there is one to the left (the way back); wip750: it blinks like the PERFORM arrow (was a slow fade), the footer stays */
+        algo_tri(dir > 0 ? 229 : 4, vc(&FONT_T, y, 9), dir, C_SLBLUE);
 }
 static void draw_footer(void) { draw_footer_y(FOOT_Y); }
 
@@ -6811,7 +6905,7 @@ static uint32_t knobs_sig(void)
     MIXIN(seq.ppat[ui.part]);
     MIXIN(ui.song_sel);
     if (algo_page_dir())
-        MIXIN(algo_level());                            /* wip359: the triangle fades */
+        MIXIN(algo_level());                            /* wip359: redraw every frame step while a triangle is shown (wip750: it blinks with tri_on(), no fade) */
     {
         const char *fa, *fb, *fc;
         MIXIN(footer_text(&fa, &fb, &fc));
@@ -7047,6 +7141,8 @@ static void slider_words(pref_t r, const char **l, const char **c, const char **
         *l = "-INF", *c = "SIDECHAIN THRESHOLD", *rt = "0dB";   /* wip617; wip619; wip620 */
     else if (r.kind == R_SCIN)
         *l = "1", *c = "SIDECHAIN INPUT", *rt = "8";
+    else if (r.kind == R_CHO)
+        *l = "0", *c = "CHORUS SEND", *rt = "100%";   /* wip732 */
     else if (is_pan(r))
         *l = "L", *c = "PAN", *rt = "R";                   /* wip556 */
     else if (r.kind == R_ENG && r.a == T_909 && pref_desc(r) && name_is(pref_desc(r), "Rev"))
@@ -7354,18 +7450,18 @@ static void gt_px(int32_t x, int32_t y, uint16_t c, uint32_t a)             /* a
     b = (v + (v >> 8) + 1u) >> 8;
     *q = swap16((uint32_t)((r << 11) | (g << 5) | b));
 }
-static void gt_blit(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint16_t *c, const uint8_t *a)
+static void gt_blit(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t *ix, const uint16_t *pal, const uint8_t *a)   /* wip737: colour = 1 byte index into a palette (gt_art.h _i / _p), alpha _a */
 {
     int32_t i, j;
     for (j = 0; j < h; j++)
         for (i = 0; i < w; i++)
-            gt_px(x0 + i, y0 + j, c[j * w + i], a[j * w + i]);
+            gt_px(x0 + i, y0 + j, pal[ix[j * w + i]], a[j * w + i]);
 }
 typedef struct { const gt_glyph_t *g; int32_t mid8; } gt_face_t;
 static const gt_face_t GTF_TITLE = {gtf_title, GTF_TITLE_MID}, GTF_MID = {gtf_mid, GTF_MID_MID}, GTF_SIDE = {gtf_side, GTF_SIDE_MID},
                        GTF_KNOB3 = {gtf_knob3, GTF_KNOB3_MID}, GTF_KNOB4 = {gtf_knob4, GTF_KNOB4_MID}, GTF_KNOBS = {gtf_knobs, GTF_KNOBS_MID},
                        GTF_DIAL = {gtf_dial, GTF_DIAL_MID}, GTF_DIALS = {gtf_dials, GTF_DIALS_MID}, GTF_DIALV = {gtf_dialv, GTF_DIALV_MID}, GTF_DIALR = {gtf_dialr, GTF_DIALR_MID},
-                       GTF_FOOT = {gtf_foot, GTF_FOOT_MID}, GTF_BAR = {gtf_bar, GTF_BAR_MID}, GTF_PNUM = {gtf_pnum, GTF_PNUM_MID}, GTF_ZVAL = {gtf_zval, GTF_ZVAL_MID};
+                       GTF_SCNUM = {gtf_scnum, GTF_SCNUM_MID}, GTF_FOOT = {gtf_foot, GTF_FOOT_MID}, GTF_BAR = {gtf_bar, GTF_BAR_MID}, GTF_PNUM = {gtf_pnum, GTF_PNUM_MID}, GTF_ZVAL = {gtf_zval, GTF_ZVAL_MID};
 static int32_t gt_tw8(const gt_face_t *f, const char *s)                      /* width in 1/8 px */
 {
     int32_t w = 0;
@@ -7412,6 +7508,10 @@ static void htext_r(int32_t x, const felucca_font_t *f, const char *s, uint16_t 
         gt_text(&GTF_BAR, (float)x, 9.6f, s, col, 2);
 }
 /* the footer hint: the (up to) three words joined by three spaces, centred, Poppins Medium; ALGORITHM-type words stay at the right */
+static void gt_sc_footer(int y)                       /* wip730: the SIDECHAIN page's footer: one blue line, Poppins Medium, as his mockup */
+{
+    gt_text(&GTF_KNOB4, 120.0f, (float)y + 4.0f, "BLACK: DUCK / NOT", GT_B1, 1);
+}
 static void gt_footer(int y, int dir, const char *a, const char *b, const char *c, uint16_t col)
 {
     char ln[96], *q = ln;
@@ -7441,10 +7541,10 @@ static void gt_footer(int y, int dir, const char *a, const char *b, const char *
             f = &GTF_BAR;                                                       /* too long: the smaller face (wip594: next to the big arrow it has 210 px) */
         gt_text(f, dir < 0 ? 132.0f : dir > 0 ? 116.0f : 120.0f, ym, ln, col, 1);
     }
-    if (dir && !(dir < 0 && (dck_page() || chk_page())) && (ui.frame & 8u) == 0) {   /* wip569 (wip570: it BLINKS); wip594: DUCK / CHOKE have their own big one (gt_back_tri): the 2nd-page arrow in his skin, BLACK and big, a slow soft pulse */
+    if (dir && !(dir < 0 && (dck_page() || chk_page())) && tri_on()) {   /* wip569 (wip570: it BLINKS); wip594: DUCK / CHOKE have their own big one (gt_back_tri): the 2nd-page arrow in his skin, BLACK and big, a slow soft pulse */
         const int32_t w = 13, h = 20, x0 = dir > 0 ? 226 : 2, y0 = y - 9;   /* wip594: BIG (was 9 x 11), both ways */
         int32_t i, j;
-        uint32_t lv = (uint32_t)(9 + (algo_level() - 3) * 7 / 13);
+        const uint32_t lv = 16u;                                                /* wip750: full strength (was a soft pulse) */
         for (j = 0; j < h; j++)
             for (i = 0; i < w; i++) {
                 float fy = (float)j + 0.5f - (float)h * 0.5f, fx = (float)(dir > 0 ? i : w - 1 - i) + 0.5f;
@@ -7468,12 +7568,12 @@ static void gt_disc(float cx, float cy, float r, uint16_t c, uint32_t a16)
 /* the sunken groove of a slider (224 x 26, at x, y) */
 static void gt_groove(int32_t x, int32_t y)
 {
-    gt_blit(x - 4, y - 4, GTS_GROOVE_W, GTS_GROOVE_H, gts_groove_c, gts_groove_a);
+    gt_blit(x - 4, y - 4, GTS_GROOVE_W, GTS_GROOVE_H, gts_groove_i, gts_groove_p, gts_groove_a);
 }
 /* the raised blue thumb with three ridges, 43 x 21, centred on cx, cy (its shadow is in the sprite) */
 static void gt_thumb(int32_t cx, int32_t cy)
 {
-    gt_blit(cx - 29, cy - 18, GTS_THUMB_W, GTS_THUMB_H, gts_thumb_c, gts_thumb_a);
+    gt_blit(cx - 29, cy - 18, GTS_THUMB_W, GTS_THUMB_H, gts_thumb_i, gts_thumb_p, gts_thumb_a);
 }
 /* a standard horizontal slider: groove (y .. y+26), thin line, thumb at v (0..1); the three words under it */
 static void gt_slider(int32_t y, float v, const char *l, const char *m, const char *r, int hot)
@@ -7496,13 +7596,13 @@ static void gt_slider20(int32_t y, float v, const char *l, const char *m, const 
 {
     int32_t cy = y + 10, tx;
     float ly = (float)y + 27.0f;
-    gt_blit(4, y - 4, GTS_GROOVE20_W, GTS_GROOVE20_H, gts_groove20_c, gts_groove20_a);
+    gt_blit(4, y - 4, GTS_GROOVE20_W, GTS_GROOVE20_H, gts_groove20_i, gts_groove20_p, gts_groove20_a);
     for (tx = 29; tx < 212; tx++) {                                             /* the thin line, as on the other sliders */
         gt_px(tx, cy - 1, GT_INK, 118);
         gt_px(tx, cy, GT_INK, 118);
     }
     tx = 29 + (int32_t)(fm_clampf(v, 0.0f, 1.0f) * 183.0f + 0.5f);
-    gt_blit(tx - 29, cy - 15, GTS_THUMB15_W, GTS_THUMB15_H, gts_thumb15_c, gts_thumb15_a);
+    gt_blit(tx - 29, cy - 15, GTS_THUMB15_W, GTS_THUMB15_H, gts_thumb15_i, gts_thumb15_p, gts_thumb15_a);
     gt_text(&GTF_SIDE, 9.0f, ly, l, GT_INK, 0);
     gt_text(&GTF_SIDE, 231.0f, ly, r, GT_INK, 2);
     gt_text(&GTF_MID, 120.0f, ly - 0.5f, m, hot ? GT_B1 : GT_INK, 1);
@@ -7531,7 +7631,7 @@ static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int ho
     } else
         hi = v;
     (void)R;
-    gt_blit(cx - 36, cy - 36, GTS_KNOB_W, GTS_KNOB_H, bip ? gts_knobp_c : gts_knob_c, bip ? gts_knobp_a : gts_knob_a);   /* body, shadows, the groove and the inner button */
+    gt_blit(cx - 36, cy - 36, GTS_KNOB_W, GTS_KNOB_H, bip ? gts_knobp_i : gts_knob_i, bip ? gts_knobp_p : gts_knob_p, bip ? gts_knobp_a : gts_knob_a);   /* body, shadows, the groove and the inner button */
     for (y = -28; y <= 28; y++)
         for (x = -28; x <= 28; x++) {
             float d = fm_sqrtf((float)(x * x + y * y)), a, t;
@@ -7573,7 +7673,7 @@ static float gt_rsdf(float px, float py, float x0, float y0, float x1, float y1,
 /* wip597 / wip598: the SIDECHAIN section of the SENDS page: a thin blue rounded outline that CLOSES round K3 (THRESHOLD) + K4 (INPUT), SIDECHAIN written over K3 and INPUT over K4, as big as the column allows */
 static void gt_sc_section(void)
 {
-    const int32_t x0 = 118, y0 = 116, x1 = 238, y1 = 190;
+    const int32_t x0 = 180, y0 = 116, x1 = 238, y1 = 190;
     const float r = 9.0f;
     const gt_face_t *fs[3] = {&GTF_KNOB4, &GTF_FOOT, &GTF_BAR};
     const gt_face_t *f = fs[2];
@@ -7590,12 +7690,11 @@ static void gt_sc_section(void)
                 px_blend(x, y, GT_B1, (uint32_t)(a * 16.0f + 0.5f));
         }
     for (k = 0; k < 3; k++)                                                     /* the biggest face in which SIDECHAIN fits its column (58 px) */
-        if (gt_tw8(fs[k], "SIDECHAIN") <= 8 * 58) {
+        if (gt_tw8(fs[k], "SIDECHAIN") <= 8 * 54) {
             f = fs[k];
             break;
         }
-    gt_text(f, 150.0f, 125.0f, "SIDECHAIN", ui.touched == 2 ? GT_B1 : GT_INK, 1);
-    gt_text(f, 209.0f, 125.0f, "INPUT", ui.touched == 3 ? GT_B1 : GT_INK, 1);
+    gt_text(f, 209.0f, 125.0f, "SIDECHAIN", ui.touched == 3 ? GT_B1 : GT_INK, 1);
 }
 static void gt_line(float x0, float y0, float x1, float y1, float w, uint16_t col, uint32_t a16);
 /* wip599: SENDS page symbol 1 = the REVERB CUBE (blue), FACING THE USER: a square front face with horizontal / vertical edges, the top and the right side going back (up and right).
@@ -7684,12 +7783,49 @@ static void gt_send_rings(float cx, float cy, float v)
                 px_blend(x, y, GT_B1, (uint32_t)(a * 16.0f + 0.5f));
         }
 }
+/* wip733: SENDS page symbol 3 = the CHORUS DIAMONDS (blue, his drawing docs/future/chorus_grey_drawing_STYLE.png: diamonds with a blue outline and a soft vertical gradient, the middle one in front,
+ * the side ones translucent) with the BEHAVIOUR of docs/future/chorus_black_progression_PROMPT.png: at 0 only the middle diamond; as the value rises identical diamonds come out from BEHIND it,
+ * left and right, moving outward (3 pairs at 100 %), each pair a little smaller and more see-through. */
+static void gt_diamond(float cx, float cy, float hw, float hh, float fa, float la)   /* one rhombus: gradient fill (alpha fa), 1.6 px outline (alpha la) */
+{
+    const float nrm = fm_sqrtf(hw * hw + hh * hh);
+    int32_t x, y, ya = (int32_t)fm_floorf(cy - hh - 2.0f), yb = (int32_t)(cy + hh + 3.0f);
+    if (ya < -cv_oy)
+        ya = -cv_oy;
+    if (yb > -cv_oy + Q_H)
+        yb = -cv_oy + Q_H;
+    for (y = ya; y < yb; y++)
+        for (x = (int32_t)fm_floorf(cx - hw - 2.0f); x < (int32_t)(cx + hw + 3.0f); x++) {
+            float dx = fm_fabsf((float)x + 0.5f - cx), dy = fm_fabsf((float)y + 0.5f - cy), sd = (dx * hh + dy * hw - hw * hh) / nrm, af, al;
+            int t = (int)(16.0f * fm_clampf(((float)y + 0.5f - (cy - hh)) / (2.0f * hh), 0.0f, 1.0f) + 0.5f);
+            af = fm_clampf(0.5f - sd, 0.0f, 1.0f) * fa;
+            al = fm_clampf(1.3f - fm_fabsf(sd + 0.8f), 0.0f, 1.0f) * la;
+            if (af > 0.0f)
+                px_blend(x, y, blend(GT_B2, GT_B1, t), (uint32_t)(af * 16.0f + 0.5f));
+            if (al > 0.0f)
+                px_blend(x, y, GT_B1, (uint32_t)(al * 16.0f + 0.5f));
+        }
+}
+static void gt_send_diamonds(float cx, float cy, float v)
+{
+    static const float OFF[3] = {10.0f, 18.0f, 24.0f}, SC[3] = {0.92f, 0.82f, 0.72f}, FA[3] = {0.95f, 0.88f, 0.8f};   /* wip745: OFF a little wider for the bigger diamonds; FA = the side fills, were 0.72 / 0.6 / 0.5: less see-through */
+    int k, sd;
+    v = fm_clampf(v, 0.0f, 1.0f);
+    for (k = 2; k >= 0; k--) {                                                  /* the farthest pair first, the middle one last (in front) */
+        float ak = fm_clampf(v * 3.0f - (float)k, 0.0f, 1.0f);
+        if (ak <= 0.0f)
+            continue;
+        for (sd = -1; sd <= 1; sd += 2)
+            gt_diamond(cx + (float)sd * OFF[k] * (0.4f + 0.6f * ak), cy, 15.5f * SC[k], 30.0f * SC[k], FA[k] * ak, ak);
+    }
+    gt_diamond(cx, cy, 15.5f, 30.0f, 1.0f, 1.0f);   /* wip745: 13.5 x 26 -> 15.5 x 30 (about 15 % bigger; the column is 80 px wide, the outer pair ends at about 37 px from the centre) */
+}
 /* the MIX page (FX 1st press): title, the two sliders (they follow knobs 1 and 2: reference only), the four big knobs */
 static void gt_page_mix(const char *title, const char *const *LAB)
 {
-    int i, pgi = cur_page();
+    int i, pgi = cur_page(), ns = (ui.view == V_MIX2 && pgi == 1) ? 3 : 2;   /* wip733: SENDS has THREE symbols (reverb, delay, chorus) */
     gt_text(&GTF_TITLE, 120.0f, 8.0f, title, GT_INK, 1);
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < ns; i++) {
         pref_t r = pg.r[pgi][i];
         const x0x_param_t *d = pref_desc(r);
         const char *wl, *wc, *wr;
@@ -7699,14 +7835,16 @@ static void gt_page_mix(const char *title, const char *const *LAB)
         if (ui.view == V_MIX2 && pgi == 1) {          /* wip599: SENDS: no fader, the blue symbols: the cube (reverb) and the circle (delay), the word under each */
             float v = d->max ? (float)pref_shown(r) / (float)d->max : 0.0f;
             if (i == 0)
-                gt_send_cube(60.0f, 56.0f, v);
+                gt_send_cube(40.0f, 56.0f, v);
+            else if (i == 1)
+                gt_send_rings(120.0f, 56.0f, v);
             else
-                gt_send_rings(180.0f, 56.0f, v);
-            gt_text(&GTF_MID, i ? 180.0f : 60.0f, 98.0f, i ? "DELAY" : "REVERB", ui.touched == i ? GT_B1 : GT_INK, 1);
+                gt_send_diamonds(200.0f, 56.0f, v);
+            gt_text(&GTF_MID, 40.0f + 80.0f * (float)i, 98.0f, i == 0 ? "REVERB" : i == 1 ? "DELAY" : "CHORUS", ui.touched == i ? GT_B1 : GT_INK, 1);
             if (extra_off(r)) {                       /* CLASSIC: a shade over the symbol */
                 int32_t xx, yy;
                 for (yy = 18; yy < 108; yy++)
-                    for (xx = i ? 122 : 4; xx < (i ? 236 : 118); xx++)
+                    for (xx = 40 + 80 * i - 38; xx < 40 + 80 * i + 38; xx++)
                         px_blend(xx, yy, C_BG, 10u);
             }
             continue;
@@ -7739,7 +7877,7 @@ static void gt_page_mix(const char *title, const char *const *LAB)
             gt_disc((float)(31 + i * 59 + (i + 1) / 3) + 0.5f, 159.5f, 31.0f, C_BG, 10);
     }
     if (ui.view == V_MIX2 && pgi == 1)                /* wip559: the sidechain dot (red pulsing = the selected track is ducked, purple = it is the input) between K3 and K4 */
-        sc_dot(230, 123, 4, ui.sel[0]);
+        sc_dot(232, 136, 3, ui.sel[0]);          /* wip732: moved under the word SIDECHAIN (the outline is only round K4 now) */
     if (ui.view == V_MIX2 && pgi == 1 && tonic_part())  /* wip597 */
         gt_sc_section();
 }
@@ -7785,7 +7923,7 @@ static void gt_rndm(int32_t cx, int32_t cy, int lit, int purple)   /* wip562: pu
 {
     const float ra = 23.8f, aw = 4.0f, rin = 19.1f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
     int32_t x, y;
-    gt_blit(cx - 36, cy - 36, GTS_KNOB_W, GTS_KNOB_H, gts_knob_c, gts_knob_a);
+    gt_blit(cx - 36, cy - 36, GTS_KNOB_W, GTS_KNOB_H, gts_knob_i, gts_knob_p, gts_knob_a);
     for (y = -28; y <= 28; y++)
         for (x = -28; x <= 28; x++) {
             float d = fm_sqrtf((float)(x * x + y * y)), a, g;
@@ -7872,9 +8010,9 @@ static void gt_poly(const float *p, int n, float w, uint16_t col)
 static void gt_btn(int32_t cx, int32_t cy, int on)
 {
     if (on)
-        gt_blit(cx - 32, cy - 32, GTS_BTNON_W, GTS_BTNON_H, gts_btnon_c, gts_btnon_a);
+        gt_blit(cx - 32, cy - 32, GTS_BTNON_W, GTS_BTNON_H, gts_btnon_i, gts_btnon_p, gts_btnon_a);
     else
-        gt_blit(cx - 32, cy - 32, GTS_BTNOFF_W, GTS_BTNOFF_H, gts_btnoff_c, gts_btnoff_a);
+        gt_blit(cx - 32, cy - 32, GTS_BTNOFF_W, GTS_BTNOFF_H, gts_btnoff_i, gts_btnoff_p, gts_btnoff_a);
 }
 /* the three waveform pictures of the OSC buttons (sine, triangle, saw), the mockup's numbers, centre cx, cy */
 static void gt_wave_icon(float cx, float cy, int kind)
@@ -8110,9 +8248,9 @@ static void gt_page_nenv(void)
     }
     gt_text(&GTF_MID, 120.0f, 73.5f, "ENVELOPE MODE", ui.touched == 0 ? GT_B1 : GT_INK, 1);
     if (in)
-        gt_blit(120 - 24, 98 - 24, GTS_CHKON_W, GTS_CHKON_H, gts_chkon_c, gts_chkon_a);
+        gt_blit(120 - 24, 98 - 24, GTS_CHKON_W, GTS_CHKON_H, gts_chkon_i, gts_chkon_p, gts_chkon_a);
     else
-        gt_blit(120 - 24, 98 - 24, GTS_CHKOFF_W, GTS_CHKOFF_H, gts_chkoff_c, gts_chkoff_a);
+        gt_blit(120 - 24, 98 - 24, GTS_CHKOFF_W, GTS_CHKOFF_H, gts_chkoff_i, gts_chkoff_p, gts_chkoff_a);
     gt_choke_icon(120.5f, 98.5f, 1.0f);
     gt_text(&GTF_SIDE, 120.0f, 122.0f, "CHOKE", ui.touched == 1 ? GT_B1 : GT_INK, 1);
     for (i = 0; i < 4; i++) {
@@ -8284,6 +8422,95 @@ static void gt_page_comp(void)
         gt_knob_cell(i, 158, 180, 191);
 }
 
+/* wip760: the MEMORY page (GLO, 4th press) in his skin, from docs/grigiotonic_glo_mem_mockup.png: the title, a raised pill with a small cap on top, a sunken groove in it, a blue fill that rises from the bottom
+ * (purple from 90 %), the big percentage on top of the fill (inside it when it is nearly full), the purple 90 % line with its label, a 0 at the bottom left and PROJECT MEMORY under it (NEARLY FULL / FULL
+ * blinks there from 90 %). Units = pixels of the canvas (the mockup's screen rows minus the 20 of the header). The footer and the way-on triangle are the usual ones (draw_footer_y). */
+static uint16_t gt_rgbf(float r, float g, float b)
+{
+    return RGB((int)fm_clampf(r + 0.5f, 0.0f, 255.0f), (int)fm_clampf(g + 0.5f, 0.0f, 255.0f), (int)fm_clampf(b + 0.5f, 0.0f, 255.0f));
+}
+static void gt_page_mem(void)
+{
+    const float CX = 120.0f, PX0 = 78.0f, PX1 = 162.0f, PY0 = 25.5f, PY1 = 168.0f, GX0 = 87.0f, GX1 = 153.0f, GY0 = 33.0f, GY1 = 159.0f;
+    int pct = project_mem_pct(), hot, full, x, y;
+    float fy, ny;
+    char t[8];
+    if (pct > 100)
+        pct = 100;
+    if (pct < 0)
+        pct = 0;
+    hot = pct >= 90;
+    full = pct >= 100;
+    fy = GY1 - (GY1 - GY0) * (float)pct / 100.0f;
+    gt_text(&GTF_TITLE, CX, 8.0f, "MEMORY", GT_INK, 1);
+    for (y = 14; y < 170; y++)
+        for (x = 76; x < 164; x++) {
+            const float fx = (float)x + 0.5f, fyy = (float)y + 0.5f;
+            float sdn = gt_rsdf(fx, fyy, 108.0f, 15.5f, 132.0f, 32.0f, 8.0f), sdo = gt_rsdf(fx, fyy, PX0, PY0, PX1, PY1, 42.0f);
+            float sdg = gt_rsdf(fx, fyy, GX0, GY0, GX1, GY1, 33.0f), ay, vx, vy, ln, l, e, a;
+            if (sdn < 0.5f) {                                                   /* the little cap on top: the same raised body, the light from the top left */
+                vx = fx - CX;
+                vy = fyy - 23.75f;
+                ln = fm_sqrtf(vx * vx + vy * vy) + 0.001f;
+                l = -(vx * 0.55f + vy * 0.83f) / ln;
+                e = fm_clampf(1.0f + sdn / 3.0f, 0.0f, 1.0f) * l;
+                gt_px(x, y, e > 0.0f ? gt_rgbf(190.0f + 42.0f * e, 191.0f + 42.0f * e, 190.0f + 42.0f * e) : gt_rgbf(190.0f + 44.0f * e, 191.0f + 44.0f * e, 190.0f + 44.0f * e),
+                      (uint32_t)(fm_clampf(0.5f - sdn, 0.0f, 1.0f) * 255.0f + 0.5f));
+            }
+            if (sdo < 0.5f) {                                                   /* the raised pill: a flat body, the rim light on the top left and dark on the bottom right */
+                ay = fm_clampf(fyy, 67.5f, 126.0f);
+                vx = fx - CX;
+                vy = fyy - ay;
+                ln = fm_sqrtf(vx * vx + vy * vy) + 0.001f;
+                l = -(vx * 0.55f + vy * 0.83f) / ln;
+                e = fm_clampf(1.0f + sdo / 3.5f, 0.0f, 1.0f) * l;
+                a = fm_clampf(0.5f - sdo, 0.0f, 1.0f);
+                gt_px(x, y, e > 0.0f ? gt_rgbf(196.0f + 38.0f * e, 197.0f + 38.0f * e, 196.0f + 38.0f * e) : gt_rgbf(196.0f + 50.0f * e, 197.0f + 50.0f * e, 196.0f + 50.0f * e),
+                      (uint32_t)(a * 255.0f + 0.5f));
+            }
+            if (sdg < 0.5f) {                                                   /* the sunken groove: dark on the top left (the edge shades into it), a little light on the bottom right */
+                ay = fm_clampf(fyy, 66.0f, 126.0f);
+                vx = fx - CX;
+                vy = fyy - ay;
+                ln = fm_sqrtf(vx * vx + vy * vy) + 0.001f;
+                l = -(vx * 0.55f + vy * 0.83f) / ln;
+                e = fm_clampf(1.0f + sdg / 3.5f, 0.0f, 1.0f) * l;
+                a = fm_clampf(0.5f - sdg, 0.0f, 1.0f);
+                gt_px(x, y, e > 0.0f ? gt_rgbf(176.0f - 30.0f * e, 178.0f - 30.0f * e, 177.0f - 30.0f * e) : gt_rgbf(176.0f - 22.0f * e, 178.0f - 22.0f * e, 177.0f - 22.0f * e),
+                      (uint32_t)(a * 255.0f + 0.5f));
+                if (pct > 0) {                                                  /* the fill: a rounded top (the groove is 66 wide, so a half circle), cut by the groove below */
+                    float sdf = gt_rsdf(fx, fyy, GX0, fy, GX1, GY1 + 60.0f, 33.0f), tt = fm_clampf((fyy - fy) / (GY1 - fy + 1.0f), 0.0f, 1.0f), af;
+                    af = fm_clampf(0.5f - (sdf > sdg ? sdf : sdg), 0.0f, 1.0f);
+                    if (af > 0.0f) {
+                        float r0 = hot ? 200.0f : 70.0f, g0 = hot ? 160.0f : 200.0f, b0 = hot ? 244.0f : 240.0f;     /* the top: light cyan (purple from 90 %) */
+                        float r1 = hot ? 166.0f : 28.0f, g1 = hot ? 106.0f : 140.0f, b1 = hot ? 224.0f : 214.0f;     /* the bottom: the deep blue (the firmware purple) */
+                        gt_px(x, y, gt_rgbf(r0 + (r1 - r0) * tt, g0 + (g1 - g0) * tt, b0 + (b1 - b0) * tt), (uint32_t)(af * 255.0f + 0.5f));
+                    }
+                }
+            }
+        }
+    gt_line(90.0f, 45.6f, 150.0f, 45.6f, 1.4f, GT_PURPLE, 16);                  /* the purple 90 % line (the nearly-full level) and its label */
+    gt_text(&GTF_SIDE, 159.0f, 45.6f, "90%", GT_PURPLE, 0);
+    gt_text(&GTF_SIDE, 80.0f, 157.0f, "0", GT_INK, 2);
+    put_i(t, pct);
+    ny = fy - 15.0f;                                                            /* the number sits just above the fill, inside it (white) when the fill is nearly to the top */
+    {
+        const int inside = ny < GY0 + 22.0f;
+        const uint16_t nc = inside ? RGB(255, 255, 255) : GT_INK;
+        const float nw = (float)gt_tw8(&GTF_SCNUM, t) / 8.0f, pw = (float)gt_tw8(&GTF_KNOB3, "%") / 8.0f, sx = CX - (nw + pw + 1.0f) * 0.5f;
+        if (inside)
+            ny = fy + 28.0f;
+        if (ny > GY1 - 20.0f)
+            ny = GY1 - 20.0f;
+        gt_text(&GTF_SCNUM, sx, ny, t, nc, 0);
+        gt_text(&GTF_KNOB3, sx + nw + 1.0f, ny + 3.0f, "%", nc, 0);
+    }
+    if (hot)
+        gt_text(&GTF_MID, CX, 187.0f, full ? "FULL" : "NEARLY FULL", (ui.frame & 8u) ? GT_PURPLE : GT_INK, 1);
+    else
+        gt_text(&GTF_MID, CX, 187.0f, "PROJECT MEMORY", GT_INK, 1);
+}
+
 /* wip564: the GLO MIXER (GLO 2nd press) in his drawing: 8 tall faders (BLUE = the live volume of the track, WHITE dot = its level), under each a small PAN knob
  * (the track number inside; pan at the centre = purple on both sides of the thumb, at a side = a blue trace from the centre), a blue line = the group the four
  * hardware knobs act on, the sidechain dots under it. The arc starts at 6 o'clock, so the pan centre is drawn at 12 o'clock (as the HOME pan knob, wip562). */
@@ -8295,7 +8522,7 @@ static void gt_fader(int32_t x0, int32_t y0, float level, float meter, int muted
     float ty;
     level = fm_clampf(level, 0.0f, 1.0f);
     meter = fm_clampf(meter, 0.0f, 1.0f);
-    gt_blit(x0 - 4, y0 - 4, GTS_FADER_W, GTS_FADER_H, gts_fader_c, gts_fader_a);
+    gt_blit(x0 - 4, y0 - 4, GTS_FADER_W, GTS_FADER_H, gts_fader_i, gts_fader_p, gts_fader_a);
     top = (int32_t)((float)yb - (float)(yb - yt) * meter);
     if (!muted && meter > 0.004f)
         for (y = top - 4; y <= yb + 4; y++) {                                   /* the blue capsule: dark at the bottom, light cyan at the tip */
@@ -8336,7 +8563,7 @@ static void gt_pan_small(int32_t cx, int32_t cy, const char *label, float v, int
         disc(fcx, fcy, R, GT_DARK);
         disc(fcx, fcy, R - 0.8f, GT_FILL);
     } else
-        gt_blit(cx - GTS_SKNOBP_W / 2, cy - GTS_SKNOBP_H / 2, GTS_SKNOBP_W, GTS_SKNOBP_H, gts_sknobp_c, gts_sknobp_a);
+        gt_blit(cx - GTS_SKNOBP_W / 2, cy - GTS_SKNOBP_H / 2, GTS_SKNOBP_W, GTS_SKNOBP_H, gts_sknobp_i, gts_sknobp_p, gts_sknobp_a);
     if (centred)                                                                /* wip567: centred = the WHOLE knob RED (wip572) (body and ring) */
         gt_disc(fcx, fcy, R - 0.5f, GT_RED, 9);
     {
@@ -8467,7 +8694,7 @@ static void gt_big_hint(void)
         gt_text(f, cx, 211.5f, l2, col, 1);
     }
     }
-    if (dir && (ui.frame & 8u) == 0) {                                          /* wip573: twice as fast */
+    if (dir && tri_on()) {                                                      /* wip573: twice as fast; wip750: tri_on() = the one blink of every triangle */
         const int32_t w = 22, h = 30, tx0 = dir > 0 ? 216 : 2, ty0 = 189;
         int32_t ii, jj;
         for (jj = 0; jj < h; jj++)
@@ -8529,6 +8756,141 @@ static void gt_page_gmix(int k)
         gt_pan_small(xs[tv] + 11, 152, tnb, (float)tpv / 127.0f, 1, 1);
 }
 
+/* wip730: the SIDECHAIN page in his skin (docs/grigiotonic_sidechain_mockup.png, 1080 px = 240 px / 4.5, page rows = mockup rows - 20): replaces the DUCK screen (SENDS, ALGORITHM right).
+ * The art is PRE-RENDERED like the other skin pages (tools/gen_gt_art.py: SCPILL, SCPADG / B / P, SCKNOB, WTHUMB, the SCNUM digits; 8x supersampled): the code only places it and draws what moves
+ * (the fills, the arc, the texts). THRESHOLD pill at the left, GR pill at the right, 8 pads, the INPUT word over the input pad, the INPUT knob (the number inside).
+ * DRAWING ONLY: K3 / K4 still move the values (K1 / K2 later). */
+static void gt_cap(int32_t cx, int32_t y0, int32_t y1, float hw, uint16_t c0, uint16_t c1)   /* a capsule (the fill in a pill's channel), colour from c0 at the top to c1 at the bottom */
+{
+    int32_t x, y;
+    for (y = y0; y < y1; y++)
+        for (x = cx - 6; x < cx + 6; x++) {
+            float a = fm_clampf(0.5f - gt_rsdf((float)x + 0.5f, (float)y + 0.5f, (float)cx - hw, (float)y0, (float)cx + hw, (float)y1, hw), 0.0f, 1.0f);
+            if (a > 0.0f)
+                gt_px(x, y, blend(c0, c1, (int)(16.0f * (float)(y - y0) / (float)(y1 - y0) + 0.5f)), (uint32_t)(a * 255.0f));
+        }
+}
+static void gt_wthumb(float cx, float cy)
+{
+    gt_blit((int32_t)(cx + 0.5f) - GTS_WTHUMB_W / 2, (int32_t)(cy + 0.5f) - GTS_WTHUMB_H / 2, GTS_WTHUMB_W, GTS_WTHUMB_H, gts_wthumb_i, gts_wthumb_p, gts_wthumb_a);
+}
+static int sc_in_level(int *peak)                     /* wip731: the input track's level in tenths of dB for the meter: rises at once, falls back slowly; *peak = the highest of the last moments (held about a second, then it drops): so you can read how far a hit really goes. The engine is asked ONCE per frame (the page is drawn in two halves) */
+{
+    static uint32_t last = 0xFFFFFFFFu;
+    static int lv = -1200, pk = -1200, hold;
+    if (ui.frame != last) {
+        int n = engine_tonic_sc_level();
+        lv = n > lv ? n : lv - 30;                    /* wip753: rises at once with the real level, falls 3 dB per frame (was about 10 dB per frame: a kick flashed and was gone, it did not read as an animation) */
+        if (lv < -1200)
+            lv = -1200;
+        if (n >= pk) {
+            pk = n;
+            hold = 30;
+        } else if (hold > 0)
+            hold--;
+        else
+            pk = pk - 15 < -1200 ? -1200 : pk - 15;
+        last = ui.frame;
+    }
+    if (peak)
+        *peak = pk;
+    return lv;
+}
+static void gt_page_sidechain(void)
+{
+    const int32_t gy0 = 33, gy1 = 177;
+    int si = proj.set.sc_int, in = proj.set.sc_in, v;
+    float d = proj.set.classic ? 0.0f : (float)sc_disp() / 255.0f, p = (float)(127 - si) / 127.0f, ty, ry;
+    char t[16], *q;
+    gt_text(&GTF_TITLE, 120.0f, 8.2f, "SIDECHAIN", GT_INK, 1);
+    gt_text(&GTF_DIALR, 31.0f, 21.1f, "THRESHOLD", RGB(118, 120, 122), 1);
+    gt_text(&GTF_DIALR, 213.0f, 21.1f, "GR", RGB(118, 120, 122), 1);
+    gt_blit(12, 25, GTS_SCPILL_W, GTS_SCPILL_H, gts_scpill_i, gts_scpill_p, gts_scpill_a);     /* the two pills with their channel */
+    gt_blit(194, 25, GTS_SCPILL_W, GTS_SCPILL_H, gts_scpill_i, gts_scpill_p, gts_scpill_a);
+    ty = (float)gy1 - 4.5f - (float)(gy1 - gy0 - 9) * p;                         /* THRESHOLD: 0.0 dB (off) at the top, -59 dB, -INF at the bottom; wip761: NO static blue under the thumb any more, the thumb alone is the threshold */
+    {                                                                            /* wip731 / wip761: the INPUT track's live level in the channel, now BLUE (full width, as the GR pill's purple), on the same dB scale as the thumb, with a held peak tick: where it rises above the thumb the others duck. Purple is only the gain reduction (right pill) */
+        int pkv, lv = sc_in_level(&pkv);
+        float pm = fm_clampf((127.0f + 126.0f / 59.0f * (float)lv * 0.1f) / 127.0f, 0.0f, 1.0f), my = (float)gy1 - 4.5f - (float)(gy1 - gy0 - 9) * pm;
+        float pp = fm_clampf((127.0f + 126.0f / 59.0f * (float)pkv * 0.1f) / 127.0f, 0.0f, 1.0f), py = (float)gy1 - 4.5f - (float)(gy1 - gy0 - 9) * pp;
+        if (pm > 0.015f && my < (float)gy1 - 3.0f)
+            gt_cap(31, (int32_t)my, gy1, 4.0f, GT_B2, GT_B1);                 /* wip761: blue, 8 px wide like the old static blue */
+        if (pp > 0.015f)
+            gt_cap(31, (int32_t)py - 1, (int32_t)py + 1, 4.0f, RGB(16, 100, 168), RGB(16, 100, 168));   /* the peak tick: a short dark blue line */
+    }
+    gt_wthumb(31.0f, ty);
+    ry = (float)gy0 + (float)(gy1 - gy0 - 9) * d;                                /* GR: the purple comes down from the top (empty = no ducking) */
+    if (d > 0.0f)
+        gt_cap(213, gy0, (int32_t)(ry + 9.0f), 4.0f, RGB(139, 85, 208), RGB(197, 158, 244));
+    q = t;                                                                       /* the threshold in dB, as the SENDS knob (wip620) */
+    if (si >= 127)
+        put_s(t, "-INF");
+    else {
+        int t10 = (si * 590 + 63) / 126;
+        if (t10 > 0)
+            *q++ = '-';
+        q = put_i(q, t10 / 10);
+        *q++ = '.';
+        q = put_i(q, t10 % 10);
+        put_s(q, " DB");
+    }
+    gt_text(&GTF_DIALR, 31.0f, 190.7f, t, RGB(86, 88, 90), 1);
+    if (d > 0.004f) {                                                            /* GR in dB: the duck is a gain of (1 - d) */
+        int db = (int)(-6.0206f * fm_log2f(1.0f - (d > 0.995f ? 0.995f : d)) + 0.5f);
+        q = put_s(t, "-");
+        q = put_i(q, db);
+        put_s(q, " DB");
+        gt_text(&GTF_DIALR, 213.0f, 190.7f, t, GT_PURPLE, 1);
+    } else
+        gt_text(&GTF_DIALR, 213.0f, 190.7f, "0 DB", RGB(86, 88, 90), 1);
+    for (v = 0; v < NDRUM_TONIC; v++) {                                          /* the 8 pads */
+        int32_t x = 54 + (v % 4) * 35, y = v < 4 ? 36 : 83, dk = (proj.set.sc_mask >> v) & 1, hot = v == in || dk;
+        char n[2];
+        if (v == in)
+            gt_blit(x - 6, y - 6, GTS_SCPADP_W, GTS_SCPADP_H, gts_scpadp_i, gts_scpadp_p, gts_scpadp_a);
+        else if (dk)
+            gt_blit(x - 6, y - 6, GTS_SCPADB_W, GTS_SCPADB_H, gts_scpadb_i, gts_scpadb_p, gts_scpadb_a);
+        else
+            gt_blit(x - 6, y - 6, GTS_SCPADG_W, GTS_SCPADG_H, gts_scpadg_i, gts_scpadg_p, gts_scpadg_a);
+        n[0] = (char)('1' + v);
+        n[1] = 0;
+        gt_text(&GTF_KNOB3, (float)x + 16.0f, (float)y + 16.0f - 0.5f, n, hot ? RGB(255, 255, 255) : GT_INK, 1);
+    }
+    gt_text(&GTF_DIALR, (float)(54 + (in % 4) * 35 + 16), in < 4 ? 29.6f : 75.5f, "INPUT", GT_PURPLE, 1);   /* the word over the purple pad, it moves with it */
+    {                                                                            /* the INPUT knob: the sprite (body, groove, button), the purple arc from 6 o'clock (track 1 = none, track 8 = full), the thumb, the number */
+        const float ra = 19.8f, aw = 4.4f, sweep = 330.0f / 360.0f, st = 0.25f, kv = (float)in / 7.0f, fcx = 90.5f, fcy = 159.5f;
+        int32_t x, y;
+        float ang = st * FM_TWO_PI;
+        gt_blit(58, 127, GTS_SCKNOB_W, GTS_SCKNOB_H, gts_scknob_i, gts_scknob_p, gts_scknob_a);
+        for (y = -25; y <= 25; y++)
+            for (x = -25; x <= 25; x++) {
+                float dd = fm_sqrtf((float)(x * x + y * y)), a, tt;
+                if (kv <= 0.0f)
+                    break;
+                a = fm_clampf(ra + aw * 0.5f + 0.5f - dd, 0.0f, 1.0f) * fm_clampf(dd - (ra - aw * 0.5f) + 0.5f, 0.0f, 1.0f);
+                if (a <= 0.0f)
+                    continue;
+                tt = turns((float)y, (float)x) - st;
+                if (tt < 0.0f)
+                    tt += 1.0f;
+                tt /= sweep;
+                if (tt > kv)
+                    continue;
+                px_blend(90 + x, 159 + y, blend(GT_PURPLE, GT_PURPLE_L, (int)(16.0f * (1.0f - tt / kv))), (uint32_t)(a * 16.0f + 0.5f));
+            }
+        if (kv > 0.0f) {
+            ang = (st + sweep * kv) * FM_TWO_PI;
+            gt_disc(fcx + ra * fm_cosf(st * FM_TWO_PI), fcy + ra * fm_sinf(st * FM_TWO_PI), aw * 0.5f, GT_PURPLE, 16);
+            gt_disc(fcx + ra * fm_cosf(ang), fcy + ra * fm_sinf(ang), aw * 0.5f, GT_PURPLE_L, 16);
+        }
+        gt_wthumb(fcx + ra * fm_cosf(ang), fcy + ra * fm_sinf(ang));
+        t[0] = (char)('1' + in);
+        t[1] = 0;
+        gt_text(&GTF_SCNUM, fcx, fcy - 0.5f, t, GT_INK, 1);
+    }
+    if (tri_on())                                                                /* wip750 / wip751: the WAY-BACK triangle, black, pointing LEFT, bottom left (SENDS has the one pointing right), blinking like the PERFORM page's; ALGORITHM left goes back */
+        gt_tri_solid(1, 185, 10, 22, -1);
+}
+
 /* wip576: the KNOB ZOOM in his skin (GLO settings ZOOM KNOB = YES, as the old skin): a turned knob on the skin's pages shows a BIG knob with its name and value over the whole
  * area (the same moments as the old zoom: not for the sliders (a later piece), not on PERFORM / SONG, not for the K1 icon cells (a later piece)). */
 /* wip577: the knobs of the skin's pages that have a SLIDER moving together with them (the old skin's slider cells, plus the VELOCITY sliders): their big readout is a RECTANGLE
@@ -8556,8 +8918,8 @@ static int gt_zoom_on(void)
         return 0;
     if (t < 0 || t > 3 || gt_slider_cell(t))
         return 0;                                                               /* wip577: a knob with a slider moving together = the slider's rectangle (gt_slider_box), not a zoom */
-    if (ui.view == V_MIX2 && cur_page() == 1 && t < 2)
-        return 0;                                                               /* wip599: SENDS: REV and DLY have their symbols (cube, circle): no zoom */
+    if (ui.view == V_MIX2 && cur_page() == 1 && t < 4)
+        return 0;                                                               /* wip599: SENDS: REV and DLY have their symbols (cube, circle): no zoom; wip751: K3 (CHORUS) and K4 (THRESHOLD, it opens the SIDECHAIN page) neither */
     if (t == 0 && (ui.view == V_PMOD || ui.view == V_OSC || ui.view == V_NEV || ui.view == V_NOISE))
         return 0;                                                               /* K1 = an icon cell */
     if (ui.view == V_NEV && t == 1)
@@ -8729,11 +9091,17 @@ static void draw_quarters(void)
     if (chk_page() || dck_page()) {                   /* wip328: the CHOKE screen takes the whole area, the footer under it (wip350: and the DUCK screen) */
         for (row = 0; row < 2; row++) {
             cv_begin(240, Q_H, C_BG);
-            if (dck_page())
-                draw_dck(row * Q_H);
-            else
-                draw_chk(row * Q_H);
-            gt_back_tri(row * Q_H);                   /* wip594: the big way-back triangle (the skin) */
+            if (dck_page() && grigio()) {
+                cv_oy = -row * Q_H;                   /* wip730: the SIDECHAIN page in his skin (no back triangle: the footer says ALGO: BACK) */
+                gt_page_sidechain();
+                cv_oy = 0;
+            } else {
+                if (dck_page())
+                    draw_dck(row * Q_H);
+                else
+                    draw_chk(row * Q_H);
+                gt_back_tri(row * Q_H);               /* wip594: the big way-back triangle (the skin) */
+            }
             cv_commit(4 + row, 0, MAIN_Y + row * Q_H);
         }
         cv_begin(240, 12, C_BG);
@@ -8744,7 +9112,12 @@ static void draw_quarters(void)
     if (ui.view == V_GLO && ui.overlay == O_MEM) {    /* wip274: MEMORY: the bucket over the whole area, the footer under it */
         for (row = 0; row < 2; row++) {
             cv_begin(240, Q_H, C_BG);
-            draw_mem(row * Q_H);
+            if (grigio()) {                           /* wip760: his skin: the pill with the blue fill (gt_page_mem) */
+                cv_oy = -row * Q_H;
+                gt_page_mem();
+                cv_oy = 0;
+            } else
+                draw_mem(row * Q_H);
             cv_commit(4 + row, 0, MAIN_Y + row * Q_H);
         }
         cv_begin(240, 12, C_BG);
@@ -8800,7 +9173,7 @@ static void draw_quarters(void)
                 gt_page_nenv();
             else if (ui.view == V_MIX2) {
                 static const char *const L2[4] = {"LVL", "PAN", "LCUT", "HCUT"};
-                static const char *const L3[4] = {"REV", "DLY", "THRS", ""};
+                static const char *const L3[4] = {"REV", "DLY", "CHO", "THRS"};
                 if (cur_page() == 1)
                     gt_page_mix("SENDS", L3);
                 else
@@ -8879,7 +9252,7 @@ static void draw_quarters(void)
             const felucca_font_t *nf = &FONT_S;
             if (ui.view == V_NEV && i == 1) {                 /* wip328: K2 = the CHOKE button: blue when the selected track is in the group, grey when not */
                 int in = (seq.choke >> ui.sel[0]) & 1, k;
-                float sc = 0.055f, ox = (float)cx + 0.5f, oy = 38.5f;     /* wip333: his icon (two bars, a disc cut by a slanted stroke), black on blue (in) / grey (not in) */
+                float ox = (float)cx + 0.5f, oy = 38.5f;     /* wip333: his icon (two bars, a disc cut by a slanted stroke), black on blue (in) / grey (not in) */
                 disc(ox, oy, 34.0f, in ? C_SLBLUE : C_GRAY);
                 rbox(cx - 22, 38 - 21, 44, 5, 2, C_BLACK);               /* the top bar */
                 rbox(cx - 22, 38 + 17, 44, 5, 2, C_BLACK);               /* the bottom bar */
@@ -9285,7 +9658,7 @@ static struct {
     int8_t playing, pat;
     uint8_t started;
 } sp X0X_POOL;
-static char sp_buf[ANN_MAX + 1] X0X_POOL;
+static char sp_buf[ANN_MAX + 1];                               /* wip740: RAM (bss), not the pool: the pool needs 8 KB spare */
 static uint32_t sp_n;
 
 static void sp_cat(const char *s)

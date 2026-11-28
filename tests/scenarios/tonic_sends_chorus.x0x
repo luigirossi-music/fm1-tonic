@@ -1,0 +1,23 @@
+# wip733: the SENDS page has THREE symbols: reverb cube, delay rings, chorus diamonds (K3 = CHORUS: 0 = one diamond, more = diamonds come out from behind it, left and right)
+palette 6
+wait 300
+tap FX
+tap FX
+wait 100
+shot sends_chorus_0.png
+turn K3 32 80
+wait 100
+shot sends_chorus_25.png
+turn K3 32 80
+wait 100
+shot sends_chorus_50.png
+turn K3 32 80
+wait 100
+shot sends_chorus_75.png
+turn K3 40 80
+wait 100
+shot sends_chorus_100.png
+turn K1 60 80
+turn K2 60 80
+wait 100
+shot sends_chorus_all.png

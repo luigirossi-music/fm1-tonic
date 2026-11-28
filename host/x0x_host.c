@@ -1033,10 +1033,14 @@ static int expect(const char *what, const char *val)
         got = engine_fx_is_off();
     else if (!strcmp(what, "chainon"))               /* wip111: CHAIN ON (1) / OFF (0), K1 of the pattern page */
         got = seq.chain_on;
+    else if (!strcmp(what, "chorus"))                /* wip736: the master CHORUS send 0-127 (SENDS K3) */
+        got = proj.set.cho_send;
     else if (!strcmp(what, "scint"))                 /* wip349: the sidechain intensity 0-127 */
         got = proj.set.sc_int;
     else if (!strcmp(what, "scduck"))                /* wip581: the dot's level 0-255 = the input's peak since the last call (the screens call it every frame: read it from a page with no dot) */
         got = engine_tonic_duck();
+    else if (!strcmp(what, "sclevel"))               /* wip731: the SIDECHAIN page's input meter, tenths of dB (0 = full scale, -1200 = silence; the screen asks every frame: read it from a page that does not) */
+        got = engine_tonic_sc_level();
     else if (!strcmp(what, "scmask"))                /* wip350: the sidechain's ducked tracks (bit v) */
         got = proj.set.sc_mask;
     else if (!strcmp(what, "dck"))                   /* wip350: the DUCK screen is open */
@@ -1381,7 +1385,13 @@ int main(int argc, char **argv)
             engine_out_loud(proj.set.out_loud);
         } else if (!strcmp(cmd, "potget")) {           /* potget V I: the Tonic track V's pot I into `expect lastpot` (the shelving cuts: I = 24 low, 25 high, as the knob shows them) */
             int v = atoi(a), i = atoi(b);
-            last_pot = i == 24 ? proj.sound.v[T_909][SH_LO_ROW][v & 7] : i == 25 ? 127 - proj.sound.v[T_909][SH_HI_ROW][v & 7] : proj.sound.v[T_909][v & 7][i];
+            last_pot = i == 26 ? proj.sound.v[T_909][CHO_ROW][v & 7] : i == 24 ? proj.sound.v[T_909][SH_LO_ROW][v & 7] : i == 25 ? 127 - proj.sound.v[T_909][SH_HI_ROW][v & 7] : proj.sound.v[T_909][v & 7][i];
+        } else if (!strcmp(cmd, "chotrack")) {          /* wip739: chotrack V VALUE: the Tonic track V's own CHORUS send 0-127 (no knob yet), as the sound and the engine; potget V 26 reads it */
+            int v = atoi(a) & 7, val = atoi(b);
+            proj.sound.v[T_909][CHO_ROW][v] = (uint8_t)(val < 0 ? 0 : val > 127 ? 127 : val);
+            engine_set(T_909, v, TN_POT_CSND, val);
+            mark_dirty();                                 /* as a knob would: the autosave takes it */
+            run_ms(1);
         } else if (!strcmp(cmd, "remch")) {            /* remch N: the remote panel's MIDI channel 1-16, 0 = OFF (as GLO > REMOTE MIDI CH) */
             int n = atoi(a);
             proj.set.midi_ch[4] = (uint8_t)(n ? n : 17);

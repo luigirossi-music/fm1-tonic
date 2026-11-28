@@ -1,0 +1,24 @@
+# wip730 (wip731: K1 = threshold, K2 = input): the SIDECHAIN page in his skin (the old DUCK screen redrawn from docs/grigiotonic_sidechain_mockup.png): FX, FX = SENDS, ALGORITHM right = the page; black keys duck / not; 
+palette 6
+wait 300
+tap FX
+tap FX
+turn ALGO 1
+wait 100
+expect dck 1
+shot sidechain_page_off.png
+tapkey b0
+tapkey b2
+tapkey b4
+tapkey b5
+turn K2 1 80
+wait 50
+expect scin 1
+turn K1 -60 80
+wait 100
+shot sidechain_page_in2.png
+turn K2 5 80
+wait 50
+shot sidechain_page_in6.png
+turn ALGO -1
+expect dck 0

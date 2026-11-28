@@ -37,7 +37,11 @@ typedef struct {
     float    sc_pk;                      /* wip356: the highest sc_p since the screen last looked (the dot pulses at any tempo) */
     float    sc_p;                       /* ... the follower of the input's sound (its power, smoothed) */
     float    sc_e;                       /* wip619: the duck depth 0..1 (1 - the gain), after the 1 ms attack / 30 ms release */
+    float    sc_mp, sc_mpk;              /* wip731: the SIDECHAIN page's level meter: the input's power (5 ms average, as the detector) and its highest since the screen last looked */
+    int16_t  sc_mttl;                    /* ... blocks the meter still runs for (the screen keeps asking; 0 = the page is not shown, no cost) */
     int16_t  kill[TN_VOICES];           /* wip328: samples of the choke fade still to run (0 = not being choked) */
+    uint8_t  snd_cho[TN_VOICES];       /* wip739: each track's own chorus send, 0..127 */
+    float    snd_cho_f[TN_VOICES];
     uint8_t  snd_rev[TN_VOICES], snd_dly[TN_VOICES];   /* wip242: each track's own reverb / delay send, 0..127 (pots 22 / 23) */
     uint8_t  sh_lo[TN_VOICES], sh_hi[TN_VOICES];       /* wip289: the shelving cuts' knobs (lo 0 = 20 Hz, hi 127 = 20 kHz: never off, wip318) */
     float    sh_lo_c[TN_VOICES][3], sh_hi_c[TN_VOICES][3];   /* wip295: the cuts' biquad (b0, a1, a2; b1 = -/+ 2 b0, b2 = b0) */
@@ -56,6 +60,7 @@ void tonic_set(tonic_t *t, int voice, int i, uint16_t value);
 void tonic_set_choke(tonic_t *t, int mask);          /* wip328: the choke group (bits 0..7) */
 void tonic_set_sidechain(tonic_t *t, int input, int intensity, int mask);   /* wip348: the SIDECHAIN: what the input voice sounds like ducks the voices of the mask (the input itself is never ducked); intensity 0 = none */
 float tonic_sc_thr_db(int sc_int);                   /* wip619: the sidechain threshold in dB for the stored value: 0 = 0.0 (off) .. 126 = -59.0, 127 = -INF (-120) */
+int tonic_sc_level(tonic_t *t);                      /* wip731: the sidechain INPUT's level in tenths of dB (0 = full scale .. -1200 = silence), highest since the last call, runs even with the sidechain off (the page's meter) */
 int tonic_duck_peak(tonic_t *t);                     /* wip356: the deepest duck since the last call (0-255), then restarts from now: for the pulsing dot */
 int tonic_duck_depth(const tonic_t *t);              /* wip352: the sidechain's duck right now, 0-255 */
 void tonic_set_pan(tonic_t *t, int voice, int pan_pot);
@@ -72,6 +77,7 @@ void tonic_set_pan(tonic_t *t, int voice, int pan_pot);
  * above the corner the sound is cut (a real high cut, 12 dB / octave like EQ Eight's High Cut 12 dB). Both corners are exponential. */
 #define TN_POT_LOSH TN_NPOTS            /* 24 */
 #define TN_POT_HISH (TN_NPOTS + 1)      /* 25 */
+#define TN_POT_CSND (TN_NPOTS + 2)      /* 26 (wip739): the track's own CHORUS send, 0..127 (0 = none); taken by number like the cuts; the project keeps it in T_909 row CHO_ROW */
 int tonic_shelf_hz(int hi, int pot);    /* the corner in Hz of a knob position (hi = 0: LOW, 1: HIGH) */
 int tonic_nparams(int voice);           /* TN_NPOTS for a voice 0..7, else 0 */
 const x0x_param_t *tonic_param(int voice, int i);
@@ -86,5 +92,5 @@ void tonic_nudge(tonic_t *t, int voice, int i, int detents);
 void tonic_render_st(tonic_t *t, float *l, float *r, int n);
 /* wip242: the same, and each track's own sends: ADDED to rev / dly (mono, after the track's level, before its pan), times gain
  * (the part's level). rev / dly 0 = no sends (tonic_render_st) */
-void tonic_render_sends(tonic_t *t, float *l, float *r, float *rev, float *dly, float gain, int n);
+void tonic_render_sends(tonic_t *t, float *l, float *r, float *rev, float *dly, float *cho, float gain, int n);   /* cho (wip739): the tracks' chorus sends, 0 = none */
 int  tonic_active(const tonic_t *t);

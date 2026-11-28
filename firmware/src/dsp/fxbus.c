@@ -440,7 +440,128 @@ void fxbus_process(fxbus_t *f, const float *dry, const float *rev, const float *
 
 /* X0X stereo: 9W9's chain on L and R. The distortion runs on each side; the glue compressor reads
  * the louder side and moves both together, so the image holds */
-void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly,
+
+/* ---- wip743: CHORUS = the Signalsmith Basics chorus, ported to C ----
+ * The algorithm is the chorus of Signalsmith Basics (chorus.h, https://github.com/Signalsmith-Audio/basics,
+ * MIT licence, Copyright 2022-2025 Signalsmith Audio / Geraint Luff; the licence text is in
+ * LICENSES/MIT-Signalsmith-Basics.txt). It replaces the wip735 Juno-60 style chorus.
+ *  - the input is the whole mix (both sides, mono) times the send, plus the tracks' own sends (the cho bus);
+ *  - ONE line, SIX taps. One slow LFO (a turning point z) moves all six; tap c reads at
+ *    delay = depth / 2 * (1 + Re(z * offset[c])), the six fixed complex offsets are the ones Signalsmith chose
+ *    so that the moments where two delays cross do not line up;
+ *  - the LFO speed follows from the depth and the detune: rate = detune * 0.45 / depth_ms (Hz), so the pitch
+ *    wobble stays the same whatever the depth;
+ *  - the taps are mixed with fixed signs (+ - + + - +) for the middle, plus a stereo part: tap c has a weight
+ *    width * cos(theta + c), theta turning slowly (at 1 / pi of the LFO speed), added on the left and taken
+ *    off the right, so the two sides drift apart and together;
+ *  - the wet is scaled by 1 / sqrt(6 * (1 + width^2 / 2)) (Signalsmith's equal-power level), no feedback,
+ *    no filter, and it is ADDED to the output (the dry is not touched, the send is the amount).
+ * What is different from Signalsmith: C and float only; a 4-point (Catmull-Rom) read instead of Lagrange-7;
+ * the line is int16 (the FM-1 has no RAM to spare: 512 samples = 1 KB, as the old chorus) so the depth is
+ * 10 ms (Signalsmith's default is 15 ms); the delay is read with 2 samples of latency (the 4-point read looks
+ * two samples ahead); the six delays move on a straight line inside each block (the LFO is very slow).
+ * Idle at send 0: no per-sample work once the line holds only zeros. ALL FX OFF fades it out. */
+#define FX_CHO_DEPTH_MS 10.0f         /* Signalsmith "depth": the delays sweep 0 .. depth (limit: the line, 11.6 ms - 3 samples) */
+#define FX_CHO_DETUNE 24.0f           /* Signalsmith "detune" (its default is 8; wip744 24, wip745 25, wip752 back to 24 = about three times faster): with 10 ms depth the LFO runs at 1.08 Hz, fast enough to move the delays WHILE a drum hit sounds (at 0.36 Hz a hit heard one fixed comb filter) */
+#define FX_CHO_STEREO 1.5f            /* Signalsmith "stereo" (wip744: 150 %, its maximum; the default is 100 %) */
+#define FX_CHO_BOOST 2.1333f          /* wip744 1.6, wip745 3.2, wip752 2.1333 (= 3.2 x 2/3, one third less wet, -3.5 dB): wet gain over Signalsmith's equal-power level (1.0 = exactly his level; +6.6 dB at 2.1333) */
+#define FX_CHO_WET (0.28005602f * FX_CHO_BOOST)   /* 1 / sqrt(6 * (1 + STEREO^2 / 2)) for STEREO = 1.5 (0.2800), times the boost (change STEREO and this number together) */
+#define FX_CHO_SC 16384.0f            /* the int16 line holds the signal times this (clips at +- 2.0) */
+#define FX_CHO_LAT 2.0f
+
+static const float fx_cho_off[6][2] = {   /* Signalsmith's oscillatorOffsets (re, im) */
+    { -0.267409f,  0.195109f }, { -0.680406f, -0.363478f }, {  0.802226f,  0.551654f },
+    {  0.188176f, -0.980498f }, {  0.973565f, -0.204023f }, { -0.742801f,  0.669512f }
+};
+static const float fx_cho_cs[6][2] = {    /* cos(c), sin(c) for the stereo weights (one radian per tap) */
+    {  1.0f,        0.0f       }, {  0.5403023f,  0.8414710f }, { -0.4161468f,  0.9092974f },
+    { -0.9899925f,  0.1411200f }, { -0.6536436f, -0.7568025f }, {  0.2836622f, -0.9589243f }
+};
+
+void fxbus_set_chorus(fxbus_t *f, int value)
+{
+    if (value < 0) value = 0;
+    if (value > 127) value = 127;
+    f->cho_send = (float)value * (1.0f / 127.0f);
+}
+
+/* the six delays (in samples) for an LFO phase (2^32 = one turn) */
+static void fx_cho_delays(uint32_t ph, float *d)
+{
+    const float a = (float)(ph >> 8) * (6.2831853f / 16777216.0f);
+    const float zr = fm_cosf(a), zi = fm_sinf(a);
+    const float half = FX_CHO_DEPTH_MS * 0.001f * D9_SR * 0.5f;
+    for (int c = 0; c < 6; ++c)
+        d[c] = FX_CHO_LAT + half * (1.0f + zr * fx_cho_off[c][0] - zi * fx_cho_off[c][1]);
+}
+
+static void fx_chorus(fxbus_t *f, const float *dry_l, const float *dry_r, const float *cho, float *out_l, float *out_r, int n)
+{
+    const float tgt = f->bypass ? 0.0f : f->cho_send;
+    int cany = 0;                                        /* wip739: the tracks' own chorus sends add to the input (they pass ALL FX OFF like the tracks' reverb / delay sends) */
+    if (cho)
+        for (int i = 0; i < n; ++i)
+            if (cho[i] != 0.0f) { cany = 1; break; }
+    if (tgt == 0.0f && !cany && f->cho_cur < 1e-5f && f->cho_quiet >= FX_CHO_LEN) {
+        f->cho_cur = 0.0f;
+        return;                                          /* idle: the line is all zeros */
+    }
+    const uint32_t inc = (uint32_t)(FX_CHO_DETUNE * 0.45f / FX_CHO_DEPTH_MS * D9_PHASE_PER_HZ);
+    const uint32_t inc2 = (uint32_t)(FX_CHO_DETUNE * 0.45f / FX_CHO_DEPTH_MS * D9_PHASE_PER_HZ * (1.0f / 3.14159265f));
+    const uint32_t ph = f->cho_ph, ph2 = f->cho_ph2;
+    /* per block: the six delays at the start and their step per sample, the six stereo weights */
+    float dc[6], dd[6], d1[6], wg[6];
+    fx_cho_delays(ph, dc);
+    fx_cho_delays(ph + (uint32_t)n * inc, d1);
+    for (int c = 0; c < 6; ++c)
+        dd[c] = (d1[c] - dc[c]) * (1.0f / (float)n);
+    {
+        const float a = (float)(ph2 >> 8) * (6.2831853f / 16777216.0f);
+        const float sc = fm_cosf(a), ss = fm_sinf(a);
+        for (int c = 0; c < 6; ++c)
+            wg[c] = FX_CHO_STEREO * (sc * fx_cho_cs[c][0] - ss * fx_cho_cs[c][1]);   /* cos(theta + c) */
+    }
+    float cur = f->cho_cur;
+    int32_t w = f->cho_w;
+    const int32_t M = FX_CHO_LEN - 1;
+    int16_t *const buf = f->cho_buf;
+    for (int i = 0; i < n; ++i) {
+        cur += (tgt - cur) * 0.004f;
+        const float in = (dry_l[i] + dry_r[i]) * 0.5f * cur + (cany ? cho[i] : 0.0f);
+        float v = in * FX_CHO_SC;
+        if (v > 32767.0f) v = 32767.0f;
+        if (v < -32767.0f) v = -32767.0f;
+        buf[w & M] = (int16_t)(int32_t)(v + (v < 0.0f ? -0.5f : 0.5f));
+        float m[6];
+        for (int c = 0; c < 6; ++c) {
+            const float d = dc[c];
+            dc[c] = d + dd[c];
+            const int32_t id = (int32_t)d;                /* d is always positive (>= 2) */
+            const float t = d - (float)id;
+            const int32_t ix = w - id;
+            const float xm = (float)buf[(ix + 1) & M], x0 = (float)buf[ix & M];
+            const float x1 = (float)buf[(ix - 1) & M], x2 = (float)buf[(ix - 2) & M];
+            /* Catmull-Rom between x0 (t = 0) and x1 (t = 1) */
+            m[c] = (x0 + 0.5f * t * ((x1 - xm) + t * ((2.0f * xm - 5.0f * x0 + 4.0f * x1 - x2) + t * (3.0f * (x0 - x1) + x2 - xm))))
+                   * (1.0f / FX_CHO_SC);
+        }
+        const float mid = m[0] - m[1] + m[2] + m[3] - m[4] + m[5];   /* Signalsmith's arbitrary signs: 4 positive, 2 negative */
+        const float st = wg[0] * m[0] + wg[1] * m[1] + wg[2] * m[2] + wg[3] * m[3] + wg[4] * m[4] + wg[5] * m[5];
+        out_l[i] += (mid + st) * FX_CHO_WET;
+        out_r[i] += (mid - st) * FX_CHO_WET;
+        ++w;
+    }
+    f->cho_cur = cur;
+    f->cho_w = w & M;
+    f->cho_ph = ph + (uint32_t)n * inc;
+    f->cho_ph2 = ph2 + (uint32_t)n * inc2;
+    if (tgt == 0.0f && !cany && cur < 1e-5f)
+        f->cho_quiet += n;                               /* only zeros are written now */
+    else
+        f->cho_quiet = 0;
+}
+
+void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const float *rev, const float *dly, const float *cho,
                       float *out_l, float *out_r, int n)
 {
     if (n > 256)
@@ -452,6 +573,7 @@ void fxbus_process_st(fxbus_t *f, const float *dry_l, const float *dry_r, const 
     /* wip242: the reverb and delay always run: ALL FX OFF mutes the PERFORM sends (engine.c kit_fx_off), the tracks' own sends still pass */
     fx_reverb(f, rev, out_l, out_r, n);
     fx_delay(f, dly, out_l, out_r, n);
+    fx_chorus(f, dry_l, dry_r, cho, out_l, out_r, n);       /* wip735: the 3rd send, after reverb and delay, before the distortion */
     if (f->dist_mode >= 1) {                         /* wip592: runs always, ALL FX OFF crossfades it out over ~5 ms (it used to switch: a click) */
         const float k = f->drive;
         const float tb = f->bypass ? 1.0f : 0.0f;

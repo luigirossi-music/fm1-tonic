@@ -1,0 +1,42 @@
+autosave 1
+# wip739: each track's own CHORUS send is kept: SAVE AS + loading the place back (TFX4 bytes 113..120), and the autosave over a power-off
+wait 300
+potget 2 26
+expect lastpot 0
+chotrack 2 40
+chotrack 5 99
+potget 2 26
+expect lastpot 40
+# SAVE AS puts the project into place 3 (as tonic_chorus_save.x0x)
+tap SAVE
+tap OCT+
+tap OCT+
+tap OCT+
+expect presetcur 3
+# both back to 0, load place 3 again: 40 and 99 are back, the others still 0
+chotrack 2 0
+chotrack 5 0
+potget 2 26
+expect lastpot 0
+turn PRESET 1
+tap OCT+
+wait 100
+turn PRESET -1
+tap OCT+
+wait 100
+expect presetcur 3
+potget 2 26
+expect lastpot 40
+potget 5 26
+expect lastpot 99
+potget 0 26
+expect lastpot 0
+# the autosave keeps them over a power-off
+chotrack 7 12
+wait 6000
+reboot
+wait 500
+potget 7 26
+expect lastpot 12
+potget 2 26
+expect lastpot 40

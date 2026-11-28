@@ -218,6 +218,13 @@ function tnpBlob(name, npat = 1, seed = 1) {
     check(PB.tnpOk(f3), "tnpOk: a preset with the TFX3 trailer (+ 112 bytes) is accepted");
     f3[base + 3] = 0x32;
     check(!PB.tnpOk(f3), "tnpOk: a 112-byte trailer must say TFX3");
+    const f4 = new Uint8Array(base + 121);         // wip736: 'TFX4' (+ 121 bytes: the chorus; what the firmware's SAVE AS writes now)
+    f4.set(tnpBlob("With FX4", 8, 9));
+    f4[4] = f4.length & 255; f4[5] = f4.length >> 8;
+    f4.set([0x54, 0x46, 0x58, 0x34], base);
+    check(PB.tnpOk(f4), "tnpOk: a preset with the TFX4 trailer (+ 121 bytes) is accepted");
+    f4[base + 3] = 0x33;
+    check(!PB.tnpOk(f4), "tnpOk: a 121-byte trailer must say TFX4");
     const odd = new Uint8Array(base + 40); odd.set(tnpBlob("x", 8)); odd[4] = odd.length & 255; odd[5] = odd.length >> 8;
     check(!PB.tnpOk(odd), "tnpOk: another extra length is refused");
   }

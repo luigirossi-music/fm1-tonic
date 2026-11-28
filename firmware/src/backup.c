@@ -97,7 +97,7 @@ static int bu_unsaved(void);
 static void bu_hold(int on);
 
 #define RS_CHUNK 512u                                 /* a restore's read: one piece of a payload */
-static uint8_t rs_buf[RS_CHUNK] __attribute__((aligned(4))) BU_POOL;
+static uint8_t rs_buf[RS_CHUNK] __attribute__((aligned(4)));   /* wip740: RAM (bss), not the pool: the pool needs 8 KB spare */
 
 static uint32_t bu_rd16(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8; }
 static uint32_t bu_rd32(const uint8_t *p) { return bu_rd16(p) | bu_rd16(p + 2) << 16; }
@@ -682,7 +682,7 @@ static int pg_tnp_ok(const uint8_t *b, uint32_t len)  /* the head of a TNP1 blob
         return 0;
     npat = b[9];
     return npat >= 1u && npat <= 16u && bu_rd16(b + 4) == len
-           && (len == 392u + 196u * npat || len == 392u + 196u * npat + 80u || len == 392u + 196u * npat + 96u || len == 392u + 196u * npat + 112u);   /* wip227 / wip242: with or without the TFX1 / TFX2 trailer (tnp.h TNP_FX_LEN, TNP_FX2_LEN; the tag is checked when the preset loads) */
+           && (len == 392u + 196u * npat || len == 392u + 196u * npat + 80u || len == 392u + 196u * npat + 96u || len == 392u + 196u * npat + 112u || len == 392u + 196u * npat + 121u);   /* wip736: TFX4 */   /* wip227 / wip242: with or without the TFX1 / TFX2 trailer (tnp.h TNP_FX_LEN, TNP_FX2_LEN; the tag is checked when the preset loads) */
 }
 
 static int pg_ext_ok(const uint8_t *b, uint32_t len)  /* wip669: the head of a second spot: 'TEX2' (ext_spot.c; its own CRCs are checked when a place loads) */
