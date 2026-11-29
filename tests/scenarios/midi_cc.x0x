@@ -1,6 +1,6 @@
 # wip386 (MIDI step S3): the CC TABLE. CC number = parameter, channel = track (CC MODE CHANNELS) or the selected track
 # (CC MODE SELECTED, on the Tonic's channel 10 = status B9). CC MODE is OFF by default: nothing moves.
-# Table used here: 7 LEVEL (pot 17), 10 PAN (21), 20 OSC WAVE (pot 0, 3 values), 23 OSC DECAY (pot 3), 111 HIGH CUT (25), 112 REVERB SEND (22).
+# Table used here: 7 LEVEL (pot 17), 10 PAN (21), 20 OSC WAVE (pot 0, 3 values), 23 OSC DECAY (pot 3), 111 HIGH CUT (25), 112 REVERB SEND (22), 114 CHORUS SEND (26, wip776).
 # Hex on the midi line: 7F = 127, 64 = 100, 32 = 50, 40 = 64, 17 = CC 23.
 wait 300
 expect ccmode 0
@@ -44,6 +44,17 @@ midi B3 0A 40
 wait 100
 potget 3 21
 expect lastpot 64
+# wip776: CHORUS SEND (CC 114 = hex 72): the track's own chorus send 0-127 (the chorus's own pot, 26), the same number for every track
+midi B4 72 7F
+wait 100
+potget 4 26
+expect lastpot 127
+midi B4 72 40
+wait 100
+potget 4 26
+expect lastpot 64
+potget 0 26
+expect lastpot 0
 # a 3-way switch (OSC WAVE, CC 20 = hex 14): the range in three, 0 / 1 / 2
 midi B0 14 7F
 wait 100
@@ -148,10 +159,19 @@ potget 0 22
 expect lastpot 0
 potget 0 1
 expect lastpot 96
+chotrack 0 0
+midi B0 72 50
+wait 100
+potget 0 26
+expect lastpot 0
 # ... and ENHANCED brings them back
 turn ALGO -1
 expect classic 0
 midi B0 70 50
 wait 100
 potget 0 22
+expect lastpot 80
+midi B0 72 50
+wait 100
+potget 0 26
 expect lastpot 80

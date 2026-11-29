@@ -11,7 +11,7 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 - Enhanced or Classic engine (Classic = only the core sound settings, without the FM1 TONIC extras).
 - Track randomizer: a new random sound for the selected track, or for all 8 tracks at once (RANDOM ALL VOICES).
 - Choke groups (for example closed and open hat).
-- Sidechain compressor: one track (the input, for example the kick) ducks the tracks you choose, with a threshold from 0 dB down to -INF.
+- Sidechain compressor: one track (the input, for example the kick) turns down the tracks you choose, with a threshold from 0 dB down to -INF.
 
 **Sequencer**
 
@@ -51,7 +51,7 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 **MIDI**
 
 - MIDI channel selector, notes out on or off, clock out on or off.
-- Control changes (CC): 26 sound parameters, per selected track or per MIDI channel.
+- Control changes (CC): 27 sound parameters, per selected track or per MIDI channel.
 - Remote panel: play the FM-1's own keys from an external keyboard or a Digitakt.
 
 ## 1. The panel
@@ -67,6 +67,7 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 ### Contents
 
 1. The panel
+  - Complete feature list
 2. Signal path
 3. Pages, button by button
   - Button combinations
@@ -80,6 +81,7 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
   - Saving
   - Saving cheat sheet
 6. Lights, MIDI and USB
+  - Control changes (CC)
 7. Install, back up, recover
 8. The engine
   - Sound Recipes
@@ -120,7 +122,7 @@ Exceptions: on PERFORM, MUTE / SOLO, the pattern page and the GLO mixer the blac
 |---|---|
 | **ARP** | Every key, white and black, is a keyboard key that plays the selected voice. |
 | **PERFORM, MUTE / SOLO, PATTERN** (SEQ, 2nd press), **GLO MIXER** | Black keys 1 to 8 are mute buttons (solo buttons in SOLO mode), not track select. White keys 1 to 16 pick the next pattern. FUNC and FILL, tapped, switch between MUTE and SOLO mode. |
-| **DUCK** (SENDS, ALGORITHM right) | Black keys 1 to 8 choose which tracks are ducked. |
+| **SIDECHAIN** (SENDS, ALGORITHM right) | Black keys 1 to 8 choose which tracks the sidechain compressor turns down. |
 | **CHOKE** (EDIT, ALGORITHM right) | Black keys 1 to 8 choose which tracks are in the choke group. |
 | **SONG and PATTERNS screens** (song mode) | White keys 1 to 16 write a pattern into the bar. FILL deletes the bar. |
 | **Copy-paste mode** (after FUNC + ACCENT) | White keys 1 to 16 are the places to paste into. |
@@ -140,11 +142,84 @@ Exceptions: on PERFORM, MUTE / SOLO, the pattern page and the GLO mixer the blac
 | GLOBAL (GLO > MEMORY, ALGORITHM right) | Knob 4 (or HOME held + SELECT) | The tempo. |
 
 
+### Complete feature list
+
+Everything FM1 Tonic can do, in one place. Chapter 3 explains how.
+
+**The sound engine (8 voices)**
+
+- 8 drum synthesizer voices; every sound is made from scratch, with no samples.
+- Oscillator: sine, triangle or saw, 20 Hz to 20 kHz, with attack and decay.
+- Pitch mod: decay, sine or random shape, with amount and rate.
+- Noise: a filter (low pass, band pass or high pass) with frequency and Q, and a noise envelope (exponential, linear or clap) with attack and decay.
+- Oscillator / noise mix, EQ (frequency and gain) and distortion.
+- Velocity accents that change the sound: how much velocity moves the oscillator, the noise and the pitch mod.
+- Per track: level, pan, low cut and high cut.
+- Enhanced or Classic engine (Classic = only the core sound settings).
+- A random sound for one track or for all 8 at once; the random never reaches maximum distortion.
+- Choke groups (a closed hat stops an open hat).
+- 12 Sound Recipes as starting points: kick, snare, closed hat, open hat, clap, tom, zap, rimshot, sub bass, conga, crash, clave.
+
+**Effects**
+
+- Three send effects, with a send on every track: reverb, delay and chorus.
+- Reverb: decay, tone, low cut and return level.
+- Delay: time (with triplet and dotted values), feedback, tone, tape wear, low cut, return level and ping-pong.
+- Chorus: a wide, full chorus with its own send on every track, shown with blue diamonds.
+- Sidechain compressor: one input track (for example the kick) turns down the tracks you choose; threshold from 0 dB down to -INF; a live level display of the input track.
+- Master compressor with attack, release, threshold and make-up, and a needle that shows the gain reduction.
+- Master low cut.
+
+**Performance**
+
+- PERFORM page: reverb and delay dry / wet, master low cut and ALL FX on / off, with the playing pattern shown big.
+- Choose the next pattern with the white keys while the song plays.
+- Mute and solo (several solos at once) on PERFORM and on the mixer; the mode stays on when you leave the page.
+- Copy and paste a pattern on the fly while it plays.
+- Play the voices with the black keys while the sequence plays.
+
+**Mixer**
+
+- Master mixer with level and pan of all 8 tracks, a hit animation, and the red mark for pan in the centre.
+
+**Sequencer**
+
+- 64-step sequencer, 16 patterns per project; fixed length of 8, 16, 32 or 64 steps, or a free length of 1 to 64.
+- Pattern bank 2 (patterns 17 to 32), as a beta: a saved project still keeps only patterns 1 to 16, so patterns 17 to 32 are lost when you save and load.
+- Song mode: bars with repeats (x1 to x16 or LOOP), edited on the SONG screen.
+- Accent (global +1 to +10 and per track), fill with retrig (2x, 4x, 8x) and trig % (chance) on every step.
+- Parameter lock and recorded automation, limited to 3 knobs per track in each pattern.
+- Live recording, quantized or unquantized; quantization, swing (global or per pattern) and tempo.
+- Keyboard piano roll: play a track like a keyboard and record the notes into the steps, shown as a piano roll.
+- Copy, paste and clear of a pattern or of a track; undo and redo.
+
+**Projects and presets**
+
+- 30 project places (2 demo presets and 28 of your own), with autosave and quick save.
+- Project names: generated, or typed by hand.
+- Back up and restore from the web page.
+- `.mtpreset` presets both ways: load them, and export yours back.
+
+**Screen and settings**
+
+- Colour themes, including the Grigiotonic skin with horizontal knobs.
+- Zoom knob: the big dial shows when a knob turns.
+- Memory page: how full the project memory is.
+- Battery indicator and a LOW BATTERY warning.
+- 4/4 LED, key light, output volume NORMAL or LOUD, USB audio.
+
+**MIDI**
+
+- MIDI channel, notes out and clock out.
+- Control changes: 27 sound parameters (including CC 114 = chorus send), per selected track or per MIDI channel.
+- Remote panel: play the FM-1's own keys from an external MIDI keyboard or a groovebox.
+
+
 ## 2. Signal path
 
-![The FM1 TONIC engine: each of the 8 tracks has a pitch modulator and oscillator, a noise filter and noise envelope, a mix, a distortion and an EQ, then cuts, level and pan; the 8 tracks go through the sidechain, the master low cut and the compressor to the master volume; reverb and delay are send effects](img/fm1-engine.svg "The whole signal path. The small word in each box is the button that opens that page.")
+![The FM1 TONIC engine: each of the 8 tracks has a pitch modulator and oscillator, a noise filter and noise envelope, a mix, a distortion and an EQ, then cuts, level and pan; the 8 tracks go through the sidechain, the master low cut and the compressor to the master volume; reverb, delay and chorus are send effects](img/fm1-engine.svg "The whole signal path. The small word in each box is the button that opens that page.")
 
-Every track makes its sound from scratch with the FM1 TONIC drum engine: a pitch modulator and oscillator, a noise filter and envelope, a mix, a distortion and an EQ, then the track's cuts, level and pan; the 8 tracks go through the sidechain, the master low cut and the compressor to MASTER, with reverb and delay as send effects. Chapter 8 explains every setting.
+Every track makes its sound from scratch with the FM1 TONIC drum engine: a pitch modulator and oscillator, a noise filter and envelope, a mix, a distortion and an EQ, then the track's cuts, level and pan; the 8 tracks go through the sidechain, the master low cut and the compressor to MASTER, with reverb, delay and chorus as send effects. Chapter 8 explains every setting.
 
 **Enhanced and classic.** GLO > settings > Tonic Engine is **enhanced** by default. In **classic** the FM1 TONIC extras (the track cuts, the sends, the sidechain) are greyed out and do nothing, so the sound uses only the settings a `.mtpreset` file can carry. Their values are kept and come back with enhanced. Level and pan stay available in classic. The mode is global, not saved in a preset.
 
@@ -152,7 +227,7 @@ Every track makes its sound from scratch with the FM1 TONIC drum engine: a pitch
 
 A page with **track** values (knobs 1 to 4 of the sound pages) belongs to the selected track: change track with a black key 1 to 8 and the values change. EDIT or LFO held + {r:FUNC + ACCENT / FILL / PLAY} copies, pastes and resets **this page** of the track (track pages only).
 
-**Back where you left it.** Every button with more than one page (FX, HOME, GLO, SEQ, EDIT) remembers the page you were on. Go to another button's page, then press it again from anywhere: you come back to the page you left, with its MUTE / SOLO, DUCK or CHOKE screen if that was open.
+**Back where you left it.** Every button with more than one page (FX, HOME, GLO, SEQ, EDIT) remembers the page you were on. Go to another button's page, then press it again from anywhere: you come back to the page you left, with its MUTE / SOLO, SIDECHAIN or CHOKE screen if that was open.
 
 ### FX
 
@@ -161,14 +236,14 @@ Press = MIX 1 → SENDS → MIX 1. Hold (half a second) = REVERB. From another b
 | Page | Knob 1 · 2 · 3 · 4 | Also on this page |
 |---|---|---|
 | **MIX 1** (1st press) | OSC / NOISE mix · EQ FREQ (20 Hz-20 kHz) · DIST · EQ GAIN (64 = flat) | White key held + knob: p-lock. SAVE + knob: forgets that lock or motion. |
-| **SENDS** | REVERB SEND · DELAY SEND · SIDECHAIN THRESHOLD (in dB, like a compressor's: all the way right = 0.0 dB = nothing ducks, turning left goes down to -59 dB, and the very last step on the left is -INF) · SIDECHAIN INPUT (track 1 to 8, big number) | ALGORITHM right: the DUCK screen (below). Sends work whatever PERFORM's D/W and ALL FX say. |
-| **DUCK** (SENDS, ALGORITHM right) | - | Black keys 1 to 8: blue = ducked, grey = not, purple = the input. The input cannot be ducked. Nothing is ducked until you choose. ALGORITHM left or HOME: back. |
+| **SENDS** | REVERB SEND · DELAY SEND · CHORUS SEND · SIDECHAIN THRESHOLD (in dB, like a compressor's: all the way right = 0.0 dB = the sidechain does nothing, turning left goes down to -59 dB, and the very last step on the left is -INF; turning it opens the SIDECHAIN screen) | ALGORITHM right: also the SIDECHAIN screen (below), where you choose the input. Sends work whatever PERFORM's D/W and ALL FX say. The chorus send shows blue diamonds that come out from behind the middle one as you turn it up. |
+| **SIDECHAIN** (SENDS, ALGORITHM right) | THRESHOLD · INPUT (track 1 to 8) | Black keys 1 to 8: blue = turned down by the sidechain, grey = not, purple = the input. The input cannot be turned down. Nothing is turned down until you choose. The blue bar beside the threshold is the live level of the input track (a small mark holds the peak); the purple bar on the right is how much the sidechain turns down now. ALGORITHM left or HOME: back. |
 | **REVERB** (hold FX) | DECAY · TONE | ALGORITHM right: REVERB 2. |
 | **REVERB 2** | LOW CUT (of what enters the reverb) · RETURN (level in the mix) | ALGORITHM left: back. |
 | **DELAY** (hold HOME too) | TIME (1/32 ... 1/2, with T and dotted values) · FEEDBACK · TONE · TAPE (first eighth = clean digital, then tape with more wear) | ALGORITHM right: DELAY 2. |
 | **DELAY 2** | LOW CUT · RETURN · PING-PONG (off / on) | ALGORITHM left: back. |
 
-The sidechain is a compressor with a side input: it listens to the input track and turns the ducked tracks down while the input is louder than the threshold (fixed: ratio 4:1, soft knee, attack 1 ms, release 30 ms). A long kick ducks for long; a muted input does not duck; the tracks' sends are ducked too. A normal kick starts to duck at about -10 dB and ducks strongly from -25 dB down, so most of the work is done in the left three quarters of the knob; at -INF everything the input plays ducks as much as the compressor can. A red dot shows a ducked track, a purple dot the input; the dot follows the real duck (with the knob all the way right nothing ducks and the dot stays dark). One sidechain for all tracks, saved with the preset (a preset made with an older version keeps its numbers, but it sounds different: the old value was a depth, now it is a threshold).
+The sidechain is a compressor with a side input: it listens to the input track and turns the chosen tracks down while the input is louder than the threshold (fixed: ratio 4:1, soft knee, attack 1 ms, release 30 ms). A long kick turns them down for long; a muted input turns nothing down; the tracks' sends are turned down too. A normal kick starts to turn them down at about -10 dB and does so strongly from -25 dB down, so most of the work is done in the left three quarters of the knob; at -INF everything the input plays turns them down as much as the compressor can. A red dot shows a track the sidechain turns down, a purple dot the input; the dot follows the real gain reduction (with the knob all the way right nothing is turned down and the dot stays dark). One sidechain for all tracks, saved with the preset (a preset made with an older version keeps its numbers, but it sounds different: the old value was a depth, now it is a threshold).
 
 ### HOME
 
@@ -190,7 +265,7 @@ All four are track pages: p-locks and chance work on them.
 |---|---|---|
 | **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = none) · RATE · RANDOM ALL | FUNC + knob 4 (the purple button): a new random sound for ALL 8 tracks, safe as the single random (level and pan stay, distortion never at its maximum). Knob 4 alone shows only a reminder. No undo. |
 | **ENV** OSCILLATOR | WAVE (SINE, TRI, SAW) · FREQUENCY (20 Hz-20 kHz) · ATTACK · DECAY | OCT- / OCT+ move the frequency by an octave. |
-| **LFO** NOISE FILTER | MODE (LP, BP, HP) · Q · FREQUENCY · - | |
+| **LFO** NOISE FILTER | MODE (LP, BP, HP) · FREQUENCY · Q · - | |
 | **EDIT** NOISE ENVELOPE | MODE (EXP, LIN, CLAP) · CHOKE button · ATTACK · DECAY | {r:FUNC + knob 2 right}: the track joins the choke group; left: leaves. Knob 2 alone only shows a message. ALGORITHM right: the CHOKE screen. {r:FUNC, tap EDIT}: DELETE AUTOMATION? (OCT+ yes, OCT- no). |
 | **CHOKE** (EDIT, ALGORITHM right) | - | Black keys 1 to 8: blue = in the group. A hit of one track of the group stops the others at once, like a closed hat stops an open one. ALGORITHM left: back. Saved with the preset. |
 
@@ -203,7 +278,7 @@ Press = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
 | Page | Knob 1 · 2 · 3 · 4 | Also on this page |
 |---|---|---|
 | **VEL** | OSC · NOISE · PITCH MOD (how much velocity moves each) · RANDOM | {r:FUNC + knob 4}: the selected track gets a new random sound (the 21 sound settings only; the random never reaches the maximum distortion, and the higher the track's level is above its default the lower that ceiling (1 for 1), by hand you can still turn it all the way). Knob 4 alone only shows a reminder. Track page: p-locks work. |
-| **MIXER** | LEVEL of the four tracks shown | Eight tall sliders; SELECT switches tracks 1 to 4 / 5 to 8 and, as the blue hint on the screen says, cycles level / pan (pan centre = red). A hit lights its slider. The keys are the PERFORM ones: {r:FUNC tap}: MUTE mode, or unmute all; {o:FILL tap}: SOLO mode, or clear all solos; black keys 1 to 8 mute (MUTE mode) or solo (SOLO mode) that track, and a track the solo silences is grey; white keys 1 to 16: next pattern (not in song mode). A red dot under a slider = ducked, purple = sidechain input. |
+| **MIXER** | LEVEL of the four tracks shown | Eight tall sliders; SELECT switches tracks 1 to 4 / 5 to 8 and, as the blue hint on the screen says, cycles level / pan (pan centre = red). A hit lights its slider. The keys are the PERFORM ones: {r:FUNC tap}: MUTE mode, or unmute all; {o:FILL tap}: SOLO mode, or clear all solos; black keys 1 to 8 mute (MUTE mode) or solo (SOLO mode) that track, and a track the solo silences is grey; white keys 1 to 16: next pattern (not in song mode). A red dot under a slider = turned down by the sidechain, purple = sidechain input. |
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Master compressor, ratio 4:1, a needle shows gain reduction. Default: nothing compressed (0.0 dB / 0.0 dB). Kept only by SAVE. |
 | **MEMORY** | - | A battery shows how full the project memory is (patterns, song, motion, ARP notes). Purple from 90 %, FULL at 100 %: a save is then refused. ALGORITHM right: the GLOBAL page. |
 | **GLOBAL** (MEMORY, ALGORITHM right) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM left: back to MEMORY. SWING is the same control as on SEQ: one value for all patterns (unless the SWING setting is PER PATTERN). |
@@ -562,7 +637,7 @@ A control change turns a knob from outside: the CC number is the **parameter** (
 | CHANNELS | A block of 8 channels, one per track: the first channel of GLO > **CC CH BASE** is track 1, the next track 2, and so on (base 1 = channels 1-8). Any track can be moved at any time, with no need to select it first. |
 | BOTH | Both together. If the Tonic's channel is inside the block, the block wins on that channel. |
 
-Notes still play the voices on TONIC MIDI CH and the remote panel keeps its own channel, so give the block channels that those two do not use (the default block 1-8 leaves 10 and 11 free). A CC moves the value as the knob does, so the screen, SAVE and the autosave follow; it does not open the big dial, it does not lock a step and it is not recorded. A CC 0-127 is the knob's 0-127; a three-way switch (waveform, filter mode, envelope mode) splits the range in three. In the CLASSIC engine the extras (low cut, high cut, reverb send, delay send) ignore CC like their greyed knobs.
+Notes still play the voices on TONIC MIDI CH and the remote panel keeps its own channel, so give the block channels that those two do not use (the default block 1-8 leaves 10 and 11 free). A CC moves the value as the knob does, so the screen, SAVE and the autosave follow; it does not open the big dial, it does not lock a step and it is not recorded. A CC 0-127 is the knob's 0-127; a three-way switch (waveform, filter mode, envelope mode) splits the range in three. In the CLASSIC engine the extras (low cut, high cut, reverb send, delay send, chorus send) ignore CC like their greyed knobs.
 
 | CC | Parameter | CC | Parameter |
 | --- | --- | --- | --- |
@@ -579,6 +654,7 @@ Notes still play the voices on TONIC MIDI CH and the remote panel keeps its own 
 | 28 | NOISE FILTER Q | 109 | VELOCITY PITCH MOD |
 | 110 | LOW CUT | 112 | REVERB SEND |
 | 111 | HIGH CUT | 113 | DELAY SEND |
+| 114 | CHORUS SEND | | |
 
 ### Connect a Digitakt or Digitone
 
@@ -612,7 +688,7 @@ The FM-1 cannot be the host of a USB keyboard. Use a keyboard with a 5-pin MIDI 
 
 ## 8. The engine
 
-Each of the 8 tracks is a complete drum synthesizer: the FM1 TONIC engine, nothing sampled. The 8 tracks are identical and each has the same **26 settings**, kept per track and saved with the preset. This chapter is the reference for all of them. Where a setting lives is written as button · knob.
+Each of the 8 tracks is a complete drum synthesizer: the FM1 TONIC engine, nothing sampled. The 8 tracks are identical and each has the same **27 settings**, kept per track and saved with the preset. This chapter is the reference for all of them. Where a setting lives is written as button · knob.
 
 ```
 pitch mod ─► OSCILLATOR ─┐
@@ -620,7 +696,7 @@ pitch mod ─► OSCILLATOR ─┐
 NOISE ─► filter ─► env ──┘                               │
           ┌──────────────────────────────────────────────┘
           └─► LOW CUT ─► HIGH CUT ─┬─► PAN ─► master
-                                   └─► REVERB / DELAY SEND
+                                   └─► REVERB / DELAY / CHORUS SEND
 ```
 
 A hit rings until its envelopes die away. A new hit on the same track cuts the one still ringing (drums are monophonic), and a track in the choke group is cut by the others (3 ms fade).
@@ -660,8 +736,8 @@ The noise is white noise through a filter and an envelope. The oscillator and th
 | Setting | Where | Range | What it does |
 |---|---|---|---|
 | **FILTER MODE** | LFO · knob 1 | LP, BP, HP | LP keeps the lows (thud, dark), HP the highs (hat, sizzle), BP a band around the frequency. |
-| **FILTER Q** | LFO · knob 2 | 0.1 to 10000 | Resonance. Low = gentle, around knob 64 = a strong peak, high = the filter rings as a pitched tone: BP with a high Q and a short envelope is a tuned ping (tom, cowbell, block). |
-| **FILTER FREQUENCY** | LFO · knob 3 | 20 Hz to 20 kHz | Where the filter works. |
+| **FILTER FREQUENCY** | LFO · knob 2 | 20 Hz to 20 kHz | Where the filter works. |
+| **FILTER Q** | LFO · knob 3 | 0.1 to 10000 | Resonance. Low = gentle, around knob 64 = a strong peak, high = the filter rings as a pitched tone: BP with a high Q and a short envelope is a tuned ping (tom, cowbell, block). |
 | **ENVELOPE MODE** | EDIT · knob 1 | EXP, LIN, CLAP | EXP: a quick rise and a natural fall, like the oscillator. LIN: a straight-line rise and fall. CLAP: a few short bursts, like hands. |
 | **ENVELOPE ATTACK** | EDIT · knob 3 | 0 to 5 s | EXP and LIN: the rise. CLAP: how long the noise stays at full level before the bursts start. |
 | **ENVELOPE DECAY** | EDIT · knob 4 | 10 ms to 10 s | The fall. In CLAP it also sets the gap between the bursts: short = a fast buzz, long = separate claps. |
@@ -697,6 +773,7 @@ It is steep: a small value already cuts a normal step a lot, and from about knob
 | **HIGH CUT** | HOME · knob 4 | 20 kHz down to 1 kHz | Takes out the highs (12 dB per octave). Fully right = open. |
 | **REVERB SEND** | FX, 2nd press · knob 1 | 0 to 127 | How much of the track goes to the reverb. |
 | **DELAY SEND** | FX, 2nd press · knob 2 | 0 to 127 | The same for the delay. |
+| **CHORUS SEND** | FX, 2nd press · knob 3 | 0 to 127 | The same for the chorus (a wide, full chorus). |
 
 The sends leave after the cuts and the sidechain, before the pan, and work whatever PERFORM's D/W and ALL FX say.
 
@@ -705,14 +782,14 @@ The sends leave after the cuts and the sidechain, before the pan, and work whate
 Shared by all the tracks:
 
 - **Choke group** (EDIT, ALGORITHM right): a hit of one track in the group stops the others at once (closed hat stops open hat).
-- **Sidechain** (FX, 2nd press): one input track makes the tracks you choose on the DUCK screen duck while it sounds; it is a compressor with a side input; the threshold knob (SENDS, knob 3) runs from 0.0 dB (all the way right = off) down to -59 dB, then -INF.
+- **Sidechain** (FX, 2nd press): one input track turns down the tracks you choose on the SIDECHAIN screen while it sounds; it is a compressor with a side input; the threshold knob (SENDS, knob 4, or knob 1 on the SIDECHAIN screen) runs from 0.0 dB (all the way right = off) down to -59 dB, then -INF.
 - **Master low cut** (PERFORM · knob 3, 20 to 663 Hz): a low cut on the whole mix, before the compressor.
 - **Compressor** (GLO · COMP): 4:1, soft knee, attack 0.1 to 100 ms, release 10 to 1500 ms, threshold -48 to 0 dB, make-up 0 to 24 dB. A limiter after it keeps the output below full scale.
 - **Reverb** (hold FX): decay, tone, low cut, return level; a grainy, early-digital room. **Delay** (hold HOME): tempo-synced time (1/32 to 1/2), feedback, tone, TAPE (clean digital to worn tape), low cut, return, ping-pong.
 
 ### Enhanced and classic
 
-22 of the 26 settings are what a Patternarium preset carries (the 21 sound settings, level included, plus pan). Four are **extras of the FM1 TONIC**: LOW CUT, HIGH CUT, REVERB SEND and DELAY SEND, as are the choke group, the sidechain, the master section, p-locks, chance and microtiming. In **classic** (GLO > settings > TONIC ENGINE) the four extras are greyed and silent, and the sidechain too, so what you build uses only the settings a `.mtpreset` file carries; the values come back in enhanced. A loaded Patternarium preset keeps its exact values until you turn that knob.
+22 of the 27 settings are what a Patternarium preset carries (the 21 sound settings, level included, plus pan). Five are **extras of the FM1 TONIC**: LOW CUT, HIGH CUT, REVERB SEND, DELAY SEND and CHORUS SEND, as are the choke group, the sidechain, the master section, p-locks, chance and microtiming. In **classic** (GLO > settings > TONIC ENGINE) the five extras are greyed and silent, and the sidechain too, so what you build uses only the settings a `.mtpreset` file carries; the values come back in enhanced. A loaded Patternarium preset keeps its exact values until you turn that knob.
 
 ### Sound Recipes
 
@@ -738,7 +815,7 @@ AMOUNT is the depth of the drop and RATE its speed. For a click, set MIX 40 on F
 | **FX** | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 15 | EQ GAIN 64 |
 | **SEL** | SHAPE DECAY | AMOUNT +12.85 sm | RATE 13 | - |
 | **ENV** | WAVE TRI | FREQUENCY 196 Hz | ATTACK 0 | DECAY 46 |
-| **LFO** | MODE HP | Q 22 | FREQUENCY 2.0 kHz | - |
+| **LFO** | MODE HP | FREQUENCY 2.0 kHz | Q 22 | - |
 | **EDIT** | MODE EXP | leave | ATTACK 0 | DECAY 55 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | leave |
 
@@ -751,7 +828,7 @@ More snap: raise MIX. More body: lower MIX. For soft ghost notes, set GLO NOISE 
 | **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
 | **SEL** | not heard (OSC/NOISE MIX 00.00/100.00), leave | | | |
 | **ENV** | not heard (OSC/NOISE MIX 00.00/100.00), leave | | | |
-| **LFO** | MODE HP | Q 22 | FREQUENCY 7.1 kHz | - |
+| **LFO** | MODE HP | FREQUENCY 7.1 kHz | Q 22 | - |
 | **EDIT** | MODE EXP | leave | ATTACK 0 | DECAY 25 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | leave |
 
@@ -768,7 +845,7 @@ The same as the closed hat, with **EDIT DECAY 68**. Put the two hats in one **ch
 | **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
 | **SEL** | not heard (OSC/NOISE MIX 00.00/100.00), leave | | | |
 | **ENV** | not heard (OSC/NOISE MIX 00.00/100.00), leave | | | |
-| **LFO** | MODE BP | Q 40 | FREQUENCY 1.1 kHz | - |
+| **LFO** | MODE BP | FREQUENCY 1.1 kHz | Q 40 | - |
 | **EDIT** | MODE CLAP | leave | ATTACK 0 | DECAY 60 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | leave |
 
@@ -807,7 +884,7 @@ The pitch falls 4 octaves in about 0.3 s. Send it to the delay (FX, 2nd press) f
 | **FX** | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 30 | EQ GAIN 64 |
 | **SEL** | SHAPE DECAY | AMOUNT +11.34 sm | RATE 10 | - |
 | **ENV** | WAVE TRI | FREQUENCY 552 Hz | ATTACK 0 | DECAY 25 |
-| **LFO** | MODE BP | Q 40 | FREQUENCY 1.8 kHz | - |
+| **LFO** | MODE BP | FREQUENCY 1.8 kHz | Q 40 | - |
 | **EDIT** | MODE EXP | leave | ATTACK 0 | DECAY 22 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | leave |
 
@@ -833,7 +910,7 @@ A low note of about 0.9 s with a small pitch drop at the start and some DIST so 
 | **FX** | OSC/NOISE MIX 82.68/17.32 | EQ FREQ 20 Hz | DIST 10 | EQ GAIN 64 |
 | **SEL** | SHAPE DECAY | AMOUNT +5.29 sm | RATE 12 | - |
 | **ENV** | WAVE SINE | FREQUENCY 231 Hz | ATTACK 0 | DECAY 54 |
-| **LFO** | MODE BP | Q 30 | FREQUENCY 1.6 kHz | - |
+| **LFO** | MODE BP | FREQUENCY 1.6 kHz | Q 30 | - |
 | **EDIT** | MODE EXP | leave | ATTACK 0 | DECAY 20 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | leave |
 
@@ -846,7 +923,7 @@ A round tone with a very short noise slap (about 0.2 s in all). Raise FREQUENCY 
 | **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
 | **SEL** | not heard (OSC/NOISE MIX 00.00/100.00), leave | | | |
 | **ENV** | not heard (OSC/NOISE MIX 00.00/100.00), leave | | | |
-| **LFO** | MODE HP | Q 10 | FREQUENCY 5.1 kHz | - |
+| **LFO** | MODE HP | FREQUENCY 5.1 kHz | Q 10 | - |
 | **EDIT** | MODE EXP | leave | ATTACK 0 | DECAY 100 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | leave |
 

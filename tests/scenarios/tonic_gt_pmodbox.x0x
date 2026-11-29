@@ -1,0 +1,16 @@
+# wip781: SEL first press = PITCH MOD page: K1 (shape) shows the NAME in the inset box (EXPONENTIAL / SINE / RANDOM), as ENV / LFO / EDIT do.
+wait 300
+tap SEL
+expect view 11
+turn K1 8 80
+shot gt_mode_pmod_a.png
+turn K1 8 80
+shot gt_mode_pmod_b.png
+turn K1 8 80
+shot gt_mode_pmod_c.png
+turn K2 6 80
+shot gt_mode_pmod_amt.png
+turn K1 -8 80
+shot gt_mode_pmod_d.png
+turn K1 -8 80
+shot gt_mode_pmod_e.png

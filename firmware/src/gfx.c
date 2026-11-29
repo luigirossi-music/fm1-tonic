@@ -24,6 +24,7 @@ static int32_t cv_y0, cv_y1;     /* X0X: the rows drawing may touch (cv_band) */
 #define C_BLACK 0x0000u
 /* wip544 GRIGIOTONIC: the background and the "touched" colour follow the theme (black / white in the dark themes) */
 static uint16_t pal_bg, pal_wh = 0xFFFFu;
+static uint8_t nero_on, cv_nero;   /* wip780: NEROTONIC is on / this canvas was begun on the grey and must be turned dark when it is sent */
 #define C_BG pal_bg                  /* the page background (black; GRIGIOTONIC: the logo grey) */
 #define C_WHITE pal_wh               /* accent only: what is being touched / where we are (GRIGIOTONIC: near black) */
 /* The screen's five steps, darkest to brightest, plus white; picked as THEME in GLOBAL. */
@@ -45,8 +46,11 @@ static const palette_t PALETTES[] = {
     {"TONIC", {RGB(22, 30, 36), RGB(45, 53, 58), RGB(160, 170, 177), RGB(59, 114, 148), RGB(169, 219, 241)}},
     /* GRIGIOTONIC (wip544): the steps flip on the light grey: rules / empty cells a little darker than the grey, labels dark grey, values blue */
     {"GRIGIOTONIC", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    /* NEROTONIC (wip780): the GRIGIOTONIC drawing, turned dark when a canvas is sent to the screen (nero_map): same colours here */
+    {"NEROTONIC", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
 };
 #define GRIGIO_PAL 6u
+#define NERO_PAL 7u
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))
 static uint16_t pal[5];
 #define C_LINE pal[0]                /* 1 rules, separators */
@@ -60,8 +64,9 @@ static void palette_set(uint32_t i)
     uint32_t k;
     for (k = 0; k < 5u; k++)
         pal[k] = PALETTES[i % NPALETTES].c[k];
-    pal_bg = (i % NPALETTES) == GRIGIO_PAL ? RGB(197, 198, 197) : C_BLACK;   /* the grey of the welcome logo */
-    pal_wh = (i % NPALETTES) == GRIGIO_PAL ? RGB(20, 26, 34) : 0xFFFFu;
+    pal_bg = (i % NPALETTES) >= GRIGIO_PAL ? RGB(197, 198, 197) : C_BLACK;   /* the grey of the welcome logo */
+    pal_wh = (i % NPALETTES) >= GRIGIO_PAL ? RGB(20, 26, 34) : 0xFFFFu;
+    nero_on = (i % NPALETTES) == NERO_PAL;
 }
 
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
@@ -72,6 +77,7 @@ static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
     if (w * h > CV_MAX)
         h = CV_MAX / w;
     lcd_sync();                     /* the last blit may still read cv_px */
+    cv_nero = (uint8_t)(nero_on && bg == pal_bg);
     cv_w = w;
     cv_h = h;
     cv_oy = cv_y0 = 0;
@@ -89,13 +95,60 @@ static void cv_band(int32_t y0, int32_t h)
     cv_y1 = y0 + h;
 }
 
-static void cv_blit(uint32_t x, uint32_t y) { lcd_blit(x, y, cv_w, cv_h, cv_px); }
+/* wip780 NEROTONIC: the canvas (RGB565, bytes swapped) drawn in the GRIGIOTONIC grey is turned dark just before it goes to the screen, pixel by pixel:
+ * grey ground -> near black, dark ink (and every grey step darker than the ground) -> white, the lights of the soft shadows -> a little darker; BLUE -> RED
+ * (red and blue swap, green falls), a very light blue (the chip) -> dark red; purple, green and the other colours stay. Only canvases begun on the grey
+ * (cv_begin sets cv_nero): the black screens (low battery, crash) are not touched. Cheap integer maths, only when a canvas changed. */
+static void nero_map(uint16_t *p, uint32_t n)
+{
+    uint32_t i;
+    for (i = 0; i < n; i++) {
+        uint32_t v = (uint32_t)(uint16_t)((p[i] >> 8) | (p[i] << 8));
+        int32_t r = (int32_t)((v >> 11) << 3), g = (int32_t)(((v >> 5) & 63u) << 2), b = (int32_t)((v & 31u) << 3), mx, mn, L, t;
+        mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+        if (b > r + 24 && g > r + 16 && b >= g) {                      /* blue (not green): red */
+            if (mn >= 150) {                                              /* the pale chip: dark red */
+                r = 110;
+                g = 26;
+                b = 26;
+            } else {
+                t = r;
+                r = b;
+                b = t;
+                g >>= 2;
+            }
+        } else if (mx - mn < 24) {                                        /* grey: the ground goes dark, the ink goes white */
+            L = (r * 77 + g * 150 + b * 29) >> 8;
+            t = L < 115 ? 22 + (200 - L) * 3 / 2 : L >= 245 ? 235 : 22 + (L - 200) * 3 / 10;   /* white stays white (pointer dots, letters on a button) */
+            t = t < 0 ? 0 : t > 255 ? 255 : t;
+            r = g = b = t;
+        }
+        v = (uint32_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+        p[i] = (uint16_t)((v >> 8) | (v << 8));
+    }
+}
+static void cv_dark(uint32_t r0)                                         /* once per canvas: the part that goes to the screen */
+{
+    if (cv_nero && r0 < cv_h) {
+        nero_map(cv_px + r0 * cv_w, (cv_h - r0) * cv_w);
+        if (!r0)
+            cv_nero = 0;
+    }
+}
+static void cv_blit(uint32_t x, uint32_t y)
+{
+    cv_dark(0);
+    lcd_blit(x, y, cv_w, cv_h, cv_px);
+}
 
 /* canvas rows r0 .. cv_h-1 only, to screen row y + r0 */
 static void cv_blit_from(uint32_t x, uint32_t y, uint32_t r0)
 {
-    if (r0 < cv_h)
+    if (r0 < cv_h) {
+        cv_dark(r0);
         lcd_blit(x, y + r0, cv_w, cv_h - r0, cv_px + r0 * cv_w);
+    }
 }
 
 static inline void cv_pset(int32_t x, int32_t y, uint16_t c)

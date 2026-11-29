@@ -263,7 +263,7 @@ static const char *const NAMEMODE_N[] = {"GENERATE", "MANUAL"};
 static const x0x_param_t NAMEMODE_P = {"NAME PROJECTS", 1, 0, NAMEMODE_N};   /* wip324: GLO > PROJECT: GENERATE = the name generator (default), MANUAL = letter by letter (K4 cycles, OCT+ accepts) */
 static const x0x_param_t ZOOM_P = {"ZOOM KNOB", 1, 1, YESNO_N};   /* GLO: a turned knob shows the zoom (default YES) */
 static const char *const ROOT_N[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-static const char *const THEME_N[] = {"GREEN", "AMBER", "CYAN", "RED", "MONO", "TONIC", "GRIGIOTONIC"};
+static const char *const THEME_N[] = {"GREEN", "AMBER", "CYAN", "RED", "MONO", "TONIC", "GRIGIOTONIC"};   /* wip781: NEROTONIC (palette 7) stays in the code but is NOT in the list (not ready, 1.9.2) */
 enum { SQ_SWING, SQ_DLEN, SQ_DRATE, SQ_BLEN, SQ_BRATE, SQ_BDIR, SQ_BTRANS, SQ_TEMPO, SQ_ACCENT, SQ_CLK, SQ_NOTES,
        SQ_THEME, SQ_KEYLED, SQ_KEYSOUND, SQ_AUTOSAVE, NSQ };
 static const char *const KEYSOUND_N[] = {"STOPPED", "ALWAYS"};
@@ -4766,6 +4766,9 @@ static void cv_commit_rect(int region, uint32_t x, uint32_t y)
         for (k = 0; k < w; k++)
             dst[k] = src[k];
     }
+    if (cv_nero)
+        nero_map(cv_px, w * h);   /* wip780: packed to w x h */
+    cv_nero = 0;
     lcd_blit(x + c0 * 8u, y + r0, w, h, cv_px);
 }
 
@@ -7425,7 +7428,7 @@ static void draw_patinfo(int H)
 #define GT_PURPLE_L RGB(200, 160, 244)
 #define GT_PURPLE RGB(166, 106, 224)               /* the firmware purple (accent + fill): the RNDM button */
 #define GT_SH RGB(104, 106, 105)                 /* neutral shadow grey (thumb shadow, drawn at 3/16) */
-static int grigio(void) { return proj.set.palette == GRIGIO_PAL; }
+static int grigio(void) { return proj.set.palette == GRIGIO_PAL || proj.set.palette == NERO_PAL; }   /* wip780: NEROTONIC draws the same, then turns it dark (gfx.c nero_map) */
 /* wip547: the art is PRE-RENDERED (tools/gen_gt_art.py -> gt_art.h: groove, thumb, knob base as RGB565 + alpha, and Poppins glyphs), same
  * geometry and soft shadows as the mockup; the code draws only what moves (thumb place, blue arc, white thumb, texts). */
 #include "gt_art.h"
@@ -8901,11 +8904,16 @@ static int gt_slider_cell(int i)
         return 0;
     return (ui.view == V_MIX1 && i < 2) || (ui.view == V_OSC && i == 1) || (ui.view == V_NOISE && i == 1) || (ui.view == V_GLOB && i < 3) || (ui.view == V_VEL && i < 3);
 }
+/* wip763: K1 of the OSC (ENV), NOISE FILTER (LFO) and NOISE ENVELOPE (EDIT) pages = the MODE icon cell (waveform / filter / envelope): the same inset box as the sliders, with the NAME of the mode */
+static int gt_mode_cell(int i)
+{
+    return grigio() && i == 0 && (ui.view == V_OSC || ui.view == V_NOISE || ui.view == V_NEV || ui.view == V_PMOD);   /* wip781: + the SEL page (pitch mod shape) */
+}
 static int gt_slbox_on(void)
 {
     pref_t r;
     int t = ui.touched;
-    if (!gt_big_page() || ui.overlay != O_NONE || ui.help || gt_perf() || !gt_slider_cell(t))
+    if (!gt_big_page() || ui.overlay != O_NONE || ui.help || gt_perf() || !(gt_slider_cell(t) || gt_mode_cell(t)))
         return 0;
     r = pg.r[cur_page()][t];
     return r.kind != R_NONE && pref_desc(r) != 0;
@@ -9035,7 +9043,15 @@ static void gt_slider_box(void)
     int dim = extra_off(r), mix = is_mixsl(r);
     slider_readout_text(r, pref_shown(r), t1, t2);                              /* (a held step shows its own locked value) */
     put_s(nb, t1);
-    if (mix) {
+    if (gt_mode_cell(ui.touched)) {                                             /* wip763: the mode knob: the title of the page's word, the NAME of the wave / filter / envelope */
+        char num[16], unit[8];
+        static const char *const MN[12] = {"SINE", "TRIANGLE", "SAW", "LOW PASS", "BAND PASS", "HIGH PASS", "EXPONENTIAL", "LINEAR", "CLAP", "EXPONENTIAL", "SINE", "RANDOM"};
+        int mv = pref_shown(r);
+        pref_value_of(r, mv, num, unit);
+        put_s(nb, ui.view == V_OSC ? "WAVEFORM" : ui.view == V_NOISE ? "FILTER MODE" : ui.view == V_PMOD ? "PITCH MOD SHAPE" : "ENVELOPE MODE");   /* wip781: PMOD 0 = EXPONENTIAL, 1 = SINE, 2 = RANDOM (the icon order) */
+        put_s(vb, mv >= 0 && mv < 3 ? MN[(ui.view == V_OSC ? 0 : ui.view == V_NOISE ? 3 : ui.view == V_PMOD ? 9 : 6) + mv] : caps_of(num));
+        ub[0] = 0;
+    } else if (mix) {
         put_s(vb, t2);
         ub[0] = 0;
     } else {
@@ -10122,6 +10138,8 @@ void ui_init(void)
     ui.touched = -1;
     ui.overlay = O_NONE;
     ui.outline_ok = 0;
+    if (proj.set.palette > 6)
+        proj.set.palette = 6;                 /* wip781: no way to NEROTONIC (7) from the settings; a saved 7 falls back to GRIGIOTONIC */
     palette_set(proj.set.palette);
     ui.preset_cur = proj.set.preset_cur > NPRESETS ? 0 : proj.set.preset_cur;   /* wip309: the place loaded before power-off (0 = none); wip654: a place 31-40 of the old 40 is gone: none */
     for (i = 0; i < 6; i++)
@@ -10506,6 +10524,7 @@ static void draw_fullscreen(int kind)
  * extras (sends, cuts) are ignored like their greyed knobs. CC 0-127 = the knob's 0-127; a 3-way switch splits the range in three. */
 #define CC_LOCUT 250
 #define CC_HICUT 251
+#define CC_CHO 252                                     /* wip776: CC 114 = the track's CHORUS SEND (R_CHO, the third send after reverb 112 and delay 113) */
 static const struct { uint8_t cc, i; } CC_TAB[] = {
     {7, TNP_LEVEL}, {10, TN_POT_PAN},
     {20, TNP_OSCWAVE}, {21, TNP_OSCFREQ}, {22, TNP_OSCATK}, {23, TNP_OSCDCY},
@@ -10514,7 +10533,7 @@ static const struct { uint8_t cc, i; } CC_TAB[] = {
     {30, TNP_NENVMOD}, {31, TNP_NENVATK}, {102, TNP_NENVDCY},
     {103, TNP_MIX}, {104, TNP_DIST}, {105, TNP_EQFREQ}, {106, TNP_EQGAIN},
     {107, TNP_OSCVEL}, {108, TNP_NVEL}, {109, TNP_MODVEL},
-    {110, CC_LOCUT}, {111, CC_HICUT}, {112, TN_POT_RSND}, {113, TN_POT_DSND},
+    {110, CC_LOCUT}, {111, CC_HICUT}, {112, TN_POT_RSND}, {113, TN_POT_DSND}, {114, CC_CHO},
 };
 static void cc_apply(int track, int cc, int val)
 {
@@ -10526,7 +10545,7 @@ static void cc_apply(int track, int cc, int val)
         ;
     if (k == sizeof CC_TAB / sizeof CC_TAB[0])
         return;                                        /* not in the table: ignored */
-    r = CC_TAB[k].i == CC_LOCUT ? PR(R_SHLO, track, 0, 0) : CC_TAB[k].i == CC_HICUT ? PR(R_SHHI, track, 0, 0) : PR(R_ENG, T_909, track, CC_TAB[k].i);
+    r = CC_TAB[k].i == CC_LOCUT ? PR(R_SHLO, track, 0, 0) : CC_TAB[k].i == CC_HICUT ? PR(R_SHHI, track, 0, 0) : CC_TAB[k].i == CC_CHO ? PR(R_CHO, track, 0, 0) : PR(R_ENG, T_909, track, CC_TAB[k].i);
     d = pref_desc(r);
     if (!d || extra_off(r))
         return;                                        /* the classic engine: no message, a CC flood must not talk */
@@ -10668,7 +10687,7 @@ void ui_save_now(void) { save_project(); }
 void ui_redraw(void)
 {
     int i;
-    lcd_fill(0, 0, 240, 240, C_BG);
+    lcd_fill(0, 0, 240, 240, nero_on ? RGB(21, 21, 21) : C_BG);   /* wip780: what nero_map makes of the grey */
     for (i = 0; i < 6; i++)
         blit_hash[i] = 0;
 }

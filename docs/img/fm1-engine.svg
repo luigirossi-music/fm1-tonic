@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="The FM1 Tonic engine: each of the 8 tracks has a pitch modulator and oscillator, a noise filter and noise envelope, a mix, a distortion and an EQ, then low cut, high cut, level and pan; the 8 tracks go through the sidechain, the master low cut and the compressor to the master volume, with reverb and delay as send effects" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="The FM1 Tonic engine: each of the 8 tracks has a pitch modulator and oscillator, a noise filter and noise envelope, a mix, a distortion and an EQ, then low cut, high cut, level and pan; the 8 tracks go through the sidechain, the master low cut and the compressor to the master volume, with reverb, delay and chorus as send effects" font-family="Arial, Helvetica, sans-serif">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2146c8"/></marker></defs>
 <rect x="2" y="2" width="996" height="496" rx="22" fill="#f4f5f6" stroke="#9aa1a9" stroke-width="2"/>
 <rect x="15" y="15" width="970" height="290" rx="16" fill="#ffffff" stroke="#9aa1a9" stroke-width="1.5"/>
@@ -44,10 +44,10 @@
 <text x="105.0" y="389.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1f23">8 TRACKS</text>
 <rect x="200" y="355" width="150" height="58" rx="10" fill="#e9edf5" stroke="#5d86d6" stroke-width="2"/>
 <text x="275.0" y="380.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1f23">SIDECHAIN</text>
-<text x="275.0" y="398.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3a4a6a">HOME 2nd press</text>
+<text x="275.0" y="398.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3a4a6a">SENDS (FX 2nd press)</text>
 <rect x="380" y="355" width="150" height="58" rx="10" fill="#e9edf5" stroke="#5d86d6" stroke-width="2"/>
 <text x="455.0" y="380.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1f23">MASTER LOW CUT</text>
-<text x="455.0" y="398.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3a4a6a">FX 2nd press</text>
+<text x="455.0" y="398.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3a4a6a">HOME 2nd press</text>
 <rect x="560" y="355" width="150" height="58" rx="10" fill="#e9edf5" stroke="#5d86d6" stroke-width="2"/>
 <text x="635.0" y="380.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1f23">COMPRESSOR</text>
 <text x="635.0" y="398.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3a4a6a">GLO 3rd press</text>
@@ -59,10 +59,10 @@
 <path d="M530 384 H560" fill="none" stroke="#2146c8" stroke-width="2.5" marker-end="url(#a)"/>
 <path d="M710 384 H740" fill="none" stroke="#2146c8" stroke-width="2.5" marker-end="url(#a)"/>
 <rect x="200" y="430" width="235" height="46" rx="10" fill="#eef6ec" stroke="#4fae3a" stroke-width="2"/>
-<text x="317.5" y="449.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1f23">REVERB + DELAY</text>
-<text x="317.5" y="467.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3a4a6a">FX hold / HOME hold</text>
+<text x="317.5" y="449.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1c1f23">REVERB + DELAY + CHORUS</text>
+<text x="317.5" y="467.0" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3a4a6a">reverb: FX hold · delay: HOME hold</text>
 <path d="M105 413 V453 H200" fill="none" stroke="#2146c8" stroke-width="2.5" marker-end="url(#a)"/>
 <path d="M435 453 H455 V413" fill="none" stroke="#2146c8" stroke-width="2.5" marker-end="url(#a)"/>
-<text x="470" y="448" font-size="11.5" font-weight="600" fill="#3a4a6a">fed by each track's SENDS (HOME 2nd press)</text>
-<text x="470" y="464" font-size="11.5" font-weight="600" fill="#3a4a6a">and by PERFORM dry / wet (FX 2nd press)</text>
+<text x="470" y="448" font-size="11.5" font-weight="600" fill="#3a4a6a">fed by each track's SENDS (FX 2nd press)</text>
+<text x="470" y="464" font-size="11.5" font-weight="600" fill="#3a4a6a">reverb and delay also by PERFORM dry / wet (HOME 2nd press)</text>
 </svg>

@@ -1,0 +1,16 @@
+# wip780: NEROTONIC (theme 7): the GRIGIOTONIC drawing turned dark (black ground, white words, blue -> red) when the canvas is sent.
+wait 300
+palette 7
+expect d_palette 7
+tap FX
+wait 400
+shot nero_mix.png
+tap HOME
+wait 400
+shot nero_home1.png
+tap ENV
+wait 400
+shot nero_osc.png
+tap GLO
+wait 400
+shot nero_glo.png

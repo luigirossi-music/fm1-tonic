@@ -1,0 +1,21 @@
+# wip763: K1 (MODE) of the OSC (ENV), NOISE FILTER (LFO) and NOISE ENVELOPE (EDIT) pages: the inset box under the buttons shows the NAME (SINE / LOW PASS ... / EXP LIN CLAP), as the sliders' box shows Hz.
+wait 300
+tap ENV
+expect view 12
+turn K1 8 80
+shot gt_mode_osc_a.png
+turn K1 8 80
+shot gt_mode_osc_b.png
+turn K2 6 80
+shot gt_mode_osc_freq.png
+tap LFO
+expect view 13
+turn K1 8 80
+shot gt_mode_filt_a.png
+turn K1 8 80
+shot gt_mode_filt_b.png
+tap EDIT
+turn K1 8 80
+shot gt_mode_env_a.png
+turn K1 8 80
+shot gt_mode_env_b.png

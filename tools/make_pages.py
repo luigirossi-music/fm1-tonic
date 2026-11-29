@@ -13,6 +13,7 @@
   manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md)
   new/index.html, img/new/    what's new in each version (the same, from docs/NEW.md)
   firmware/x0x-VERSION.fwsc   the package the installer writes; also the download
+  version.json, fm1check.js   the newest version and the version check pop-up (web/fm1check.js), included by every page above
 
   tools/make_pages.py build/x0x-0.1-beta.fwsc 0.1-beta OUT_DIR
 
@@ -159,6 +160,17 @@ def main(pkg, version, out):
         '<meta http-equiv="refresh" content="0; url=https://charlesvestal.github.io/fm1-reader/">\n</head>\n<body>\n<main>\n'
         '<h1>The screen reader has moved</h1>\n<p>It is now at <a href="https://charlesvestal.github.io/fm1-reader/">'
         'charlesvestal.github.io/fm1-reader</a>.</p>\n</main>\n</body>\n</html>\n', encoding="utf-8")
+    # the version check (web/fm1check.js): version.json = the newest version; the script goes into every page (relative path)
+    (out / "version.json").write_text(json.dumps({"version": version, "product": product}), encoding="utf-8")
+    shutil.copy(SRC / "web" / "fm1check.js", out / "fm1check.js")
+    for rel in ("index.html", "install/index.html", "manual/index.html", "new/index.html", "breaks/index.html", "backup/index.html", "emu/index.html"):
+        pf = out / rel
+        t = pf.read_text(encoding="utf-8")
+        tag = '<script src="' + "../" * rel.count("/") + 'fm1check.js"></script>\n'
+        if t.count("</body>") < 1:
+            raise SystemExit(f"{rel}: no </body> to put the version check before")
+        i = t.rindex("</body>")
+        pf.write_text(t[:i] + tag + t[i:], encoding="utf-8")
     (out / ".nojekyll").write_text("")
     print(f"site: {out}: index.html, install/ ({product}), manual/, breaks/, backup/, new/, firmware/{name} ({len(raw)} B)")
 
