@@ -1,0 +1,37 @@
+# wip789: NEROTONIC in the THEME row of GLO (palettes 7..12: RED, ORANGE, YELLOW, GREEN, BLUE, PINK). Default 6 = GRIGIOTONIC.
+wait 300
+expect d_palette 6
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+# GLO 5th press = the settings list (see tonic_memory)
+turn SELECT 11
+shot nero_theme_row.png
+turn ALGO 1
+expect d_palette 7
+wait 400
+shot nero_theme_red.png
+turn ALGO 1
+expect d_palette 8
+turn ALGO 1
+expect d_palette 9
+turn ALGO 1
+expect d_palette 10
+turn ALGO 1
+expect d_palette 11
+wait 400
+shot nero_theme_blue.png
+turn ALGO 1
+expect d_palette 12
+wait 400
+shot nero_theme_pink.png
+# the end of the row: it stays on PINK (12)
+turn ALGO 1
+expect d_palette 12
+# and back down to GRIGIOTONIC and TONIC
+turn ALGO -6
+expect d_palette 6
+turn ALGO -1
+expect d_palette 5

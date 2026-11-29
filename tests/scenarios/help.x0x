@@ -1,6 +1,8 @@
 # Help cards: hold one button ~1 s and a card says what it does; letting go after the card does
 # nothing else; a key, a turn or another button puts the card away and the combination works.
 wait 300
+tap SEQ                       # wip786: the unit now starts on the OSCILLATOR page; this scenario starts from the SEQ page
+wait 100
 expect helpfits 1
 # SAVE held: the card, and letting go does not save
 expect store_writes 0

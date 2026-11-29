@@ -1,5 +1,8 @@
 # SEQ pressed a 2nd time (the Tonic): a black screen with only the pattern number; white keys 1-16 = the next pattern
 # (at the end of the current one; stopped: at once). A 3rd press goes back to the SEQUENCE page.
+wait 300
+tap SEQ                       # wip786: the unit now starts on the OSCILLATOR page; this scenario starts from the SEQ page
+wait 100
 expect view 7
 expect seqpat 0
 tap SEQ

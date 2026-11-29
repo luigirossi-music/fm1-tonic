@@ -1,0 +1,4 @@
+# wip786: switch on = the OSCILLATOR page (the same start in the web emulator)
+wait 300
+expect view 12
+shot start_osc.png

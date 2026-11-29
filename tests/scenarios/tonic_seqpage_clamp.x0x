@@ -1,6 +1,8 @@
 # wip583: (1) AUTOSCROLL off: ALGORITHM shows the page (1-16, 17-32 ...) on the 3rd knob for a moment, every skin; (2) the page can never be one with no steps:
 # the length goes down (or a change of pattern) = the page falls back to the last one the length has; (3) the ARP page has the PAGE spot on K3 and ALGORITHM turns the pages there too.
 wait 300
+tap SEQ                       # wip786: the unit now starts on the OSCILLATOR page; this scenario starts from the SEQ page
+wait 100
 expect view 7
 expect autoscroll 0
 turn K1 4 80

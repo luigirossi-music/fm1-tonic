@@ -2,6 +2,8 @@
 # screen: no header, no knob row, no legend; a plain confirmation (say) stays in the header. The shots are to be
 # looked at (build/scenarios/fullscreen/*.png); the expects only check that the screens come and go.
 wait 300
+tap SEQ                       # wip786: the unit now starts on the OSCILLATOR page; this scenario starts from the SEQ page
+wait 100
 expect view 7
 # nothing copied yet: a warning, the whole screen for about 1.8 s, then the SEQ page again
 key b10 down

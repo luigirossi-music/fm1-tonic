@@ -24,7 +24,7 @@ static int32_t cv_y0, cv_y1;     /* X0X: the rows drawing may touch (cv_band) */
 #define C_BLACK 0x0000u
 /* wip544 GRIGIOTONIC: the background and the "touched" colour follow the theme (black / white in the dark themes) */
 static uint16_t pal_bg, pal_wh = 0xFFFFu;
-static uint8_t nero_on, cv_nero;   /* wip780: NEROTONIC is on / this canvas was begun on the grey and must be turned dark when it is sent */
+static uint8_t nero_on, cv_nero, nero_acc;   /* wip780: NEROTONIC is on / this canvas was begun on the grey and must be turned dark when it is sent */
 #define C_BG pal_bg                  /* the page background (black; GRIGIOTONIC: the logo grey) */
 #define C_WHITE pal_wh               /* accent only: what is being touched / where we are (GRIGIOTONIC: near black) */
 /* The screen's five steps, darkest to brightest, plus white; picked as THEME in GLOBAL. */
@@ -47,8 +47,16 @@ static const palette_t PALETTES[] = {
     /* GRIGIOTONIC (wip544): the steps flip on the light grey: rules / empty cells a little darker than the grey, labels dark grey, values blue */
     {"GRIGIOTONIC", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
     /* NEROTONIC (wip780): the GRIGIOTONIC drawing, turned dark when a canvas is sent to the screen (nero_map): same colours here */
-    {"NEROTONIC", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    {"NEROTONIC RED", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    /* wip788: the same dark skin with another light colour: palette NERO_PAL + n uses NERO_ACC[n] (no new art: only the colour nero_map paints where the skin is blue) */
+    {"NEROTONIC ORANGE", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    {"NEROTONIC YELLOW", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    {"NEROTONIC GREEN", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    {"NEROTONIC BLUE", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    {"NEROTONIC PINK", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
 };
+/* the light colours of NEROTONIC (R, G, B at full brightness), in the order of the palettes above */
+static const uint8_t NERO_ACC[][3] = {{255, 0, 0}, {255, 110, 0}, {255, 214, 0}, {30, 235, 70}, {50, 130, 255}, {255, 60, 190}};
 #define GRIGIO_PAL 6u
 #define NERO_PAL 7u
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))
@@ -66,7 +74,8 @@ static void palette_set(uint32_t i)
         pal[k] = PALETTES[i % NPALETTES].c[k];
     pal_bg = (i % NPALETTES) >= GRIGIO_PAL ? RGB(197, 198, 197) : C_BLACK;   /* the grey of the welcome logo */
     pal_wh = (i % NPALETTES) >= GRIGIO_PAL ? RGB(20, 26, 34) : 0xFFFFu;
-    nero_on = (i % NPALETTES) == NERO_PAL;
+    nero_on = (i % NPALETTES) >= NERO_PAL;
+    nero_acc = nero_on ? (uint8_t)((i % NPALETTES) - NERO_PAL) : 0;
 }
 
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
@@ -99,33 +108,63 @@ static void cv_band(int32_t y0, int32_t h)
  * grey ground -> near black, dark ink (and every grey step darker than the ground) -> white, the lights of the soft shadows -> a little darker; BLUE -> RED
  * (red and blue swap, green falls), a very light blue (the chip) -> dark red; purple, green and the other colours stay. Only canvases begun on the grey
  * (cv_begin sets cv_nero): the black screens (low battery, crash) are not touched. Cheap integer maths, only when a canvas changed. */
+static const uint8_t NERO_L[256] = {   /* source grey (0..255) -> dark skin level: ink -> white, the light ground -> dark grey (about 255 - 197 + a little: wip788 his picture: 50 53 58), buttons lighter, shadows darker; wip792: the band 176..245 stretched (ground 40, shadow trough 22, buttons 86, light edges up to 116) because the small FM-1 screen showed the old 46..72 as nearly one grey */
+    245, 245, 245, 245, 244, 244, 244, 244, 244, 244, 244, 244, 244, 243, 243, 243,
+    243, 243, 243, 243, 242, 242, 242, 242, 242, 242, 242, 242, 242, 241, 241, 241,
+    241, 241, 241, 241, 240, 240, 240, 240, 240, 239, 239, 238, 238, 237, 236, 236,
+    235, 235, 234, 233, 233, 232, 232, 231, 230, 230, 229, 229, 228, 227, 227, 226,
+    226, 225, 224, 224, 223, 223, 222, 221, 219, 218, 216, 215, 213, 212, 211, 209,
+    208, 206, 205, 203, 202, 201, 199, 198, 196, 195, 194, 192, 191, 189, 188, 186,
+    185, 184, 182, 181, 179, 178, 176, 175, 174, 172, 171, 169, 168, 166, 165, 163,
+    162, 160, 158, 157, 155, 154, 152, 150, 149, 147, 146, 144, 142, 141, 139, 137,
+    136, 134, 132, 131, 129, 128, 126, 124, 123, 121, 120, 118, 116, 115, 113, 111,
+    110, 108, 106, 105, 103, 102, 100, 98, 97, 95, 93, 91, 90, 88, 86, 84,
+    83, 81, 79, 78, 76, 74, 72, 71, 69, 67, 65, 63, 61, 58, 56, 53,
+    50, 47, 43, 39, 35, 32, 29, 27, 25, 25, 25, 25, 26, 28, 29, 31,
+    32, 34, 35, 37, 38, 40, 42, 44, 45, 47, 49, 51, 53, 55, 57, 60,
+    62, 65, 68, 71, 74, 77, 80, 82, 85, 87, 89, 91, 93, 94, 96, 97,
+    99, 100, 101, 103, 104, 105, 106, 107, 108, 109, 110, 111, 111, 112, 113, 113,
+    114, 114, 115, 116, 116, 117, 118, 119, 119, 120, 139, 159, 180, 198, 217, 235};
+/* the dark greys lean a little cool (his picture: 50 53 58): green +1 step, blue +2 steps of (128 - level) / 32 */
+#define NERO_TINT(gv) ((gv) < 128 ? (128 - (gv)) >> 5 : 0)
 static void nero_map(uint16_t *p, uint32_t n)
 {
-    uint32_t i;
+    static const uint8_t bay[4] = {0, 4, 6, 2};                       /* 2 x 2 ordered dither (in 1/8 steps): the 5 / 6 bit screen shows no bands in the glow */
+    uint32_t i, x = 0, y = 0;
+    const int32_t ar = NERO_ACC[nero_acc][0], ag = NERO_ACC[nero_acc][1], ab = NERO_ACC[nero_acc][2];
     for (i = 0; i < n; i++) {
         uint32_t v = (uint32_t)(uint16_t)((p[i] >> 8) | (p[i] << 8));
-        int32_t r = (int32_t)((v >> 11) << 3), g = (int32_t)(((v >> 5) & 63u) << 2), b = (int32_t)((v & 31u) << 3), mx, mn, L, t;
+        int32_t r = (int32_t)((v >> 11) << 3), g = (int32_t)(((v >> 5) & 63u) << 2), b = (int32_t)((v & 31u) << 3), mx, mn, L, t, d;
         mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
         mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
-        if (b > r + 24 && g > r + 16 && b >= g) {                      /* blue (not green): red */
-            if (mn >= 150) {                                              /* the pale chip: dark red */
-                r = 110;
-                g = 26;
-                b = 26;
-            } else {
-                t = r;
-                r = b;
-                b = t;
-                g >>= 2;
-            }
-        } else if (mx - mn < 24) {                                        /* grey: the ground goes dark, the ink goes white */
-            L = (r * 77 + g * 150 + b * 29) >> 8;
-            t = L < 115 ? 22 + (200 - L) * 3 / 2 : L >= 245 ? 235 : 22 + (L - 200) * 3 / 10;   /* white stays white (pointer dots, letters on a button) */
-            t = t < 0 ? 0 : t > 255 ? 255 : t;
-            r = g = b = t;
+        L = (r * 77 + g * 150 + b * 29) >> 8;
+        if (b >= g && g > r + 4 && b > r + 8) {                       /* blue, even faintly (the soft edges, the halo): the light colour over the grey it sits on */
+            /* wip788: the light's strength = how blue the pixel is (b - r): the pale middle of a lit button is dark, its rim bright, the halo and the
+             * anti-aliased edges fade into the ground (a continuous blend, no class): a smooth glow. A squared curve keeps the middle tones dark. */
+            int32_t gv = NERO_L[L > 255 ? 255 : L];
+            t = ((b - r - 8) * 400) >> 8;
+            t = t > 255 ? 255 : t;
+            t = (t * t) >> 8;
+            r = (ar * t + gv * (255 - t)) >> 8;
+            g = (ag * t + (gv + NERO_TINT(gv)) * (255 - t)) >> 8;
+            b = (ab * t + (gv + 2 * NERO_TINT(gv)) * (255 - t)) >> 8;
+        } else if (mx - mn < 24) {                                        /* grey: the ground goes dark, the ink goes white (a smooth curve) */
+            if (L > 244 && mx - mn >= 8)                                  /* a pale tint, not the pure white of a pointer dot or a letter */
+                L = 244;
+            r = NERO_L[L > 255 ? 255 : L];
+            g = r + NERO_TINT(r);
+            b = r + 2 * NERO_TINT(r);
         }
+        d = bay[(x & 1u) | ((y & 1u) << 1)];                          /* dither, then the 5-6-5 truncation */
+        r = r + d > 255 ? 255 : r + d;
+        g = g + (d >> 1) > 255 ? 255 : g + (d >> 1);
+        b = b + d > 255 ? 255 : b + d;
         v = (uint32_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
         p[i] = (uint16_t)((v >> 8) | (v << 8));
+        if (++x >= cv_w) {
+            x = 0;
+            y++;
+        }
     }
 }
 static void cv_dark(uint32_t r0)                                         /* once per canvas: the part that goes to the screen */

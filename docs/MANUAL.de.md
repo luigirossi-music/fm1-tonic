@@ -285,7 +285,7 @@ Die Einstellungen stehen in der GLO-Liste (SELECT bewegt rauf und runter, ALGORI
 
 | Einstellung | Auswahl | Was sie tut |
 |---|---|---|
-| **OUTPUT** | NORMAL / **LOUD** | LOUD (die Werkseinstellung) macht die Ausgänge des FM-1 um 6 dB heißer (Vollaussteuerung des Codecs). NORMAL behält 6 dB Headroom: Nutze es, wenn der Sound zu laut ist, und achte auf den Kompressor und den Limiter. |
+| **OUTPUT** | NORMAL / **LOUD** | LOUD (die Werkseinstellung) macht die Ausgänge des FM-1 um 6 dB heißer (Vollaussteuerung des Codecs) und gibt vor dem Master-Limiter weitere 6 dB Verstärkung dazu; der Limiter hält die Spitzen vom Clipping fern (bei LIMIT an). NORMAL behält 6 dB Headroom: Nutze es, wenn der Sound zu laut ist, und achte auf den Kompressor und den Limiter. |
 | **USB AUDIO** | **FOLLOWS KNOB** / FULL | FOLLOWS KNOB: Der Computer empfängt, was die Kopfhörer hören, nach dem MASTER-knob. FULL: Der Computer empfängt immer den vollen Pegel, und MASTER ändert nur die eigenen Ausgänge des FM-1 (Lautsprecher, Kopfhörer, Line out). Nutze FULL, um mit vollem Pegel aufzunehmen und trotzdem leise abzuhören. |
 | **GLOBAL ACCENT** | **+3**, von +1 bis +10 | Wie stark der Akzent der GESAMT-Akzentzeile (die AC-Spur auf SEQ) ist: +10 = voll (jede Spur, die auf diesem Step spielt, geht mit voller Velocity), +3 = drei Zehntel der Anhebung gegenüber einem normalen Step, +1 = ein Zehntel. Der eigene Akzent einer Spur bleibt voll. Mit dem Projekt gespeichert. |
 | **4/4 LED** | OFF / **ON** | ON (die Werkseinstellung): Die weißen Tasten 1, 5, 9 und 13 leuchten schwach, um die vier Schläge des Takts zu markieren (nicht auf PERFORM). |

@@ -287,7 +287,7 @@ Le impostazioni sono nella lista GLO (SELECT sposta su e giù, ALGORITHM cambia 
 
 | Impostazione | Scelte | Che cosa fa |
 |---|---|---|
-| **OUTPUT** | NORMAL / **LOUD** | LOUD (l'impostazione di fabbrica) rende le uscite dell'FM-1 più forti di 6 dB (il fondo scala del codec). NORMAL conserva 6 dB di headroom: usalo se il suono è troppo forte e tieni d'occhio il compressore e il limiter. |
+| **OUTPUT** | NORMAL / **LOUD** | LOUD (l'impostazione di fabbrica) rende le uscite dell'FM-1 più forti di 6 dB (il fondo scala del codec) e aggiunge altri 6 dB di guadagno prima del limiter master, che impedisce ai picchi di saturare (con LIMIT su ON). NORMAL conserva 6 dB di headroom: usalo se il suono è troppo forte e tieni d'occhio il compressore e il limiter. |
 | **USB AUDIO** | **FOLLOWS KNOB** / FULL | FOLLOWS KNOB: il computer riceve ciò che sentono le cuffie, dopo il knob MASTER. FULL: il computer riceve sempre il livello pieno, e MASTER cambia solo le uscite dell'FM-1 (speaker, cuffie, line out). Usa FULL per registrare a livello pieno e ascoltare comunque piano. |
 | **GLOBAL ACCENT** | **+3**, da +1 a +10 | Quanto è forte l'accento della riga di accento TOTALE (la traccia AC su SEQ): +10 = pieno (ogni traccia che suona su quel passo va a velocity massima), +3 = tre decimi dell'aumento rispetto a un passo normale, +1 = un decimo. L'accento proprio di una traccia resta pieno. Salvato con il progetto. |
 | **4/4 LED** | OFF / **ON** | ON (l'impostazione di fabbrica): i tasti bianchi 1, 5, 9 e 13 brillano appena per segnare i quattro movimenti della battuta (non su PERFORM). |

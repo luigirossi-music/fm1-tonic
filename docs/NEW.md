@@ -2,6 +2,11 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.9.2 · 29 November 2026
+
+- DONE (firmware 1.9.2, wip785) **PITCH MOD page: EXPONENTIAL is as big as SINE and RANDOM.** turning knob 1 on the PITCH MOD page shows the name of the pitch shape in the box at the bottom; EXPONENTIAL was drawn in a much smaller letter size because it is a few pixels too wide, now it keeps the big size (the spacing is a little tighter). The same box and the same word on the NOISE ENVELOPE page. [PUBLIC LINE NOT WRITTEN: waiting for his OK]
+- DONE (firmware 1.9.2, wip786) **Switch on = the OSCILLATOR page.** the unit (and the web emulator, same firmware) now opens on the OSCILLATOR page instead of the SEQ page. [PUBLIC LINE NOT WRITTEN: waiting for his OK]
+
 ## FM1 Tonic 1.9.1 · 28 November 2026
 
 - DONE (firmware 1.9.1) **CHORUS.** a new effect on the SENDS page: knob 3 is the chorus send of the selected track, shown with blue diamonds that come out from behind the middle one as you turn it up. Every track has its own send, saved with the project, the autosave, the backups and the presets. A wide, full chorus.

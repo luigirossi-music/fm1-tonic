@@ -232,10 +232,19 @@ void engine_fx_off(int off)
 int engine_fx_is_off(void) { return fx.bypass && mst.fbypass; }
 
 static volatile float out_scale = 4194303.0f, out_lim = 2.0f;
+/* wip787: OUTPUT LOUD also lifts the level INTO the master limiter (the limiter's look-ahead gain
+ * reduction then keeps the peaks at its ceiling, no clipping): the factory sounds peak at -3 .. -5 dBFS
+ * with an RMS of -18 .. -20 dBFS, so full scale alone left the synth far quieter than a mastered record.
+ * Only while the limiter is on (it is the thing that catches the peaks). NORMAL is untouched. */
+#ifndef OUT_LOUD_BOOST_DB
+#define OUT_LOUD_BOOST_DB 6.0f
+#endif
+static volatile float out_boost = 1.0f;
 void engine_out_loud(int on)
 {
     out_scale = on ? 8388607.0f : 4194303.0f;
     out_lim = on ? 1.0f : 2.0f;
+    out_boost = on ? fm_db2lin(OUT_LOUD_BOOST_DB) : 1.0f;
 }
 
 /* USB AUDIO FULL (#12): the render at full level, for the USB tap, and the MASTER knob after it, for
@@ -828,7 +837,7 @@ void engine_render(int32_t *out_lr, uint32_t n)
     mot_playing = seq.playing;
     {
         PROF_T(pt);
-        master_process_st(&mst, out_l, out_r, (int)n, vol);
+        master_process_st(&mst, out_l, out_r, (int)n, mst.pot[MST_LIMIT] ? vol * out_boost : vol);
         PROF_ADD(PR_MST, pt);
     }
     for (i = 0; i < n; i++) {

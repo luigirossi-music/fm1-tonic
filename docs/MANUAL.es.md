@@ -287,7 +287,7 @@ Los ajustes están en la lista de GLO (SELECT sube y baja, ALGORITHM cambia el v
 
 | Ajuste | Opciones | Qué hace |
 |---|---|---|
-| **OUTPUT** | NORMAL / **LOUD** | LOUD (el ajuste de fábrica) hace que las salidas del FM-1 suenen 6 dB más fuertes (el fondo de escala del códec). NORMAL deja 6 dB de margen: úsalo si el sonido es demasiado fuerte y vigila el compresor y el limiter. |
+| **OUTPUT** | NORMAL / **LOUD** | LOUD (el ajuste de fábrica) hace que las salidas del FM-1 suenen 6 dB más fuertes (el fondo de escala del códec) y añade otros 6 dB de ganancia antes del limiter master, que evita que los picos saturen (con LIMIT en ON). NORMAL deja 6 dB de margen: úsalo si el sonido es demasiado fuerte y vigila el compresor y el limiter. |
 | **USB AUDIO** | **FOLLOWS KNOB** / FULL | FOLLOWS KNOB: el ordenador recibe lo que oyen los auriculares, después del knob MASTER. FULL: el ordenador recibe siempre el nivel completo y MASTER solo cambia las salidas propias del FM-1 (altavoz, auriculares, line out). Usa FULL para grabar a nivel completo y seguir monitorizando bajito. |
 | **GLOBAL ACCENT** | **+3**, de +1 a +10 | Qué tan fuerte es el acento de la fila de acento TOTAL (la pista AC en SEQ): +10 = completo (cada pista que suena en ese paso va a velocity máxima), +3 = tres décimas del refuerzo sobre un paso normal, +1 = una décima. El acento propio de una pista sigue siendo completo. Se guarda con el proyecto. |
 | **4/4 LED** | OFF / **ON** | ON (el ajuste de fábrica): las teclas blancas 1, 5, 9 y 13 brillan débilmente para marcar los cuatro tiempos del compás (no en PERFORM). |

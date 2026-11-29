@@ -1,6 +1,8 @@
 # The FX button (wip200, changed in wip223): a short press cycles MIX and PERFORM only; HOLDING FX (500 ms) opens REVERB,
 # HOLDING HOME opens DELAY; from another page FX comes back to the last page left.
 wait 300
+tap SEQ                       # wip786: the unit now starts on the OSCILLATOR page; this scenario starts from the SEQ page
+wait 100
 expect view 7
 # nothing visited yet: the first press = MIX (view 9)
 tap FX

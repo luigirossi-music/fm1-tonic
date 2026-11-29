@@ -1,5 +1,7 @@
 # wip285: the pattern page (SEQ, 2nd press) works like PERFORM for mute / solo: black keys = mute, FUNC = all mutes off, FILL = SOLO mode / all solos off, many solos
 wait 300
+tap SEQ                       # wip786: the unit now starts on the OSCILLATOR page; this scenario starts from the SEQ page
+wait 100
 tap SEQ
 expect seqpat 1
 expect view 7

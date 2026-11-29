@@ -3,6 +3,8 @@
 # holding the step, clears it. The SEQ page locks nothing. (Before 195 no page took a lock: V_PART is not
 # reached on the Tonic.)
 wait 300
+tap SEQ                       # wip786: the unit now starts on the OSCILLATOR page; this scenario starts from the SEQ page
+wait 100
 expect view 7
 expect part 0
 expect sound0.0.0 0

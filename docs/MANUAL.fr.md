@@ -287,7 +287,7 @@ Les réglages sont dans la liste GLO (SELECT monte et descend, ALGORITHM change 
 
 | Réglage | Choix | Ce qu'il fait |
 |---|---|---|
-| **OUTPUT** | NORMAL / **LOUD** | LOUD (le réglage d'usine) rend les sorties du FM-1 plus fortes de 6 dB (la pleine échelle du codec). NORMAL garde 6 dB de marge : utilisez-le si le son est trop fort, et surveillez le compresseur et le limiter. |
+| **OUTPUT** | NORMAL / **LOUD** | LOUD (le réglage d'usine) rend les sorties du FM-1 plus fortes de 6 dB (la pleine échelle du codec) et ajoute encore 6 dB de gain avant le limiter master, qui empêche les crêtes de saturer (avec LIMIT sur ON). NORMAL garde 6 dB de marge : utilisez-le si le son est trop fort, et surveillez le compresseur et le limiter. |
 | **USB AUDIO** | **FOLLOWS KNOB** / FULL | FOLLOWS KNOB : l'ordinateur reçoit ce qu'entend le casque, après le knob MASTER. FULL : l'ordinateur reçoit toujours le niveau plein, et MASTER ne change que les sorties propres du FM-1 (haut-parleur, casque, line out). Utilisez FULL pour enregistrer à plein niveau tout en écoutant doucement. |
 | **GLOBAL ACCENT** | **+3**, de +1 à +10 | La force de l'accent de la ligne d'accent TOTAL (la track AC sur SEQ) : +10 = complet (chaque track qui joue sur ce pas va à la velocity maximale), +3 = trois dixièmes du renfort par rapport à un pas normal, +1 = un dixième. L'accent propre d'une track reste complet. Enregistré avec le projet. |
 | **4/4 LED** | OFF / **ON** | ON (le réglage d'usine) : les touches blanches 1, 5, 9 et 13 brillent faiblement pour marquer les quatre temps de la mesure (pas sur PERFORM). |

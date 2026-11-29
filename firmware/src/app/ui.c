@@ -263,7 +263,8 @@ static const char *const NAMEMODE_N[] = {"GENERATE", "MANUAL"};
 static const x0x_param_t NAMEMODE_P = {"NAME PROJECTS", 1, 0, NAMEMODE_N};   /* wip324: GLO > PROJECT: GENERATE = the name generator (default), MANUAL = letter by letter (K4 cycles, OCT+ accepts) */
 static const x0x_param_t ZOOM_P = {"ZOOM KNOB", 1, 1, YESNO_N};   /* GLO: a turned knob shows the zoom (default YES) */
 static const char *const ROOT_N[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-static const char *const THEME_N[] = {"GREEN", "AMBER", "CYAN", "RED", "MONO", "TONIC", "GRIGIOTONIC"};   /* wip781: NEROTONIC (palette 7) stays in the code but is NOT in the list (not ready, 1.9.2) */
+static const char *const THEME_N[] = {"GREEN", "AMBER", "CYAN", "RED", "MONO", "TONIC", "GRIGIOTONIC",
+                                      "NEROTONIC ROSSO", "NEROTONIC ARANCIO", "NEROTONIC GIALLO", "NEROTONIC VERDE", "NEROTONIC BLU", "NEROTONIC ROSA"};   /* wip789: NEROTONIC = palettes 7..12 (one dark skin, six light colours) in the same THEME row */
 enum { SQ_SWING, SQ_DLEN, SQ_DRATE, SQ_BLEN, SQ_BRATE, SQ_BDIR, SQ_BTRANS, SQ_TEMPO, SQ_ACCENT, SQ_CLK, SQ_NOTES,
        SQ_THEME, SQ_KEYLED, SQ_KEYSOUND, SQ_AUTOSAVE, NSQ };
 static const char *const KEYSOUND_N[] = {"STOPPED", "ALWAYS"};
@@ -271,7 +272,7 @@ static const char *const LIGHTS_N[] = {"OFF", "ON", "KEYS"};   /* ON: the keys, 
 static const x0x_param_t SEQ_P[NSQ] = {
     {"SWING", 100, 0, 0}, {"LENGTH", NSTEPS - 1, 15, 0}, {"RATE", 4, 0, RATE_N}, {"LENGTH", NSTEPS - 1, 15, 0},
     {"RATE", 4, 0, RATE_N}, {"DIR", 3, 0, DIR_N}, {"TRANSP", 48, 24, 0}, {"TEMPO", 255, 105, 0},
-    {"ACCENT", 127, 88, 0}, {"CLOCK OUT", 1, 1, ONOFF_N}, {"NOTES OUT", 1, 0, ONOFF_N}, {"THEME", 6, 6, THEME_N},
+    {"ACCENT", 127, 88, 0}, {"CLOCK OUT", 1, 1, ONOFF_N}, {"NOTES OUT", 1, 0, ONOFF_N}, {"THEME", 12, 6, THEME_N},
     {"LIGHTS", 2, 1, LIGHTS_N}, {"KEY SOUND", 1, 0, KEYSOUND_N},
     {"AUTOSAVE", 1, 1, ONOFF_N},
 };
@@ -640,7 +641,7 @@ static void pref_set(pref_t r, int v)
     case R_ACCENT: seq.accent_q7 = (uint8_t)v; break;
     case R_CLKOUT: seq.send_clock = (uint8_t)v; break;
     case R_NOTEOUT: seq.send_notes = (uint8_t)v; break;
-    case R_PALETTE: proj.set.palette = (uint8_t)v; palette_set((uint32_t)v); break;
+    case R_PALETTE: proj.set.palette = (uint8_t)v; palette_set((uint32_t)v); ui_redraw(); break;   /* wip789: the six NEROTONIC lights draw the same picture (the colour is made on the way to the screen): every block has to be sent again */
     case R_KEYLED: proj.set.keyled = (uint8_t)v; break;
     case R_KEYSOUND: proj.set.keysound = (uint8_t)v; break;
     case R_AUTOSAVE: proj.set.autosave_off = (uint8_t)!v; ui.last_autosave = (uint8_t)!v; break;
@@ -7428,7 +7429,7 @@ static void draw_patinfo(int H)
 #define GT_PURPLE_L RGB(200, 160, 244)
 #define GT_PURPLE RGB(166, 106, 224)               /* the firmware purple (accent + fill): the RNDM button */
 #define GT_SH RGB(104, 106, 105)                 /* neutral shadow grey (thumb shadow, drawn at 3/16) */
-static int grigio(void) { return proj.set.palette == GRIGIO_PAL || proj.set.palette == NERO_PAL; }   /* wip780: NEROTONIC draws the same, then turns it dark (gfx.c nero_map) */
+static int grigio(void) { return proj.set.palette >= GRIGIO_PAL; }   /* wip780: NEROTONIC draws the same, then turns it dark (gfx.c nero_map) */
 /* wip547: the art is PRE-RENDERED (tools/gen_gt_art.py -> gt_art.h: groove, thumb, knob base as RGB565 + alpha, and Poppins glyphs), same
  * geometry and soft shadows as the mockup; the code draws only what moves (thumb place, blue arc, white thumb, texts). */
 #include "gt_art.h"
@@ -7459,6 +7460,39 @@ static void gt_blit(int32_t x0, int32_t y0, int32_t w, int32_t h, const uint8_t 
     for (j = 0; j < h; j++)
         for (i = 0; i < w; i++)
             gt_px(x0 + i, y0 + j, pal[ix[j * w + i]], a[j * w + i]);
+}
+/* wip793: NEROTONIC knob body. The knob art was drawn for the LIGHT grey: its soft shadows are DARK greys (144..170), which the dark skin turns into BRIGHT ones (dark ink -> white),
+ * so the shadow became a thick grey halo round every knob; its small greenish / bluish steps (a 565 dither) and its many fine rings show on a dark ground too. Only when nero_on, every grey of
+ * the sprite is replaced by one smooth curve of its own lightness (T = the level the dark map must give, then the source grey that gives it: the part of NERO_L that rises with L, 184 up):
+ * face a little LIGHTER than the ground (raised), lit edge a little lighter, shadow side a little darker, the outer glow hardly there. Grigiotonic and the old skins: untouched. */
+static uint16_t nero_knob_c(uint16_t c)
+{
+    static const int16_t pl[10][2] = {{144, 22}, {160, 26}, {170, 32}, {176, 40}, {181, 54}, {190, 57}, {202, 66}, {212, 74}, {236, 88}, {255, 94}};
+    int32_t r = (int32_t)((c >> 11) & 31u) << 3, g = (int32_t)((c >> 5) & 63u) << 2, b = (int32_t)(c & 31u) << 3, L = (r * 77 + g * 150 + b * 29) >> 8, T, i, s;
+    if (!c)
+        return c;
+    if (L <= pl[0][0])
+        T = pl[0][1];
+    else if (L >= pl[9][0])
+        T = pl[9][1];
+    else {
+        for (i = 1; pl[i][0] < L; i++) {}
+        T = pl[i - 1][1] + (pl[i][1] - pl[i - 1][1]) * (L - pl[i - 1][0]) / (pl[i][0] - pl[i - 1][0]);
+    }
+    for (s = 184; s < 249 && (int32_t)NERO_L[s] < T; s++) {}
+    return (uint16_t)(((s >> 3) << 11) | ((s >> 2) << 5) | (s >> 3));
+}
+static void gt_blit_k(int32_t x0, int32_t y0, const uint8_t *ix, const uint16_t *pal, const uint8_t *a)   /* the two 73 x 73 knob bodies (66 palette greys) */
+{
+    uint16_t p2[66];
+    int32_t i;
+    if (!nero_on) {
+        gt_blit(x0, y0, GTS_KNOB_W, GTS_KNOB_H, ix, pal, a);
+        return;
+    }
+    for (i = 0; i < 66; i++)
+        p2[i] = nero_knob_c(pal[i]);
+    gt_blit(x0, y0, GTS_KNOB_W, GTS_KNOB_H, ix, p2, a);
 }
 typedef struct { const gt_glyph_t *g; int32_t mid8; } gt_face_t;
 static const gt_face_t GTF_TITLE = {gtf_title, GTF_TITLE_MID}, GTF_MID = {gtf_mid, GTF_MID_MID}, GTF_SIDE = {gtf_side, GTF_SIDE_MID},
@@ -7493,6 +7527,31 @@ static void gt_text(const gt_face_t *f, float x, float ymid, const char *s, uint
             for (i = 0; i < g->w; i++)
                 gt_px(gx + i, gy + j, col, gtf_atlas[g->off + j * g->w + i]);
         pen += g->adv8;
+    }
+}
+/* wip785: like gt_text (centred, al = 1) but a text a few px too wide for its box is squeezed by a little negative letter spacing instead of dropping to a smaller font (EXPONENTIAL in the mode box) */
+static void gt_text_sq(const gt_face_t *f, float xc, float ymid, const char *s, uint16_t col, int32_t max8)
+{
+    int32_t w = gt_tw8(f, s), n = 0, trk = 0, pen, base = (int32_t)(ymid + (float)f->mid8 / 8.0f + 0.5f);
+    const char *q;
+    for (q = s; *q; q++)
+        if ((uint8_t)*q >= 32u && (uint8_t)*q < 128u && gtf_map[(uint8_t)*q - 32] != 255u)
+            n++;
+    if (w > max8 && n > 1)
+        trk = (max8 - w) / n;                         /* negative, in 1/8 px per letter */
+    pen = (int32_t)(xc * 8.0f + 0.5f) - (w + trk * n) / 2;
+    for (; *s; s++) {
+        const gt_glyph_t *g;
+        int32_t i, j, gx, gy;
+        if ((uint8_t)*s < 32u || (uint8_t)*s >= 128u || gtf_map[(uint8_t)*s - 32] == 255u)
+            continue;
+        g = &f->g[gtf_map[(uint8_t)*s - 32]];
+        gx = ((pen + 4) >> 3) + g->ox;
+        gy = base + g->oy;
+        for (j = 0; j < g->h; j++)
+            for (i = 0; i < g->w; i++)
+                gt_px(gx + i, gy + j, col, gtf_atlas[g->off + j * g->w + i]);
+        pen += g->adv8 + trk;
     }
 }
 static int32_t htw(const felucca_font_t *f, const char *s) { return grigio() ? (gt_tw8(&GTF_BAR, s) + 4) / 8 : tw(f, s); }
@@ -7634,7 +7693,7 @@ static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int ho
     } else
         hi = v;
     (void)R;
-    gt_blit(cx - 36, cy - 36, GTS_KNOB_W, GTS_KNOB_H, bip ? gts_knobp_i : gts_knob_i, bip ? gts_knobp_p : gts_knob_p, bip ? gts_knobp_a : gts_knob_a);   /* body, shadows, the groove and the inner button */
+    gt_blit_k(cx - 36, cy - 36, bip ? gts_knobp_i : gts_knob_i, bip ? gts_knobp_p : gts_knob_p, bip ? gts_knobp_a : gts_knob_a);   /* body, shadows, the groove and the inner button */
     for (y = -28; y <= 28; y++)
         for (x = -28; x <= 28; x++) {
             float d = fm_sqrtf((float)(x * x + y * y)), a, t;
@@ -7669,7 +7728,7 @@ static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int ho
     ty = fcy + ra * fm_sinf(ang);
     for (x = 3; x >= 1; x--)                                                    /* the white thumb with its soft shadow */
         gt_disc(tx + 0.6f, ty + 1.0f, 3.6f + (float)x * 0.5f, GT_SH, 3);
-    disc(tx, ty, 3.6f, RGB(250, 250, 250));
+    disc(tx, ty, 3.6f, nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250));   /* wip793: a 565 white decodes to 248 = a mid grey (120) after the dark map; the dark map turns DARK ink into white, so in NEROTONIC the dot is drawn dark */
     gt_text((label[0] && label[1] && label[2] && label[3]) ? &GTF_KNOB4 : &GTF_KNOB3, fcx, fcy + 0.3f - 0.5f, label, hot ? GT_B1 : GT_INK, 1);
 }
 static float gt_rsdf(float px, float py, float x0, float y0, float x1, float y1, float r);
@@ -7926,7 +7985,7 @@ static void gt_rndm(int32_t cx, int32_t cy, int lit, int purple)   /* wip562: pu
 {
     const float ra = 23.8f, aw = 4.0f, rin = 19.1f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
     int32_t x, y;
-    gt_blit(cx - 36, cy - 36, GTS_KNOB_W, GTS_KNOB_H, gts_knob_i, gts_knob_p, gts_knob_a);
+    gt_blit_k(cx - 36, cy - 36, gts_knob_i, gts_knob_p, gts_knob_a);
     for (y = -28; y <= 28; y++)
         for (x = -28; x <= 28; x++) {
             float d = fm_sqrtf((float)(x * x + y * y)), a, g;
@@ -8404,7 +8463,7 @@ static void gt_page_comp(void)
     for (k = 0; k <= 20; k++) {
         int major = k % 5 == 0;
         float a = (A0 + (A1 - A0) * (float)k / 20.0f) * FM_PI / 180.0f, c = fm_cosf(a), sn = fm_sinf(a), r0 = major ? RR - 9.0f : RR - 5.0f;
-        uint16_t col = k >= 15 ? GT_PURPLE : RGB(52, 54, 56);
+        uint16_t col = k >= 15 ? GT_PURPLE : RGB(40, 42, 44);
         gt_line(CX + r0 * c, CY - r0 * sn, CX + RR * c, CY - RR * sn, major ? 1.5f : 0.8f, col, 16);
         if (major) {
             put_i(t, k);
@@ -9040,7 +9099,7 @@ static void gt_slider_box(void)
     pref_t r = pg.r[cur_page()][ui.touched];
     const gt_face_t *nf = &GTF_TITLE, *vf = &GTF_ZVAL;
     int32_t avail8 = 218 * 8, uw = 0;
-    int dim = extra_off(r), mix = is_mixsl(r);
+    int dim = extra_off(r), mix = is_mixsl(r), sq;
     slider_readout_text(r, pref_shown(r), t1, t2);                              /* (a held step shows its own locked value) */
     put_s(nb, t1);
     if (gt_mode_cell(ui.touched)) {                                             /* wip763: the mode knob: the title of the page's word, the NAME of the wave / filter / envelope */
@@ -9072,16 +9131,19 @@ static void gt_slider_box(void)
     if (ub[0])
         uw = gt_tw8(&GTF_KNOB3, ub) / 8 + 4;
     avail8 = (218 - uw) * 8;
-    if (gt_tw8(vf, vb) > avail8)
+    sq = gt_mode_cell(ui.touched) && gt_tw8(vf, vb) > avail8 && gt_tw8(vf, vb) <= avail8 + 8 * 8;   /* wip785: EXPONENTIAL is 3 px too wide in the big face: squeeze the spacing, keep the size of SINE / RANDOM */
+    if (!sq && gt_tw8(vf, vb) > avail8)
         vf = &GTF_KNOB3;
-    if (gt_tw8(vf, vb) > avail8)
+    if (!sq && gt_tw8(vf, vb) > avail8)
         vf = &GTF_BAR;
     gt_text(nf, 120.0f, 139.5f, nb, dim ? GT_SH : RGB(90, 92, 94), 1);
     if (ub[0]) {
         float tw8 = (float)gt_tw8(vf, vb) / 8.0f, x0 = 120.0f - ((float)uw + tw8) * 0.5f;
         gt_text(vf, x0, 166.0f, vb, dim ? GT_SH : GT_INK, 0);
         gt_text(&GTF_KNOB3, x0 + tw8 + 4.0f, 168.0f, ub, RGB(110, 112, 114), 0);
-    } else
+    } else if (sq)
+        gt_text_sq(vf, 120.0f, 166.0f, vb, dim ? GT_SH : GT_INK, avail8);
+    else
         gt_text(vf, 120.0f, 166.0f, vb, dim ? GT_SH : GT_INK, 1);
 }
 
@@ -10120,7 +10182,7 @@ void ui_init(void)
             BLACK_KEY[KEY_BLACK[i]] = (uint8_t)i;
     }
     corners_init();
-    ui.view = V_SEQ;                                /* switch on and a loaded preset: the SEQ page */
+    ui.view = V_OSC;                                /* switch on and a loaded preset: the OSCILLATOR page (wip786; it was SEQ) */
     ui.prev_view = V_SEQ;
     ui.part = PART_909;
     ui.held_step = -1;
@@ -10138,8 +10200,8 @@ void ui_init(void)
     ui.touched = -1;
     ui.overlay = O_NONE;
     ui.outline_ok = 0;
-    if (proj.set.palette > 6)
-        proj.set.palette = 6;                 /* wip781: no way to NEROTONIC (7) from the settings; a saved 7 falls back to GRIGIOTONIC */
+    if (proj.set.palette > 12)
+        proj.set.palette = 6;                 /* wip789: palettes 0..12 are valid (7..12 = NEROTONIC); anything else falls back to GRIGIOTONIC */
     palette_set(proj.set.palette);
     ui.preset_cur = proj.set.preset_cur > NPRESETS ? 0 : proj.set.preset_cur;   /* wip309: the place loaded before power-off (0 = none); wip654: a place 31-40 of the old 40 is gone: none */
     for (i = 0; i < 6; i++)
@@ -10687,7 +10749,7 @@ void ui_save_now(void) { save_project(); }
 void ui_redraw(void)
 {
     int i;
-    lcd_fill(0, 0, 240, 240, nero_on ? RGB(21, 21, 21) : C_BG);   /* wip780: what nero_map makes of the grey */
+    lcd_fill(0, 0, 240, 240, nero_on ? RGB(40, 42, 44) : C_BG);   /* wip780: what nero_map makes of the grey */
     for (i = 0; i < 6; i++)
         blit_hash[i] = 0;
 }
