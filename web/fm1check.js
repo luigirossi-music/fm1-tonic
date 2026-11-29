@@ -133,6 +133,16 @@
   function btn(text, cls, fn) { var b = el("button", "fm1c-b " + (cls || ""), text); b.type = "button"; b.addEventListener("click", fn); return b; }
   function link(text, href, cls) { var a = el("a", "fm1c-b " + (cls || ""), text); a.href = href; return a; }
   function clear() { if (bar) { bar.remove(); bar = null; } if (pop) { pop.remove(); pop = null; } }
+  // where a button goes: on the emulator page (it has its own Install and Back up sections) the pop-up closes and the page scrolls to them;
+  // on the other pages it opens the Install / Back up page. The Install and Back up pages never run this check (see start()).
+  function dest(page, id, text, cls) {
+    if (document.getElementById(id)) {
+      var a = link(text, "#" + id, cls);
+      a.addEventListener("click", function () { clear(); });
+      return a;
+    }
+    return link(text, root + page + "/", cls);
+  }
   function showBar(text, withButton, note) {
     css(); clear();
     bar = el("div", "fm1c fm1c-bar");
@@ -167,10 +177,10 @@
     if (r.kind === "update") {
       if (later()) { clear(); return; }
       showPop(T.title, T.old(r.have, r.newest),
-        [link(T.backup, root + "backup/", "fm1c-main"), link(T.update, root + "install/"), btn(T.later, "", function () { setLater(); clear(); })]);
+        [dest("backup", "pbk-go", T.backup, "fm1c-main"), dest("install", "flash-h", T.update), btn(T.later, "", function () { setLater(); clear(); })]);
     } else if (r.kind === "stock") {
       if (later()) { clear(); return; }
-      showPop(T.stockTitle, T.stock(r.newest), [link(T.install, root + "install/", "fm1c-main"), btn(T.later, "", function () { setLater(); clear(); })]);
+      showPop(T.stockTitle, T.stock(r.newest), [dest("install", "flash-h", T.install, "fm1c-main"), btn(T.later, "", function () { setLater(); clear(); })]);
     } else if (r.kind === "newest") {
       if (auto) clear(); else showBar(T.newest(r.newest), false);
     } else if (!auto) showBar(T.none, false);
@@ -178,6 +188,7 @@
   async function start() {
     var st = null, v;
     if (!navigator.requestMIDIAccess || !root) return;   // other browsers: nothing
+    if (/\/(install|backup)(\/|\/index\.html)?$/.test(location.pathname)) return;   // these pages talk to the FM-1 themselves: the check must never touch the ports they use
     try {
       var rs = await fetch(root + "version.json", { cache: "no-store" });
       if (!rs.ok) return;
