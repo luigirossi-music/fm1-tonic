@@ -39,20 +39,17 @@ LANDING = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FM1 Tonic for the FM-1</title>
-<meta name="description" content="Groovebox firmware for the M-VAVE FM-1: a 909, an 808, two 303s and a breakbeat player.">
+<meta name="description" content="FM1 TONIC: an 8-voice drum synthesizer for the M-VAVE FM-1, inspired by Microtonic VST by Sonic Charge.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
-:root { --ground: #f4f5f6; --ink: #1c1f23; --muted: #5b626a; --rule: #d9dde1; --accent: #a35a08; --card: #fff; color-scheme: light; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --ground: #131518; --ink: #e6e8eb; --muted: #9aa1a9; --rule: #2d3137; --accent: #f0a043; --card: #1a1d21; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --ground: #131518; --ink: #e6e8eb; --muted: #9aa1a9; --rule: #2d3137; --accent: #f0a043; --card: #1a1d21; color-scheme: dark; }
-body { background: var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 48px 64px;
+:root { --ground: #2e2e32; --ink: #ececee; --muted: #b9b9be; --rule: #5a5a5e; --accent: #8fb8e0; --card: #38383c; color-scheme: dark; }
+body { background: radial-gradient(1200px 500px at 50% -120px, #3b3b41, var(--ground) 70%) no-repeat, var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 48px 64px;
        font: 400 17px/1.6 "Barlow", "Helvetica Neue", Arial, sans-serif; }
 main { max-width: 40rem; margin: 0 auto; }
-h1 { font: 700 2.6rem/1.1 "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .4rem; }
+h1 { font: 700 2.2rem/1.1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0 0 1rem; display: inline-block; background: linear-gradient(#cdcdcd, #a9a9a9); padding: .2em .55em; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+h1 .fm { color: #3d6f9e; } h1 .tn { color: #2f2f2f; }
 .lede { color: var(--muted); margin: 0 0 1.6rem; max-width: 34rem; }
 .status { border: 1px solid var(--rule); background: var(--card); border-radius: 8px; padding: 12px 16px; margin: 0 0 2rem; }
 .ways { display: grid; gap: 12px; margin: 0 0 2rem; }
@@ -74,19 +71,16 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </head>
 <body>
 <main>
-<h1>FM1 Tonic</h1>
-<p class="lede">Groovebox firmware for the M-VAVE FM-1. A 909, an 808, two 303s with the TB-3PO
-line generator, and a breakbeat player, all running at once, with patterns, a song mode and
-recorded knob moves.</p>
-<div class="status">FM1 Tonic installs and uninstalls the way Felucca does, and the installer can put M-VAVE's own firmware back. Installing is
-at your own risk.</div>
-<nav class="ways" aria-label="Get Tonic">
+<h1><span class="fm">FM1</span> <span class="tn">TONIC</span></h1>
+<p class="lede">FM1 TONIC is an 8-voice drum synthesizer for the M-VAVE FM-1, inspired by Microtonic VST by Sonic Charge.
+Patterns, song mode, recorded knob moves, reverb, delay, chorus and sidechain.</p>
+<div class="status">The installer can put M-VAVE's own firmware back. Installing is at your own risk.</div>
+<nav class="ways" aria-label="Get FM1 Tonic">
   <a href="emu/"><strong>Try it in the browser</strong><span>The same code the FM-1 runs, with sound. Mouse, touch or keyboard; no FM-1 needed.</span></a>
   <div class="card"><strong><a href="install/">Install v__VERSION__</a> <a class="new" href="new/">What's new?</a></strong><span>From Chrome or Edge, with the FM-1 connected by USB. Nothing to install on the computer.</span></div>
-  <a href="manual/"><strong>Manual</strong><span>Getting started in ten steps, then everything else.</span></a>
-  <a href="breaks/"><strong>Your own breaks</strong><span>Drop in loops and send them to the BREAK part, from Chrome or Edge.</span></a>
-  <a href="backup/"><strong>Back up your project</strong><span>Save your project to a file, and load it back later. Keep as many as you like.</span></a>
-  <a href="https://charlesvestal.github.io/fm1-reader/"><strong>Screen reader</strong><span>Hear what the screen shows, with the page's voice or your own screen reader.</span></a>
+  <a href="manual/"><strong>User manual</strong><span>Getting started, then everything else, in six languages.</span></a>
+  <a href="backup/"><strong>Back up your projects</strong><span>Save your projects to files and restore them later. Keep as many as you like.</span></a>
+  <a href="emu/"><strong>Microtonic and Patternarium presets</strong><span>Load presets into the FM-1, or export yours back. The sound can be slightly different.</span></a>
   <a href="firmware/__PKG__"><strong>Download __PKG__</strong><span>For the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
   <a href="__REPO__"><strong>Source</strong><span>GitHub, GPL-3.0. Built on Felucca by Hügelton Instruments.</span></a>
 </nav>
