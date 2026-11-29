@@ -70,6 +70,7 @@ Inspirado no Microtonic VST da Sonic Charge, o FM1 TONIC é um sintetizador de b
   - Lista completa de funções
 2. O caminho do sinal {#s2}
 3. Páginas, botão por botão {#s3}
+  - Folha rápida do tema
 4. Tocar {#s4}
   - Os patterns
   - Folha rápida dos patterns
@@ -197,7 +198,7 @@ Tudo o que o FM1 Tonic sabe fazer, num só lugar. O capítulo 3 explica como.
 
 **Tela e ajustes**
 
-- Temas de cor, incluindo a skin Grigiotonic com knobs horizontais.
+- Temas de cor, incluindo a skin Grigiotonic com knobs horizontais e a skin escura Nerotonic em seis cores: ROSSO, ARANCIO, GIALLO, VERDE, BLU, ROSA.
 - Zoom knob: o mostrador grande aparece quando você gira um knob.
 - Página Memory: o quanto a memória do projeto está cheia.
 - Indicador de bateria e aviso de LOW BATTERY.
@@ -277,7 +278,7 @@ Toque = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Compressor master, ratio 4:1, uma agulha mostra a redução de ganho. Padrão: nada comprimido (0.0 dB / 0.0 dB). Guardado só por SAVE. |
 | **MEMORY** | - | Uma bateria mostra quão cheia está a memória do projeto (patterns, song, movimento, notas ARP). Roxa a partir de 90 %, FULL a 100 %: um salvamento é então recusado. ALGORITHM para a direita: a página GLOBAL. |
 | **GLOBAL** (MEMORY, ALGORITHM para a direita) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM para a esquerda: volta para MEMORY. SWING é o mesmo controle de SEQ: um único valor para todos os patterns (a menos que o ajuste SWING seja PER PATTERN). |
-| **SETTINGS** | lista (SELECT move) | Linhas: clock out, notes out, canal MIDI do Tonic, output level, USB audio, luz das teclas, LED 4/4, tema de cor, zoom knob (sim / não), Tonic Engine, nome dos projetos, swing, save, autosave, limpar pattern, factory reset, performance, cores, about, bateria. As menos óbvias são explicadas logo abaixo. As mudanças são guardadas sozinhas cerca de um segundo e meio depois que você para de mexer (o sequencer precisa estar parado). |
+| **SETTINGS** | lista (SELECT move) | Linhas: clock out, notes out, canal MIDI do Tonic, output level, USB audio, luz das teclas, LED 4/4, tema de cor (GRIGIOTONIC ou NEROTONIC), zoom knob (sim / não), Tonic Engine, nome dos projetos, swing, save, autosave, limpar pattern, factory reset, performance, cores, about, bateria. As menos óbvias são explicadas logo abaixo. As mudanças são guardadas sozinhas cerca de um segundo e meio depois que você para de mexer (o sequencer precisa estar parado). |
 
 #### Ajustes GLO: os que não são óbvios
 
@@ -294,6 +295,15 @@ Os ajustes estão na lista GLO (SELECT move para cima e para baixo, ALGORITHM mu
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (o ajuste de fábrica): um único swing para todos os patterns; girar SWING em SEQ ou em GLOBAL o define em todos os patterns. PER PATTERN: cada pattern guarda o seu próprio swing e o knob muda só o pattern que está tocando. Ao passar para GLOBAL, o swing do pattern que toca é copiado para todos; um projeto antigo com swings diferentes carrega com o swing do pattern 1 para todos. |
 | **TONIC ENGINE** | **ENHANCED** / CLASSIC | CLASSIC acinzenta e silencia os extras do FM1 TONIC (cuts da faixa, sends, sidechain) para que o som use só os ajustes que um arquivo `.mtpreset` pode levar (capítulos 2 e 8). |
 | **2ND CORE** | **ON** / OFF | O chip do FM-1 tem dois cores e o Tonic divide entre eles o cálculo do som. Vale a partir da próxima vez que você ligar. Se o FM-1 travar alguma vez com dois cores, ele muda sozinho para OFF; volte a colocar ON aqui. |
+| **THEME** | **GRIGIOTONIC** / NEROTONIC (seis cores) | NEROTONIC é a skin escura: fundo preto, palavras brancas e a cor da luz que você escolhe. A lista mostra NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU e NEROTONIC ROSA. |
+
+#### Folha rápida do tema
+
+| BOTÕES | O QUE FAZ |
+|---|---|
+| {r:GLO} x5 | lista de ajustes |
+| {r:SELECT} | ir para THEME |
+| {r:ALGORITHM} | escolher a skin |
 
 ### SEQ e ARP
 

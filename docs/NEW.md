@@ -4,8 +4,11 @@ The newest version first. Install it with the [web installer](../install/); the
 
 ## FM1 Tonic 1.9.2 · 29 November 2026
 
-- DONE (firmware 1.9.2, wip785) **PITCH MOD page: EXPONENTIAL is as big as SINE and RANDOM.** turning knob 1 on the PITCH MOD page shows the name of the pitch shape in the box at the bottom; EXPONENTIAL was drawn in a much smaller letter size because it is a few pixels too wide, now it keeps the big size (the spacing is a little tighter). The same box and the same word on the NOISE ENVELOPE page. [PUBLIC LINE NOT WRITTEN: waiting for his OK]
-- DONE (firmware 1.9.2, wip786) **Switch on = the OSCILLATOR page.** the unit (and the web emulator, same firmware) now opens on the OSCILLATOR page instead of the SEQ page. [PUBLIC LINE NOT WRITTEN: waiting for his OK]
+- DONE (firmware 1.9.2, wip789-793) **NEROTONIC.** a dark skin with a black ground, white words, and the light colour you choose. In the SETTINGS list, turn THEME to NEROTONIC ROSSO, ARANCIO, GIALLO, VERDE, BLU or ROSA.
+- DONE (firmware 1.9.2, wip787) **LOUD is louder.** OUTPUT = LOUD now gives about 6 dB more level, caught by the master limiter (with LIMIT on). NORMAL is unchanged.
+- DONE (firmware 1.9.2, wip786) **Starts on the OSCILLATOR page.** when you switch on the FM-1, and in the emulator on the web page, it opens on the OSCILLATOR page.
+- DONE (firmware 1.9.2, wip785) **Mode names: EXPONENTIAL is bigger.** on the PITCH MOD and NOISE ENVELOPE pages the name EXPONENTIAL now has the same size as SINE, RANDOM and the other names.
+- DONE **User manual.** updated to the new functions, in all languages. [the manual does not name NEROTONIC yet: next step]
 
 ## FM1 Tonic 1.9.1 · 28 November 2026
 

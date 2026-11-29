@@ -4,7 +4,7 @@
 // installer asks: a pure read, answered by the running firmware even while it plays, it changes nothing), and compares the answer with
 // version.json (written next to this file by tools/make_pages.py).
 //   - permission already given to the site: the check runs by itself, nothing is shown unless a newer version is out;
-//   - permission not given: a small bar asks "Check my FM-1 version" (the browser then asks once).
+//   - permission not given: a small card in the bottom right corner (never over the top of the page) asks "Check my FM-1 version" (the browser then asks once).
 // Chrome / Edge only (no Web MIDI SysEx elsewhere): on other browsers it does nothing. Plain script, no module.
 (function () {
   "use strict";
@@ -119,7 +119,7 @@
     s.textContent =
       ".fm1c{--bg:#fff;--fg:#1b1d20;--mu:#5b6068;--ac:#1d6fd8;--bd:#c9cdd3;font:15px/1.45 system-ui,sans-serif;color:var(--fg)}" +
       "@media(prefers-color-scheme:dark){.fm1c{--bg:#25282d;--fg:#eceef1;--mu:#a6abb3;--ac:#6aa8ff;--bd:#464b53}}" +
-      ".fm1c-bar{position:fixed;left:0;right:0;top:0;z-index:99998;display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:center;padding:.55rem 16px;background:var(--bg);border-bottom:1px solid var(--bd);box-shadow:0 2px 8px rgba(0,0,0,.15)}" +
+      ".fm1c-bar{position:fixed;right:12px;bottom:12px;left:auto;top:auto;max-width:17rem;z-index:99998;display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center;justify-content:flex-start;padding:.5rem .7rem;font-size:.85em;background:var(--bg);border:1px solid var(--bd);border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25)}" +
       ".fm1c-bar small{color:var(--mu)}" +
       ".fm1c-ov{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}" +
       ".fm1c-box{max-width:30rem;width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:1.2rem 1.3rem;box-shadow:0 10px 40px rgba(0,0,0,.4)}" +

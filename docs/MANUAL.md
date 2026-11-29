@@ -71,6 +71,7 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 2. Signal path
 3. Pages, button by button
   - Button combinations
+  - Theme cheat sheet
 4. Playing
   - Patterns
   - Patterns cheat sheet
@@ -202,7 +203,7 @@ Everything FM1 Tonic can do, in one place. Chapter 3 explains how.
 
 **Screen and settings**
 
-- Colour themes, including the Grigiotonic skin with horizontal knobs.
+- Colour themes, including the Grigiotonic skin with horizontal knobs and the Nerotonic dark skin in six colours: ROSSO, ARANCIO, GIALLO, VERDE, BLU, ROSA.
 - Zoom knob: the big dial shows when a knob turns.
 - Memory page: how full the project memory is.
 - Battery indicator and a LOW BATTERY warning.
@@ -282,7 +283,7 @@ Press = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Master compressor, ratio 4:1, a needle shows gain reduction. Default: nothing compressed (0.0 dB / 0.0 dB). Kept only by SAVE. |
 | **MEMORY** | - | A battery shows how full the project memory is (patterns, song, motion, ARP notes). Purple from 90 %, FULL at 100 %: a save is then refused. ALGORITHM right: the GLOBAL page. |
 | **GLOBAL** (MEMORY, ALGORITHM right) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM left: back to MEMORY. SWING is the same control as on SEQ: one value for all patterns (unless the SWING setting is PER PATTERN). |
-| **SETTINGS** | list (SELECT moves) | Rows: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme, zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. The non-obvious ones are explained just below. Changes are kept by themselves about a second and a half after you stop touching things (the sequencer must be stopped). |
+| **SETTINGS** | list (SELECT moves) | Rows: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC or NEROTONIC), zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. The non-obvious ones are explained just below. Changes are kept by themselves about a second and a half after you stop touching things (the sequencer must be stopped). |
 
 #### GLO settings: the ones that are not obvious
 
@@ -299,6 +300,15 @@ Settings are in the GLO list (SELECT moves up and down, ALGORITHM changes the va
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (the factory setting): one swing for all patterns; turning SWING on SEQ or on GLOBAL sets it for every pattern. PER PATTERN: each pattern keeps its own swing and the knob changes only the playing pattern. Switching to GLOBAL copies the playing pattern's swing to all patterns; an older project that had different swings loads with the swing of pattern 1 for all. |
 | **TONIC ENGINE** | **ENHANCED** / CLASSIC | CLASSIC greys out and silences the FM1 TONIC extras (track cuts, sends, sidechain) so the sound uses only the settings a `.mtpreset` file can carry (chapters 2 and 8). |
 | **2ND CORE** | **ON** / OFF | The FM-1's chip has two cores and Tonic shares the sound rendering between them. It takes effect at the next power-on. If the FM-1 ever crashes with two cores it switches itself to OFF; turn it back ON here. |
+| **THEME** | **GRIGIOTONIC** / NEROTONIC (six colours) | NEROTONIC is the dark skin: black ground, white words, and the light colour you choose. The list shows NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU and NEROTONIC ROSA. |
+
+#### Theme cheat sheet
+
+| BUTTONS | WHAT IT DOES |
+|---|---|
+| {r:GLO} x5 | settings list |
+| {r:SELECT} | go to THEME |
+| {r:ALGORITHM} | choose the skin |
 
 ### SEQ and ARP
 

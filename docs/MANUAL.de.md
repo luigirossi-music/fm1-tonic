@@ -70,6 +70,7 @@ Nach dem Vorbild von Microtonic VST von Sonic Charge ist FM1 TONIC ein Drum-Synt
   - Vollständige Funktionsliste
 2. Signalweg {#s2}
 3. Seiten, Button für Button {#s3}
+  - Theme-Spickzettel
 4. Spielen {#s4}
   - Patterns
   - Patterns-Spickzettel
@@ -197,7 +198,7 @@ Alles, was FM1 Tonic kann, an einem Ort. Kapitel 3 erklärt, wie es geht.
 
 **Bildschirm und Einstellungen**
 
-- Farbthemen, darunter der Grigiotonic-Skin mit horizontalen Knobs.
+- Farbthemen, darunter der Grigiotonic-Skin mit horizontalen Knobs und der dunkle Nerotonic-Skin in sechs Farben: ROSSO, ARANCIO, GIALLO, VERDE, BLU, ROSA.
 - Zoom-Knob: das große Zifferblatt erscheint, wenn Sie einen Knob drehen.
 - Memory-Seite: wie voll der Projektspeicher ist.
 - Batterieanzeige und LOW-BATTERY-Warnung.
@@ -277,7 +278,7 @@ Tipp = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Master-Kompressor, Ratio 4:1, eine Nadel zeigt die Pegelabsenkung. Standard: nichts komprimiert (0.0 dB / 0.0 dB). Wird nur von SAVE behalten. |
 | **MEMORY** | - | Eine Batterie zeigt, wie voll der Projektspeicher ist (Patterns, Song, Motion, ARP-Noten). Lila ab 90 %, FULL bei 100 %: Ein Speichern wird dann abgelehnt. ALGORITHM nach rechts: die Seite GLOBAL. |
 | **GLOBAL** (MEMORY, ALGORITHM nach rechts) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM nach links: zurück zu MEMORY. SWING ist dasselbe Bedienelement wie auf SEQ: ein Wert für alle Patterns (außer die Einstellung SWING steht auf PER PATTERN). |
-| **SETTINGS** | Liste (SELECT bewegt) | Zeilen: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme, zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Die nicht offensichtlichen werden gleich unten erklärt. Änderungen werden etwa anderthalb Sekunden, nachdem du aufhörst, etwas zu berühren, von selbst behalten (der Sequencer muss gestoppt sein). |
+| **SETTINGS** | Liste (SELECT bewegt) | Zeilen: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC oder NEROTONIC), zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Die nicht offensichtlichen werden gleich unten erklärt. Änderungen werden etwa anderthalb Sekunden, nachdem du aufhörst, etwas zu berühren, von selbst behalten (der Sequencer muss gestoppt sein). |
 
 #### GLO settings: die nicht offensichtlichen
 
@@ -294,6 +295,15 @@ Die Einstellungen stehen in der GLO-Liste (SELECT bewegt rauf und runter, ALGORI
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (die Werkseinstellung): ein swing für alle Patterns; SWING auf SEQ oder auf GLOBAL zu drehen setzt ihn für jedes Pattern. PER PATTERN: Jedes Pattern behält seinen eigenen swing und der knob ändert nur das laufende Pattern. Beim Wechsel auf GLOBAL wird der swing des laufenden Patterns auf alle kopiert; ein älteres Projekt mit verschiedenen swings wird mit dem swing von Pattern 1 für alle geladen. |
 | **TONIC ENGINE** | **ENHANCED** / CLASSIC | CLASSIC macht die Extras des FM1 TONIC (Track-cuts, sends, Sidechain) grau und stumm, sodass der Sound nur die Einstellungen nutzt, die eine `.mtpreset`-Datei tragen kann (Kapitel 2 und 8). |
 | **2ND CORE** | **ON** / OFF | Der Chip des FM-1 hat zwei Kerne, und Tonic teilt das Sound-Rendering zwischen ihnen auf. Es gilt ab dem nächsten Einschalten. Wenn der FM-1 mit zwei Kernen jemals abstürzt, schaltet er sich selbst auf OFF; schalte es hier wieder auf ON. |
+| **THEME** | **GRIGIOTONIC** / NEROTONIC (sechs Farben) | NEROTONIC ist der dunkle Skin: schwarzer Grund, weiße Wörter und die gewählte Lichtfarbe. Die Liste zeigt NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU und NEROTONIC ROSA. |
+
+#### Theme-Spickzettel
+
+| TASTEN | WAS ES TUT |
+|---|---|
+| {r:GLO} x5 | Einstellungsliste |
+| {r:SELECT} | zu THEME gehen |
+| {r:ALGORITHM} | den Skin wählen |
 
 ### SEQ und ARP
 
