@@ -1,4 +1,4 @@
-# wip789: NEROTONIC in the THEME row of GLO (palettes 7..12: RED, ORANGE, YELLOW, GREEN, BLUE, PINK). Default 6 = GRIGIOTONIC.
+# wip789: NEROTONIC in the THEME row of GLO (palettes 7..12: RED, ORANGE, YELLOW, GREEN, BLUE, VIOLA). Default 6 = GRIGIOTONIC.
 wait 300
 expect d_palette 6
 tap GLO
@@ -26,8 +26,8 @@ shot nero_theme_blue.png
 turn ALGO 1
 expect d_palette 12
 wait 400
-shot nero_theme_pink.png
-# the end of the row: it stays on PINK (12)
+shot nero_theme_viola.png
+# the end of the row: it stays on VIOLA (12)
 turn ALGO 1
 expect d_palette 12
 # and back down to GRIGIOTONIC and TONIC

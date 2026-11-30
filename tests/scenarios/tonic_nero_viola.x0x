@@ -1,0 +1,19 @@
+# wip814: NEROTONIC VIOLA (theme 12, bluish purple): the OSCILLATOR page (saw lit, two unlit buttons) and the SEQ page, to look at it next to the firmware purple (shots only)
+wait 300
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+turn SELECT 11
+turn ALGO 6
+wait 300
+expect d_palette 12
+tap ENV
+wait 300
+turn K1 8 80
+wait 400
+shot nero_viola_osc.png
+tap SEQ
+wait 400
+shot nero_viola_seq.png

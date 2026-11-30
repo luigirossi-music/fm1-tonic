@@ -53,10 +53,10 @@ static const palette_t PALETTES[] = {
     {"NEROTONIC YELLOW", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
     {"NEROTONIC GREEN", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
     {"NEROTONIC BLUE", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
-    {"NEROTONIC PINK", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    {"NEROTONIC VIOLET", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
 };
 /* the light colours of NEROTONIC (R, G, B at full brightness), in the order of the palettes above */
-static const uint8_t NERO_ACC[][3] = {{255, 0, 0}, {255, 110, 0}, {255, 214, 0}, {30, 235, 70}, {50, 130, 255}, {255, 60, 190}};
+static const uint8_t NERO_ACC[][3] = {{255, 0, 0}, {255, 110, 0}, {255, 214, 0}, {30, 235, 70}, {50, 130, 255}, {120, 70, 255}};
 #define GRIGIO_PAL 6u
 #define NERO_PAL 7u
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))

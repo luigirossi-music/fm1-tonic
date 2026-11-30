@@ -1,0 +1,16 @@
+# wip813: NEROTONIC ARANCIO (theme 8): the OSCILLATOR page with the triangle lit, to look at the round mode buttons (shot only)
+wait 300
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+turn SELECT 11
+turn ALGO 2
+wait 300
+expect d_palette 8
+tap ENV
+wait 300
+turn K1 8 80
+wait 400
+shot nero_btn_arancio_osc.png

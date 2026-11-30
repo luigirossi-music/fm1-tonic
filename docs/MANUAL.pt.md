@@ -154,7 +154,7 @@ Tudo o que o FM1 Tonic sabe fazer, num só lugar. O capítulo 3 explica como.
 - Engine Enhanced ou Classic (Classic = só os ajustes básicos do som).
 - Um som aleatório para uma faixa ou para as 8 de uma vez; o aleatório nunca chega à distorção máxima.
 - Grupos de choke (um hi-hat fechado corta um aberto).
-- 12 Receitas de som como ponto de partida: kick, snare, closed hat, open hat, clap, tom, zap, rimshot, sub bass, conga, crash, clave.
+- 13 Receitas de som como ponto de partida: kick, snare, closed hat, open hat, clap, tom, zap, rimshot, sub bass, conga, clave, synth keys, japan suspense.
 
 **Efeitos**
 
@@ -198,7 +198,7 @@ Tudo o que o FM1 Tonic sabe fazer, num só lugar. O capítulo 3 explica como.
 
 **Tela e ajustes**
 
-- Temas de cor, incluindo a skin Grigiotonic com knobs horizontais e a skin escura Nerotonic em seis cores: ROSSO, ARANCIO, GIALLO, VERDE, BLU, ROSA.
+- Temas de cor, incluindo a skin Grigiotonic com knobs horizontais e a skin escura Nerotonic em seis cores: ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA.
 - Zoom knob: o mostrador grande aparece quando você gira um knob.
 - Página Memory: o quanto a memória do projeto está cheia.
 - Indicador de bateria e aviso de LOW BATTERY.
@@ -261,7 +261,7 @@ Todas as quatro são páginas de faixa: p-locks e chance funcionam nelas.
 |---|---|---|
 | **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = nenhum) · RATE · RANDOM ALL | FUNC + knob 4 (o botão roxo): um som aleatório novo para as 8 faixas, tão seguro quanto o aleatório de uma faixa (o nível e o pan ficam, a distorção nunca chega ao máximo). O knob 4 sozinho só mostra um lembrete. Sem desfazer. |
 | **ENV** OSCILLATOR | WAVE (SINE, TRI, SAW) · FREQUENCY (20 Hz-20 kHz) · ATTACK · DECAY | OCT- / OCT+ movem a frequência em uma oitava. |
-| **LFO** NOISE FILTER | MODE (LP, BP, HP) · FREQUENCY · Q · - | |
+| **LFO** NOISE FILTER | MODE (low pass, band pass, high pass) · FREQUENCY · Q · - | |
 | **EDIT** NOISE ENVELOPE | MODE (EXP, LIN, CLAP) · botão CHOKE · ATTACK · DECAY | {r:FUNC + knob 2 à direita}: a faixa entra no grupo choke; à esquerda: sai. O knob 2 sozinho só mostra uma mensagem. ALGORITHM à direita: a tela CHOKE. {r:FUNC, toque em EDIT}: DELETE AUTOMATION? (OCT+ sim, OCT- não). |
 | **CHOKE** (EDIT, ALGORITHM à direita) | - | Teclas pretas de 1 a 8: azul = no grupo. Um toque de uma faixa do grupo para as outras na hora, como um hat fechado para um aberto. ALGORITHM à esquerda: volta. Salvo com o preset. |
 
@@ -295,7 +295,7 @@ Os ajustes estão na lista GLO (SELECT move para cima e para baixo, ALGORITHM mu
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (o ajuste de fábrica): um único swing para todos os patterns; girar SWING em SEQ ou em GLOBAL o define em todos os patterns. PER PATTERN: cada pattern guarda o seu próprio swing e o knob muda só o pattern que está tocando. Ao passar para GLOBAL, o swing do pattern que toca é copiado para todos; um projeto antigo com swings diferentes carrega com o swing do pattern 1 para todos. |
 | **TONIC ENGINE** | **ENHANCED** / CLASSIC | CLASSIC acinzenta e silencia os extras do FM1 TONIC (cuts da faixa, sends, sidechain) para que o som use só os ajustes que um arquivo `.mtpreset` pode levar (capítulos 2 e 8). |
 | **2ND CORE** | **ON** / OFF | O chip do FM-1 tem dois cores e o Tonic divide entre eles o cálculo do som. Vale a partir da próxima vez que você ligar. Se o FM-1 travar alguma vez com dois cores, ele muda sozinho para OFF; volte a colocar ON aqui. |
-| **THEME** | **GRIGIOTONIC** / NEROTONIC (seis cores) | NEROTONIC é a skin escura: fundo preto, palavras brancas e a cor da luz que você escolhe. A lista mostra NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU e NEROTONIC ROSA. |
+| **THEME** | **GRIGIOTONIC** / NEROTONIC (seis cores) | NEROTONIC é a skin escura: fundo preto, palavras brancas e a cor da luz que você escolhe. A lista mostra NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU e NEROTONIC VIOLA. |
 
 #### Folha rápida do tema
 
@@ -626,9 +626,9 @@ O noise é ruído branco passando por um filtro e um envelope. O oscillator e o 
 
 | Ajuste | Onde | Intervalo | O que faz |
 |---|---|---|---|
-| **FILTER MODE** | LFO · knob 1 | LP, BP, HP | LP guarda os graves (baque, escuro), HP os agudos (hat, chiado), BP uma banda em volta da frequência. |
+| **FILTER MODE** | LFO · knob 1 | LOW PASS, BAND PASS, HIGH PASS | Low pass guarda os graves (baque, escuro), high pass os agudos (hat, chiado), band pass uma banda em volta da frequência. |
 | **FILTER FREQUENCY** | LFO · knob 2 | 20 Hz a 20 kHz | Onde o filtro trabalha. |
-| **FILTER Q** | LFO · knob 3 | 0,1 a 10000 | Ressonância. Baixa = suave, por volta do knob 64 = um pico forte, alta = o filtro soa como um tom afinado: BP com Q alto e envelope curto é um ping afinado (tom, cowbell, bloco). |
+| **FILTER Q** | LFO · knob 3 | 0,1 a 10000 | Ressonância. Baixa = suave, por volta do knob 64 = um pico forte, alta = o filtro soa como um tom afinado: band pass com Q alto e envelope curto é um ping afinado (tom, cowbell, bloco). |
 | **ENVELOPE MODE** | EDIT · knob 1 | EXP, LIN, CLAP | EXP: uma subida rápida e uma queda natural, como o oscillator. LIN: subida e queda em linha reta. CLAP: algumas rajadas curtas, como palmas. |
 | **ENVELOPE ATTACK** | EDIT · knob 3 | 0 a 5 s | EXP e LIN: a subida. CLAP: quanto tempo o noise fica em level máximo antes de começarem as rajadas. |
 | **ENVELOPE DECAY** | EDIT · knob 4 | 10 ms a 10 s | A queda. No CLAP também define o intervalo entre as rajadas: curto = um zumbido rápido, longo = palmas separadas. |
@@ -691,22 +691,22 @@ São pontos de partida: mude um valor de cada vez e ouça.
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 20 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +37.04 sm | RATE 25 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +37.04 sm | RATE 39 ms | - |
 | **ENV** | WAVE SINE | FREQUENCY 56 Hz | ATTACK 0 | DECAY 72 |
 | **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
-AMOUNT é a profundidade da queda e RATE a sua velocidade. Para um clique, ponha MIX 40 no FX, depois LFO: MODE HP, FREQUENCY 2.9 kHz, e EDIT: DECAY 15. Para um estrondo mais longo, aumente ENV DECAY.
+AMOUNT é a profundidade da queda e RATE a sua velocidade. Para um clique, ponha MIX 40 no FX, depois LFO: MODE HIGH PASS, FREQUENCY 2.9 kHz, e EDIT: DECAY 15. Para um estrondo mais longo, aumente ENV DECAY.
 
 #### Snare
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 15 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +12.85 sm | RATE 13 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +12.85 sm | RATE 20 ms | - |
 | **ENV** | WAVE TRI | FREQUENCY 196 Hz | ATTACK 0 | DECAY 46 |
-| **LFO** | MODE HP | FREQUENCY 2.0 kHz | Q 22 | - |
+| **LFO** | MODE HIGH PASS | FREQUENCY 2.0 kHz | Q 22 | - |
 | **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 55 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
@@ -719,7 +719,7 @@ Mais estalo: aumente o MIX. Mais corpo: abaixe o MIX. Para ghost notes suaves, p
 | **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
 | **SEL** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
 | **ENV** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
-| **LFO** | MODE HP | FREQUENCY 7.1 kHz | Q 22 | - |
+| **LFO** | MODE HIGH PASS | FREQUENCY 7.1 kHz | Q 22 | - |
 | **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 25 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
@@ -736,7 +736,7 @@ Igual ao hi-hat fechado, com **EDIT DECAY 68**. Ponha os dois hats em um **grupo
 | **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
 | **SEL** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
 | **ENV** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
-| **LFO** | MODE BP | FREQUENCY 1.1 kHz | Q 40 | - |
+| **LFO** | MODE BAND PASS | FREQUENCY 1.1 kHz | Q 40 | - |
 | **EDIT** | MODE CLAP | deixe | ATTACK 0 | DECAY 60 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
@@ -747,7 +747,7 @@ Com esses valores você obtém 3 a 4 rajadas rápidas em cerca de um décimo de 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +17.39 sm | RATE 20 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +17.39 sm | RATE 30 ms | - |
 | **ENV** | WAVE SINE | FREQUENCY 120 Hz | ATTACK 0 | DECAY 65 |
 | **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
@@ -760,22 +760,22 @@ Use o mesmo som em outras faixas com uma FREQUENCY diferente (80 Hz para um surd
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +47.62 sm | RATE 62 | - |
-| **ENV** | WAVE SAW | FREQUENCY 1.0 kHz | ATTACK 0 | DECAY 75 |
+| **SEL** | SHAPE DECAY | AMOUNT +47.62 sm | RATE 291 ms | - |
+| **ENV** | WAVE SAW | FREQUENCY 1.0 kHz | ATTACK 6 | DECAY 50 |
 | **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
-O tom cai 4 oitavas em cerca de 0,3 s. Mande-o para o delay (FX, 2º toque) para um laser clássico.
+O tom cai 4 oitavas em cerca de 0,1 s e todo o zap termina em cerca de 0,15 s (com DECAY 75 dura cerca de 0,6 s). Mande-o para o delay (FX, 2º toque) para um laser clássico.
 
 #### Rimshot
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 30 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +11.34 sm | RATE 10 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +11.34 sm | RATE 17 ms | - |
 | **ENV** | WAVE TRI | FREQUENCY 552 Hz | ATTACK 0 | DECAY 25 |
-| **LFO** | MODE BP | FREQUENCY 1.8 kHz | Q 40 | - |
+| **LFO** | MODE BAND PASS | FREQUENCY 1.8 kHz | Q 40 | - |
 | **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 22 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
@@ -786,8 +786,8 @@ Um clique curto e seco (cerca de 45 ms). Aumente DIST para um rim mais duro; mov
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 35 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +6.80 sm | RATE 12 | - |
-| **ENV** | WAVE SINE | FREQUENCY 41 Hz | ATTACK 6 | DECAY 80 |
+| **SEL** | SHAPE DECAY | AMOUNT +6.80 sm | RATE 19 ms | - |
+| **ENV** | WAVE SINE | FREQUENCY 41 Hz | ATTACK 20 | DECAY 80 |
 | **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
@@ -799,45 +799,58 @@ Uma nota grave de cerca de 0,9 s com uma pequena queda de tom no início e um po
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 82.68/17.32 | EQ FREQ 20 Hz | DIST 10 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +5.29 sm | RATE 12 | - |
-| **ENV** | WAVE SINE | FREQUENCY 231 Hz | ATTACK 0 | DECAY 54 |
-| **LFO** | MODE BP | FREQUENCY 1.6 kHz | Q 30 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +5.29 sm | RATE 19 ms | - |
+| **ENV** | WAVE SINE | FREQUENCY 303 Hz | ATTACK 0 | DECAY 54 |
+| **LFO** | MODE BAND PASS | FREQUENCY 1.6 kHz | Q 30 | - |
 | **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 20 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
-Um tom redondo com um tapa de noise bem curto (cerca de 0,2 s no total). Aumente FREQUENCY (por exemplo 330 Hz) em outra faixa para uma conga aguda.
-
-#### Crash
-
-| Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
-|---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
-| **ENV** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
-| **LFO** | MODE HP | FREQUENCY 5.1 kHz | Q 10 | - |
-| **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 100 |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
-
-Um prato de puro noise que dura cerca de 2,3 s. Abaixe o DECAY (85 dá cerca de 1 s) para um splash, ou aumente a FREQUENCY do LFO para um som mais fino. Mande um pouco dele para o reverb (FX, 2º toque).
+Um tom redondo com um tapa de noise bem curto (cerca de 0,2 s no total). Aumente FREQUENCY (por exemplo 400 Hz) em outra faixa para uma conga aguda.
 
 #### Clave
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT 0.00 sm | RATE 0 | - |
-| **ENV** | WAVE SINE | FREQUENCY 2.5 kHz | ATTACK 0 | DECAY 28 |
+| **SEL** | SHAPE RANDOM | AMOUNT +24.94 sm | RATE 901 Hz | - |
+| **ENV** | WAVE SINE | FREQUENCY 583 Hz | ATTACK 0 | DECAY 50 |
 | **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
-Um tom seco e agudo de cerca de 50 ms, sem movimento de tom (AMOUNT 0.00 sm). Mude a FREQUENCY (2 a 3 kHz) para outra afinação.
+Um tom seco e agudo de cerca de 0,15 s, com uma pequena oscilação aleatória do tom (AMOUNT +24.94 sm, RATE 901 Hz). Mude a FREQUENCY (por exemplo de 400 Hz a 1 kHz) para outra afinação.
+
+#### Synth keys
+
+| Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
+|---|---|---|---|---|
+| **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 70 | EQ GAIN 64 |
+| **SEL** | deixe | | | |
+| **ENV** | WAVE TRI | FREQUENCY 725 Hz | ATTACK 0 | DECAY 70 |
+| **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **GLO** | OSC 60 | NOISE 0 | PITCH MOD 65 | deixe |
+
+Quase um piano elétrico, quase um synth: uma nota triangle distorcida de cerca de 0,7 s. O tom próprio da faixa é 725 Hz; toque-o na página ARP e use OCT- / OCT+ para outras oitavas. Com GLO OSC 60 e PITCH MOD 65, os steps normais soam mais baixos que os accents.
+
+#### Japan suspense
+
+| Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
+|---|---|---|---|---|
+| **FX** | OSC/NOISE MIX 53.55/46.45 | EQ FREQ 92 Hz | DIST 0 | EQ GAIN 64 |
+| **SEL** | SHAPE DECAY | AMOUNT +30.99 sm | RATE 23 ms | - |
+| **ENV** | WAVE SAW | FREQUENCY 1.4 kHz | ATTACK 44 | DECAY 79 |
+| **LFO** | MODE HIGH PASS | FREQUENCY 901 Hz | Q 68 | - |
+| **EDIT** | MODE CLAP | deixe | ATTACK 44 | DECAY 112 |
+| **GLO** | OSC 82 | NOISE 32 | PITCH MOD 0 | deixe |
+
+Um som de suspense de cerca de 2,7 s: uma nota saw que desce de cima, misturada com noise pulsante filtrado com passa-alta (EDIT MODE CLAP). Com GLO OSC 82 os accents soam muito mais forte que os steps normais.
 
 **Dicas.** Para ouvir uma parte sozinha, gire o MIX todo para a esquerda (100.00/00.00, só oscillator) ou todo para a direita (00.00/100.00, só noise). Para que os accents mudem o som e não só o volume, aumente os knobs GLO. Para testar um valor em um step só, mantenha o step e gire o knob (p-lock, capítulo 4). Um som de que você gosta é guardado pelo SAVE (capítulo 5).
 
 ## 9. Créditos
 
-**O FM1 TONIC é feito por Luigi Rossi**, o desenvolvedor e a mente criativa por trás deste firmware: a drum machine Tonic, o seu sequencer, as telas, os presets e as ferramentas web (emulator, instalador, backup). É software livre sob a GNU General Public License, versão 3; se você compartilhar o firmware, deve compartilhar o seu código-fonte.
+**O FM1 TONIC é feito por Luigi Rossi**, o desenvolvedor e a mente criativa por trás deste firmware: a drum machine FM1 Tonic, o seu sequencer, as telas, os presets e as ferramentas web (emulator, instalador, backup). É software livre sob a GNU General Public License, versão 3; se você compartilhar o firmware, deve compartilhar o seu código-fonte.
 
 **Luigi Rossi online:** [linktr.ee/luigirossi](https://linktr.ee/luigirossi)
 

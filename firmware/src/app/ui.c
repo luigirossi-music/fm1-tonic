@@ -264,7 +264,7 @@ static const x0x_param_t NAMEMODE_P = {"NAME PROJECTS", 1, 0, NAMEMODE_N};   /* 
 static const x0x_param_t ZOOM_P = {"ZOOM KNOB", 1, 1, YESNO_N};   /* GLO: a turned knob shows the zoom (default YES) */
 static const char *const ROOT_N[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 static const char *const THEME_N[] = {"GREEN", "AMBER", "CYAN", "RED", "MONO", "TONIC", "GRIGIOTONIC",
-                                      "NEROTONIC ROSSO", "NEROTONIC ARANCIO", "NEROTONIC GIALLO", "NEROTONIC VERDE", "NEROTONIC BLU", "NEROTONIC ROSA"};   /* wip789: NEROTONIC = palettes 7..12 (one dark skin, six light colours) in the same THEME row */
+                                      "NEROTONIC ROSSO", "NEROTONIC ARANCIO", "NEROTONIC GIALLO", "NEROTONIC VERDE", "NEROTONIC BLU", "NEROTONIC VIOLA"};   /* wip789: NEROTONIC = palettes 7..12 (one dark skin, six light colours) in the same THEME row */
 enum { SQ_SWING, SQ_DLEN, SQ_DRATE, SQ_BLEN, SQ_BRATE, SQ_BDIR, SQ_BTRANS, SQ_TEMPO, SQ_ACCENT, SQ_CLK, SQ_NOTES,
        SQ_THEME, SQ_KEYLED, SQ_KEYSOUND, SQ_AUTOSAVE, NSQ };
 static const char *const KEYSOUND_N[] = {"STOPPED", "ALWAYS"};
@@ -854,6 +854,13 @@ static int is_nffreq(pref_t r)                          /* the noise filter's fr
     const x0x_param_t *d = pref_desc(r);
     return r.kind == R_ENG && r.a == T_909 && d && d->name[0] == 'N' && d->name[1] == 'F' && d->name[2] == 'F';
 }
+static pref_t find_ref(int t, int v, const char *n);
+static int is_modrate(pref_t r)                         /* wip808: the pitch mod rate: ms (shape DECAY) or Hz (SINE: 0 .. 2 kHz, RANDOM: 20 Hz .. 20 kHz) as libpo32 reads it */
+{
+    const x0x_param_t *d = pref_desc(r);
+    return r.kind == R_ENG && r.a == T_909 && d && d->name[0] == 'M' && d->name[1] == 'o' && d->name[2] == 'd' &&
+           d->name[3] == 'R' && d->name[4] == 'a' && d->name[5] == 't';
+}
 static int is_modamt(pref_t r)                          /* the pitch mod amount: -96.00 .. +96.00 semitones (libpo32: (x - 0.5) * 2 * 96) */
 {
     const x0x_param_t *d = pref_desc(r);
@@ -903,6 +910,30 @@ static void pref_value_of(pref_t r, int v, char *num, char *unit)
             put_s(unit, "kHz");
         } else
             put_i(num, (hz + 500) / 1000), put_s(unit, "kHz");
+        return;
+    }
+    if (is_modrate(r)) {                                 /* wip808: ms / Hz by the track's shape (0 DECAY, 1 SINE, 2 RANDOM) */
+        pref_t m = find_ref(T_909, r.b, "ModMod");
+        int mode = m.kind == R_ENG ? proj.sound.v[m.a][m.b][m.c] : 0;
+        float x = (float)v / 127.0f;
+        if (mode == 0) {                                 /* DECAY: 10 ms .. 10 s (libpo32: 0.01 * 1000^x) */
+            int ms = (int)(10.0f * fm_exp2f(9.9658f * x) + 0.5f);
+            if (ms < 1000)
+                put_i(num, ms), put_s(unit, "ms");
+            else {
+                put_i(put_s(put_i(num, ms / 1000), "."), ms % 1000 / 100);
+                put_s(unit, "s");
+            }
+        } else {
+            int hz = mode == 1 ? (int)(2000.0f * x + 0.5f) : (int)(20.0f * fm_exp2f(9.9658f * x) + 0.5f);
+            if (hz < 1000)
+                put_i(num, hz), put_s(unit, "Hz");
+            else if (hz < 10000) {
+                put_i(put_s(put_i(num, hz / 1000), "."), hz % 1000 / 100);
+                put_s(unit, "kHz");
+            } else
+                put_i(num, (hz + 500) / 1000), put_s(unit, "kHz");
+        }
         return;
     }
     if (is_modamt(r)) {                                  /* +12.34 sm: (2v - 127) * 96 / 127, in hundredths; the middle pot (64) is exactly 0.00 */
@@ -7554,6 +7585,51 @@ static void gt_text_sq(const gt_face_t *f, float xc, float ymid, const char *s, 
         pen += g->adv8 + trk;
     }
 }
+/* wip808: gt_text, but the glyphs scaled by sc (bilinear on the alpha): the zoom's grey NAME and the VALUE, bigger / fitted to the box instead of dropping to a smaller face */
+static void gt_text_sc(const gt_face_t *f, float x, float ymid, const char *s, uint16_t col, int al, float sc)
+{
+    int32_t pen = (int32_t)(x * 8.0f + 0.5f), base = (int32_t)(ymid + (float)f->mid8 / 8.0f * sc + 0.5f);
+    int32_t tw = (int32_t)((float)gt_tw8(f, s) * sc);
+    if (al == 1)
+        pen -= tw / 2;
+    else if (al == 2)
+        pen -= tw;
+    for (; *s; s++) {
+        const gt_glyph_t *g;
+        int32_t i, j, gx, gy, dw, dh;
+        if ((uint8_t)*s < 32u || (uint8_t)*s >= 128u || gtf_map[(uint8_t)*s - 32] == 255u)
+            continue;
+        g = &f->g[gtf_map[(uint8_t)*s - 32]];
+        gx = ((pen + 4) >> 3) + (int32_t)((float)g->ox * sc + (g->ox < 0 ? -0.5f : 0.5f));
+        gy = base + (int32_t)((float)g->oy * sc + (g->oy < 0 ? -0.5f : 0.5f));
+        dw = (int32_t)((float)g->w * sc + 0.99f);
+        dh = (int32_t)((float)g->h * sc + 0.99f);
+        for (j = 0; j < dh; j++)
+            for (i = 0; i < dw; i++) {
+                float u = ((float)i + 0.5f) / sc - 0.5f, v = ((float)j + 0.5f) / sc - 0.5f, fu, fv, a;
+                int32_t u0, v0, u1, v1;
+                if (u < 0.0f) u = 0.0f;
+                if (v < 0.0f) v = 0.0f;
+                if (u > (float)(g->w - 1)) u = (float)(g->w - 1);
+                if (v > (float)(g->h - 1)) v = (float)(g->h - 1);
+                u0 = (int32_t)u; v0 = (int32_t)v;
+                u1 = u0 + 1 < g->w ? u0 + 1 : u0;
+                v1 = v0 + 1 < g->h ? v0 + 1 : v0;
+                fu = u - (float)u0; fv = v - (float)v0;
+                a = ((float)gtf_atlas[g->off + v0 * g->w + u0] * (1.0f - fu) + (float)gtf_atlas[g->off + v0 * g->w + u1] * fu) * (1.0f - fv) +
+                    ((float)gtf_atlas[g->off + v1 * g->w + u0] * (1.0f - fu) + (float)gtf_atlas[g->off + v1 * g->w + u1] * fu) * fv;
+                gt_px(gx + i, gy + j, col, (uint8_t)(a + 0.5f));
+            }
+        pen += (int32_t)((float)g->adv8 * sc);
+    }
+}
+/* the scale that fits s into max8 (1/8 px), at most smax */
+static float gt_fit(const gt_face_t *f, const char *s, int32_t max8, float smax)
+{
+    int32_t w = gt_tw8(f, s);
+    float k = w > 0 ? (float)max8 / (float)w : smax;
+    return k < smax ? k : smax;
+}
 static int32_t htw(const felucca_font_t *f, const char *s) { return grigio() ? (gt_tw8(&GTF_BAR, s) + 4) / 8 : tw(f, s); }
 static int32_t htext(int32_t x, const felucca_font_t *f, const char *s, uint16_t col)
 {
@@ -8073,8 +8149,30 @@ static void gt_btn(int32_t cx, int32_t cy, int on)
 {
     if (on)
         gt_blit(cx - 32, cy - 32, GTS_BTNON_W, GTS_BTNON_H, gts_btnon_i, gts_btnon_p, gts_btnon_a);
-    else
+    else if (!nero_on)
         gt_blit(cx - 32, cy - 32, GTS_BTNOFF_W, GTS_BTNOFF_H, gts_btnoff_i, gts_btnoff_p, gts_btnoff_a);
+    else {
+        /* wip814: NEROTONIC unlit button. Its shadow ring is DARK grey (L 138..190, alpha up to 211) and the dark skin turns dark ink into LIGHT, so the disc sat in a
+         * grey smudge (darker side bottom-right) that made it look uneven. Here the face (L >= 210) is drawn as before; every darker grey of the sprite goes through the
+         * knob curve (nero_knob_c: a soft shadow darker than the ground) and its alpha is cut to BTN_SH / 256, so only a faint even shadow is left. Other skins: untouched. */
+        enum { BTN_SH = 70 };
+        uint16_t p2[67];
+        uint8_t sh[67];
+        int32_t i, j, x0 = cx - 32, y0 = cy - 32;
+        for (i = 0; i < 67; i++) {
+            uint16_t c = gts_btnoff_p[i];
+            int32_t r = (int32_t)((c >> 11) & 31u) << 3, g = (int32_t)((c >> 5) & 63u) << 2, b = (int32_t)(c & 31u) << 3, L = (r * 77 + g * 150 + b * 29) >> 8;
+            sh[i] = (uint8_t)(c && L < 210);
+            p2[i] = sh[i] ? nero_knob_c(c) : c;
+        }
+        for (j = 0; j < GTS_BTNOFF_H; j++)
+            for (i = 0; i < GTS_BTNOFF_W; i++) {
+                int32_t k = j * GTS_BTNOFF_W + i, ix = gts_btnoff_i[k], al = gts_btnoff_a[k];
+                if (sh[ix])
+                    al = al * BTN_SH >> 8;
+                gt_px(x0 + i, y0 + j, p2[ix], (uint8_t)al);
+            }
+    }
 }
 /* the three waveform pictures of the OSC buttons (sine, triangle, saw), the mockup's numbers, centre cx, cy */
 static void gt_wave_icon(float cx, float cy, int kind)
@@ -8411,7 +8509,7 @@ static void gt_knob_s(int32_t cx, int32_t cy, float v, int grow)
     ty = fcy + ra * fm_sinf(ang);
     for (x = 2; x >= 1; x--)
         gt_disc(tx + 0.5f, ty + 0.8f, (2.4f + (float)x * 0.4f) * gs, GT_SH, 3);
-    disc(tx, ty, 2.4f * gs, RGB(250, 250, 250));
+    disc(tx, ty, 2.4f * gs, (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)));
 }
 /* wip587 / wip590: one knob in the old skin's way, in the Grigiotonic look: the small grey knob (it grows 25 % while turned), the NAME under it, the VALUE and its unit under the name.
  * cy / ny / vy = the page rows of the knob centre, the name and the value (the compressor page and the REVERB / DELAY pages use it) */
@@ -8602,7 +8700,7 @@ static void gt_fader(int32_t x0, int32_t y0, float level, float meter, int muted
         int k;
         for (k = 3; k >= 1; k--)
             gt_disc(cx + 0.7f, ty + 1.2f, 4.4f + (float)k * 0.4f, GT_SH, 3);
-        disc(cx, ty, 4.4f, muted ? RGB(205, 205, 205) : RGB(250, 250, 250));
+        disc(cx, ty, 4.4f, muted ? RGB(205, 205, 205) : (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)));
     }
 }
 /* the small pan knob: v = the pan 0..1 (64 / 127 = the centre); wip565: symmetric groove (105 to 435 degrees), centred = the whole ring purple */
@@ -8664,7 +8762,7 @@ static void gt_pan_small(int32_t cx, int32_t cy, const char *label, float v, int
     tx = fcx + ra * fm_cosf(ang);
     ty = fcy + ra * fm_sinf(ang);
     gt_disc(tx + 0.3f, ty + 0.5f, 1.74f + 0.5f, GT_SH, 3);
-    disc(tx, ty, 1.74f, RGB(250, 250, 250));
+    disc(tx, ty, 1.74f, (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)));
     gt_text(&GTF_KNOBS, fcx, fcy + 0.15f - 0.5f, label, hot ? GT_B1 : GT_INK, 1);
 }
 /* wip568: the PERFORM page in his skin: the pattern number (two digits fit) in a raised circle like a knob, the knobs REV DLY HPF and the ALL FX ON / OFF selector.
@@ -8687,7 +8785,7 @@ static void gt_page_perf(void)
     if (ui.touched == 3)
         gt_disc((float)tx, 159.0f, 13.5f, GT_B1, 6);
     gt_disc((float)tx + 0.4f, 160.0f, 12.0f, GT_SH, 3);
-    gt_disc((float)tx, 159.0f, 11.0f, on ? GT_B1 : RGB(250, 250, 250), 16);
+    gt_disc((float)tx, 159.0f, 11.0f, on ? GT_B1 : (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)), 16);
     if (on)
         gt_disc((float)tx, 158.2f, 8.0f, GT_B2, 9);
     gt_text(&GTF_KNOB4, on ? (float)(x0 + 8 + tx - 11) * 0.5f : (float)(tx + 11 + x1 - 8) * 0.5f, 159.0f - 0.2f, on ? "ON" : "OFF", on ? GT_B1 : RGB(104, 106, 105), 1);
@@ -9055,7 +9153,7 @@ static void gt_knob_big(int32_t cx, int32_t cy, float v, int bip)
     ty = fcy + ra * fm_sinf(ang);
     for (k = 3; k >= 1; k--)
         gt_disc(tx + 1.0f, ty + 1.8f, 7.0f + (float)k * 1.0f, GT_SH, 3);
-    gt_disc(tx, ty, 7.0f, RGB(250, 250, 250), 16);
+    gt_disc(tx, ty, 7.0f, (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)), 16);
 }
 static void gt_page_zoom(void)
 {
@@ -9072,23 +9170,30 @@ static void gt_page_zoom(void)
     pref_value_of(r, pref_shown(r), num, unit);
     put_s(num, caps_of(num));
     put_s(ub, caps_of(unit));
+    float nsc, vsc = 1.0f, usc = 1.2f;
     if (gt_tw8(nf, nm) > 8 * 96)
         nf = &GTF_BAR;
+    nsc = gt_fit(nf, nm, 8 * 104, nf == &GTF_BAR ? 1.0f : 1.35f);                /* wip808: the grey NAME up to 1.35 times, fitted to the room right of the knob */
     dim = extra_off(r);
     gt_knob_big(68, 104, pref_frac(r), is_pan(r));
     if (dim)
         gt_disc(68.5f, 104.5f, 64.0f, C_BG, 10);
     if (ub[0])
-        uw = gt_tw8(&GTF_KNOB3, ub) / 8 + 4;
+        uw = (int32_t)((float)gt_tw8(&GTF_KNOB3, ub) * usc / 8.0f) + 4;
     avail8 = (232 - 134 - uw) * 8;
-    if (gt_tw8(vf, num) > avail8)
-        vf = &GTF_KNOB3;                                                        /* too wide for the big face (a long name): the next size */
-    if (gt_tw8(vf, num) > avail8)
-        vf = &GTF_BAR;
-    gt_text(nf, 186.0f, 72.0f, nm, dim ? GT_SH : RGB(90, 92, 94), 1);
-    gt_text(vf, 232.0f - (float)uw, 106.0f, num, dim ? GT_SH : GT_INK, 2);
+    vsc = gt_fit(vf, num, avail8, 1.0f);                                        /* wip808: the big face squeezed to fit (not down to the small face): the value is what the zoom is for */
+    if (vsc < 0.62f) {
+        vf = &GTF_KNOB3;
+        vsc = gt_fit(vf, num, avail8, 1.0f);
+        if (vsc < 0.9f) {
+            vf = &GTF_BAR;
+            vsc = 1.0f;
+        }
+    }
+    gt_text_sc(nf, 186.0f, 72.0f, nm, dim ? GT_SH : RGB(90, 92, 94), 1, nsc);
+    gt_text_sc(vf, 232.0f - (float)uw, 106.0f, num, dim ? GT_SH : GT_INK, 2, vsc);
     if (ub[0])
-        gt_text(&GTF_KNOB3, 232.0f, 108.0f, ub, RGB(110, 112, 114), 2);
+        gt_text_sc(&GTF_KNOB3, 232.0f, 108.0f, ub, RGB(110, 112, 114), 2, usc);
 }
 
 /* wip577: the slider's big rectangle (as the old skin's draw_slider_box): over the knobs' place an inset panel with the NAME (grey) and the VALUE (big, readable);
@@ -9104,7 +9209,7 @@ static void gt_slider_box(void)
     put_s(nb, t1);
     if (gt_mode_cell(ui.touched)) {                                             /* wip763: the mode knob: the title of the page's word, the NAME of the wave / filter / envelope */
         char num[16], unit[8];
-        static const char *const MN[12] = {"SINE", "TRIANGLE", "SAW", "LOW PASS", "BAND PASS", "HIGH PASS", "EXPONENTIAL", "LINEAR", "CLAP", "EXPONENTIAL", "SINE", "RANDOM"};
+        static const char *const MN[12] = {"SINE", "TRIANGLE", "SAW", "LOW PASS", "BAND PASS", "HIGH PASS", "EXPONENTIAL", "LINEAR", "CLAP", "DECAY", "SINE", "RANDOM"};
         int mv = pref_shown(r);
         pref_value_of(r, mv, num, unit);
         put_s(nb, ui.view == V_OSC ? "WAVEFORM" : ui.view == V_NOISE ? "FILTER MODE" : ui.view == V_PMOD ? "PITCH MOD SHAPE" : "ENVELOPE MODE");   /* wip781: PMOD 0 = EXPONENTIAL, 1 = SINE, 2 = RANDOM (the icon order) */
@@ -9136,7 +9241,7 @@ static void gt_slider_box(void)
         vf = &GTF_KNOB3;
     if (!sq && gt_tw8(vf, vb) > avail8)
         vf = &GTF_BAR;
-    gt_text(nf, 120.0f, 139.5f, nb, dim ? GT_SH : RGB(90, 92, 94), 1);
+    gt_text_sc(nf, 120.0f, 139.5f, nb, dim ? GT_SH : RGB(90, 92, 94), 1, nf == &GTF_TITLE ? gt_fit(nf, nb, 218 * 8, 1.35f) : 1.0f);   /* wip808: the grey NAME bigger */
     if (ub[0]) {
         float tw8 = (float)gt_tw8(vf, vb) / 8.0f, x0 = 120.0f - ((float)uw + tw8) * 0.5f;
         gt_text(vf, x0, 166.0f, vb, dim ? GT_SH : GT_INK, 0);

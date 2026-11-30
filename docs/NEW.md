@@ -2,12 +2,19 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.9.3 · 29 November 2026
+
+- DONE (firmware 1.9.3, wip808) **Zoom: bigger names and values.** when you turn a knob, the grey name and the value in the zoom are bigger, so the value is easy to read. A long value like +15.87 sm no longer drops to a small size.
+- DONE (firmware 1.9.3, wip808) **PITCH MOD RATE shows its unit.** RATE shows ms when the shape is DECAY, and Hz (kHz) when the shape is SINE or RANDOM.
+- DONE (firmware 1.9.3, wip808) **The first pitch shape is named DECAY** on the PITCH MOD page (the NOISE ENVELOPE page keeps EXPONENTIAL).
+- DONE (1.9.3, manual) **Clave recipe** changed (random pitch wobble, 583 Hz) and every recipe's RATE written as the screen shows it (ms).
+
 ## FM1 Tonic 1.9.2 · 29 November 2026
 
-- DONE (firmware 1.9.2, wip789-793) **NEROTONIC.** a dark skin with a black ground, white words, and the light colour you choose. In the SETTINGS list, turn THEME to NEROTONIC ROSSO, ARANCIO, GIALLO, VERDE, BLU or ROSA.
+- DONE (firmware 1.9.2, wip789-793) **NEROTONIC.** a dark skin with a black ground, white words, and the light colour you choose. In the SETTINGS list, turn THEME to NEROTONIC ROSSO, ARANCIO, GIALLO, VERDE, BLU or VIOLA.
 - DONE (firmware 1.9.2, wip787) **LOUD is louder.** OUTPUT = LOUD now gives about 6 dB more level, caught by the master limiter (with LIMIT on). NORMAL is unchanged.
 - DONE (firmware 1.9.2, wip786) **Starts on the OSCILLATOR page.** when you switch on the FM-1, and in the emulator on the web page, it opens on the OSCILLATOR page.
-- DONE (firmware 1.9.2, wip785) **Mode names: EXPONENTIAL is bigger.** on the PITCH MOD and NOISE ENVELOPE pages the name EXPONENTIAL now has the same size as SINE, RANDOM and the other names.
+- DONE (firmware 1.9.2, wip785) **Mode names: EXPONENTIAL is bigger.** on the NOISE ENVELOPE page the name EXPONENTIAL now has the same size (in 1.9.3 the PITCH MOD page calls it DECAY) as SINE, RANDOM and the other names.
 - DONE **User manual.** updated to the new functions, in all languages. [the manual does not name NEROTONIC yet: next step]
 
 ## FM1 Tonic 1.9.1 · 28 November 2026
@@ -21,7 +28,7 @@ The newest version first. Install it with the [web installer](../install/); the
 - DONE (firmware 1.9.1) **Blinking triangles.** every triangle hint blinks at the same speed as the one on the PERFORM page. The SIDECHAIN page has a way-back triangle pointing left.
 - DONE (firmware 1.9.1) **GLOBAL page moved.** GLOBAL (RATE, SWING, FILL RATE, TEMPO) is now the second page of GLO > MEMORY: press GLO until MEMORY, then turn ALGORITHM right (left goes back). HOME has two pages, MIX 2 and PERFORM.
 - DONE (firmware 1.9.1) **MEMORY page: new look.** GLO > MEMORY (in the GRIGIOTONIC theme) shows a pill that fills with blue as the project memory fills. The percentage sits on the fill, a purple line marks 90 %, and from 90 % the pill turns purple and says NEARLY FULL (FULL at 100 %).
-- DONE (firmware 1.9.1) **Mode names.** on the OSCILLATOR, NOISE FILTER, NOISE ENVELOPE and PITCH MOD pages, turning knob 1 shows the name of the waveform, the filter, the envelope or the pitch shape (EXPONENTIAL, SINE, RANDOM) in the box at the bottom, as the Hz box does for knob 2.
+- DONE (firmware 1.9.1) **Mode names.** on the OSCILLATOR, NOISE FILTER, NOISE ENVELOPE and PITCH MOD pages, turning knob 1 shows the name of the waveform, the filter, the envelope or the pitch shape (DECAY, SINE, RANDOM for the pitch shape) in the box at the bottom, as the Hz box does for knob 2.
 - DONE (web page 1.9.1) **Update check on the web page.** when your FM-1 is plugged in and the page may use MIDI, it tells you if a newer FM1 Tonic is out and offers the backup and the update (Chrome or Edge).
 - DONE (web page 1.9.1) **Changed items are greyed** in the What's new pop-up, with a note and a read-more link.
 - DONE (firmware 1.9.1) **Song REPEAT up to x16.** in song mode a line can repeat from x1 to x16 times (it was x1 to x8), then LOOP.

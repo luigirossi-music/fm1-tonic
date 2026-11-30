@@ -1,0 +1,26 @@
+# wip808: the SEL zoom pictures (first shape named DECAY, RATE with ms / Hz, bigger grey names and values)
+wait 300
+tap FX
+tap SEL
+expect view 11
+wait 3000
+turn K1 -4 80
+shot pz_k1_decay.png
+wait 3000
+turn K2 10 80
+shot pz_k2_amount.png
+wait 3000
+turn K3 5 80
+shot pz_k3_rate_decay.png
+wait 3000
+turn K1 4 80
+shot pz_k1_sine.png
+wait 3000
+turn K3 5 80
+shot pz_k3_rate_sine.png
+wait 3000
+turn K1 4 80
+shot pz_k1_random.png
+wait 3000
+turn K3 5 80
+shot pz_k3_rate_random.png

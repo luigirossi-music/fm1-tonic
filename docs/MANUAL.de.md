@@ -154,7 +154,7 @@ Alles, was FM1 Tonic kann, an einem Ort. Kapitel 3 erklärt, wie es geht.
 - Enhanced- oder Classic-Engine (Classic = nur die Grundeinstellungen des Klangs).
 - Ein Zufallsklang für einen Track oder für alle 8 auf einmal; der Zufall erreicht nie die maximale Verzerrung.
 - Choke-Gruppen (eine geschlossene Hi-Hat stoppt eine offene).
-- 12 Klangrezepte als Ausgangspunkte: Kick, Snare, Closed Hat, Open Hat, Clap, Tom, Zap, Rimshot, Sub Bass, Conga, Crash, Clave.
+- 13 Klangrezepte als Ausgangspunkte: Kick, Snare, Closed Hat, Open Hat, Clap, Tom, Zap, Rimshot, Sub Bass, Conga, Clave, Synth keys, Japan suspense.
 
 **Effekte**
 
@@ -198,7 +198,7 @@ Alles, was FM1 Tonic kann, an einem Ort. Kapitel 3 erklärt, wie es geht.
 
 **Bildschirm und Einstellungen**
 
-- Farbthemen, darunter der Grigiotonic-Skin mit horizontalen Knobs und der dunkle Nerotonic-Skin in sechs Farben: ROSSO, ARANCIO, GIALLO, VERDE, BLU, ROSA.
+- Farbthemen, darunter der Grigiotonic-Skin mit horizontalen Knobs und der dunkle Nerotonic-Skin in sechs Farben: ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA.
 - Zoom-Knob: das große Zifferblatt erscheint, wenn Sie einen Knob drehen.
 - Memory-Seite: wie voll der Projektspeicher ist.
 - Batterieanzeige und LOW-BATTERY-Warnung.
@@ -261,7 +261,7 @@ Alle vier sind Track-Seiten: p-locks und chance funktionieren auf ihnen.
 |---|---|---|
 | **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = none) · RATE · RANDOM ALL | FUNC + knob 4 (der lila Button): ein neuer zufälliger Sound für alle 8 Tracks, so sicher wie der Zufall einer Track (Level und Pan bleiben, die Distortion erreicht nie das Maximum). Knob 4 allein zeigt nur einen Hinweis. Kein Rückgängig. |
 | **ENV** OSCILLATOR | WAVE (SINE, TRI, SAW) · FREQUENCY (20 Hz-20 kHz) · ATTACK · DECAY | OCT- / OCT+ verschieben die Frequenz um eine Oktave. |
-| **LFO** NOISE FILTER | MODE (LP, BP, HP) · FREQUENCY · Q · - | |
+| **LFO** NOISE FILTER | MODE (low pass, band pass, high pass) · FREQUENCY · Q · - | |
 | **EDIT** NOISE ENVELOPE | MODE (EXP, LIN, CLAP) · CHOKE button · ATTACK · DECAY | {r:FUNC + knob 2 nach rechts}: der Track tritt in die choke group ein; nach links: verlässt sie. Knob 2 allein zeigt nur eine Meldung. ALGORITHM nach rechts: der CHOKE-Bildschirm. {r:FUNC, Tipp auf EDIT}: DELETE AUTOMATION? (OCT+ ja, OCT- nein). |
 | **CHOKE** (EDIT, ALGORITHM nach rechts) | - | Schwarze Tasten 1 bis 8: blau = in der Gruppe. Ein Hit eines Tracks der Gruppe stoppt die anderen sofort, so wie eine geschlossene Hi-Hat eine offene stoppt. ALGORITHM nach links: zurück. Mit dem Preset gespeichert. |
 
@@ -295,7 +295,7 @@ Die Einstellungen stehen in der GLO-Liste (SELECT bewegt rauf und runter, ALGORI
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (die Werkseinstellung): ein swing für alle Patterns; SWING auf SEQ oder auf GLOBAL zu drehen setzt ihn für jedes Pattern. PER PATTERN: Jedes Pattern behält seinen eigenen swing und der knob ändert nur das laufende Pattern. Beim Wechsel auf GLOBAL wird der swing des laufenden Patterns auf alle kopiert; ein älteres Projekt mit verschiedenen swings wird mit dem swing von Pattern 1 für alle geladen. |
 | **TONIC ENGINE** | **ENHANCED** / CLASSIC | CLASSIC macht die Extras des FM1 TONIC (Track-cuts, sends, Sidechain) grau und stumm, sodass der Sound nur die Einstellungen nutzt, die eine `.mtpreset`-Datei tragen kann (Kapitel 2 und 8). |
 | **2ND CORE** | **ON** / OFF | Der Chip des FM-1 hat zwei Kerne, und Tonic teilt das Sound-Rendering zwischen ihnen auf. Es gilt ab dem nächsten Einschalten. Wenn der FM-1 mit zwei Kernen jemals abstürzt, schaltet er sich selbst auf OFF; schalte es hier wieder auf ON. |
-| **THEME** | **GRIGIOTONIC** / NEROTONIC (sechs Farben) | NEROTONIC ist der dunkle Skin: schwarzer Grund, weiße Wörter und die gewählte Lichtfarbe. Die Liste zeigt NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU und NEROTONIC ROSA. |
+| **THEME** | **GRIGIOTONIC** / NEROTONIC (sechs Farben) | NEROTONIC ist der dunkle Skin: schwarzer Grund, weiße Wörter und die gewählte Lichtfarbe. Die Liste zeigt NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU und NEROTONIC VIOLA. |
 
 #### Theme-Spickzettel
 
@@ -626,9 +626,9 @@ Das Noise ist weißes Rauschen durch einen Filter und eine Hüllkurve. Der oscil
 
 | Einstellung | Wo | Bereich | Was sie tut |
 |---|---|---|---|
-| **FILTER MODE** | LFO · knob 1 | LP, BP, HP | LP behält die Tiefen (Wumms, dunkel), HP die Höhen (Hat, Zischeln), BP ein Band um die Frequenz. |
+| **FILTER MODE** | LFO · knob 1 | LOW PASS, BAND PASS, HIGH PASS | Low pass behält die Tiefen (Wumms, dunkel), high pass die Höhen (Hat, Zischeln), band pass ein Band um die Frequenz. |
 | **FILTER FREQUENCY** | LFO · knob 2 | 20 Hz bis 20 kHz | Wo der Filter arbeitet. |
-| **FILTER Q** | LFO · knob 3 | 0,1 bis 10000 | Resonanz. Niedrig = sanft, um knob 64 = eine starke Spitze, hoch = der Filter klingt als Ton mit Tonhöhe: BP mit hohem Q und kurzer Hüllkurve ist ein gestimmtes Ping (Tom, Cowbell, Block). |
+| **FILTER Q** | LFO · knob 3 | 0,1 bis 10000 | Resonanz. Niedrig = sanft, um knob 64 = eine starke Spitze, hoch = der Filter klingt als Ton mit Tonhöhe: band pass mit hohem Q und kurzer Hüllkurve ist ein gestimmtes Ping (Tom, Cowbell, Block). |
 | **ENVELOPE MODE** | EDIT · knob 1 | EXP, LIN, CLAP | EXP: ein schneller Anstieg und ein natürlicher Abfall, wie beim oscillator. LIN: ein geradliniger Anstieg und Abfall. CLAP: ein paar kurze Bursts, wie Hände. |
 | **ENVELOPE ATTACK** | EDIT · knob 3 | 0 bis 5 s | EXP und LIN: der Anstieg. CLAP: wie lange das Noise auf vollem Pegel bleibt, bevor die Bursts beginnen. |
 | **ENVELOPE DECAY** | EDIT · knob 4 | 10 ms bis 10 s | Der Abfall. Bei CLAP legt er auch die Lücke zwischen den Bursts fest: kurz = ein schnelles Schnarren, lang = einzelne Claps. |
@@ -691,22 +691,22 @@ Das sind Ausgangspunkte: Ändere immer nur einen Wert und höre hin.
 | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 20 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +37.04 sm | RATE 25 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +37.04 sm | RATE 39 ms | - |
 | **ENV** | WAVE SINE | FREQUENCY 56 Hz | ATTACK 0 | DECAY 72 |
 | **LFO** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **EDIT** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
 
-AMOUNT ist die Tiefe des Abfalls und RATE seine Geschwindigkeit. Für einen Klick stelle MIX 40 auf FX, dann LFO: MODE HP, FREQUENCY 2.9 kHz, und EDIT: DECAY 15. Für einen längeren Boom erhöhe ENV DECAY.
+AMOUNT ist die Tiefe des Abfalls und RATE seine Geschwindigkeit. Für einen Klick stelle MIX 40 auf FX, dann LFO: MODE HIGH PASS, FREQUENCY 2.9 kHz, und EDIT: DECAY 15. Für einen längeren Boom erhöhe ENV DECAY.
 
 #### Snare
 
 | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 15 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +12.85 sm | RATE 13 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +12.85 sm | RATE 20 ms | - |
 | **ENV** | WAVE TRI | FREQUENCY 196 Hz | ATTACK 0 | DECAY 46 |
-| **LFO** | MODE HP | FREQUENCY 2.0 kHz | Q 22 | - |
+| **LFO** | MODE HIGH PASS | FREQUENCY 2.0 kHz | Q 22 | - |
 | **EDIT** | MODE EXP | so lassen | ATTACK 0 | DECAY 55 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
 
@@ -719,7 +719,7 @@ Mehr Knack: Erhöhe MIX. Mehr Körper: Senke MIX. Für leise Ghost Notes stelle 
 | **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
 | **SEL** | nicht hörbar (OSC/NOISE MIX 00.00/100.00), so lassen | | | |
 | **ENV** | nicht hörbar (OSC/NOISE MIX 00.00/100.00), so lassen | | | |
-| **LFO** | MODE HP | FREQUENCY 7.1 kHz | Q 22 | - |
+| **LFO** | MODE HIGH PASS | FREQUENCY 7.1 kHz | Q 22 | - |
 | **EDIT** | MODE EXP | so lassen | ATTACK 0 | DECAY 25 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
 
@@ -736,7 +736,7 @@ Dasselbe wie die geschlossene Hi-Hat, mit **EDIT DECAY 68**. Lege die beiden Hi-
 | **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
 | **SEL** | nicht hörbar (OSC/NOISE MIX 00.00/100.00), so lassen | | | |
 | **ENV** | nicht hörbar (OSC/NOISE MIX 00.00/100.00), so lassen | | | |
-| **LFO** | MODE BP | FREQUENCY 1.1 kHz | Q 40 | - |
+| **LFO** | MODE BAND PASS | FREQUENCY 1.1 kHz | Q 40 | - |
 | **EDIT** | MODE CLAP | so lassen | ATTACK 0 | DECAY 60 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
 
@@ -747,7 +747,7 @@ Mit diesen Werten bekommst du 3 bis 4 schnelle Bursts in etwa einer Zehntelsekun
 | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +17.39 sm | RATE 20 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +17.39 sm | RATE 30 ms | - |
 | **ENV** | WAVE SINE | FREQUENCY 120 Hz | ATTACK 0 | DECAY 65 |
 | **LFO** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **EDIT** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
@@ -760,22 +760,22 @@ Nutze denselben Sound auf anderen Tracks mit einer anderen FREQUENCY (80 Hz für
 | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +47.62 sm | RATE 62 | - |
-| **ENV** | WAVE SAW | FREQUENCY 1.0 kHz | ATTACK 0 | DECAY 75 |
+| **SEL** | SHAPE DECAY | AMOUNT +47.62 sm | RATE 291 ms | - |
+| **ENV** | WAVE SAW | FREQUENCY 1.0 kHz | ATTACK 6 | DECAY 50 |
 | **LFO** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **EDIT** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
 
-Die Tonhöhe fällt in etwa 0,3 s um 4 Oktaven. Schicke ihn ans Delay (FX, 2. Druck) für einen klassischen Laser.
+Die Tonhöhe fällt in etwa 0,1 s um 4 Oktaven, und der ganze Zap ist nach etwa 0,15 s vorbei (mit DECAY 75 dauert er etwa 0,6 s). Schicke ihn ans Delay (FX, 2. Druck) für einen klassischen Laser.
 
 #### Rimshot
 
 | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 30 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +11.34 sm | RATE 10 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +11.34 sm | RATE 17 ms | - |
 | **ENV** | WAVE TRI | FREQUENCY 552 Hz | ATTACK 0 | DECAY 25 |
-| **LFO** | MODE BP | FREQUENCY 1.8 kHz | Q 40 | - |
+| **LFO** | MODE BAND PASS | FREQUENCY 1.8 kHz | Q 40 | - |
 | **EDIT** | MODE EXP | so lassen | ATTACK 0 | DECAY 22 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
 
@@ -786,8 +786,8 @@ Ein kurzer, trockener Klick (etwa 45 ms). Erhöhe DIST für einen härteren Rim;
 | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 35 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +6.80 sm | RATE 12 | - |
-| **ENV** | WAVE SINE | FREQUENCY 41 Hz | ATTACK 6 | DECAY 80 |
+| **SEL** | SHAPE DECAY | AMOUNT +6.80 sm | RATE 19 ms | - |
+| **ENV** | WAVE SINE | FREQUENCY 41 Hz | ATTACK 20 | DECAY 80 |
 | **LFO** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **EDIT** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
@@ -799,45 +799,58 @@ Eine tiefe Note von etwa 0,9 s mit einem kleinen Tonhöhenabfall am Anfang und e
 | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 82.68/17.32 | EQ FREQ 20 Hz | DIST 10 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +5.29 sm | RATE 12 | - |
-| **ENV** | WAVE SINE | FREQUENCY 231 Hz | ATTACK 0 | DECAY 54 |
-| **LFO** | MODE BP | FREQUENCY 1.6 kHz | Q 30 | - |
+| **SEL** | SHAPE DECAY | AMOUNT +5.29 sm | RATE 19 ms | - |
+| **ENV** | WAVE SINE | FREQUENCY 303 Hz | ATTACK 0 | DECAY 54 |
+| **LFO** | MODE BAND PASS | FREQUENCY 1.6 kHz | Q 30 | - |
 | **EDIT** | MODE EXP | so lassen | ATTACK 0 | DECAY 20 |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
 
-Ein runder Ton mit einem sehr kurzen Noise-Schlag (insgesamt etwa 0,2 s). Erhöhe FREQUENCY (zum Beispiel 330 Hz) auf einem anderen Track für eine hohe Conga.
-
-#### Crash
-
-| Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
-|---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | nicht hörbar (OSC/NOISE MIX 00.00/100.00), so lassen | | | |
-| **ENV** | nicht hörbar (OSC/NOISE MIX 00.00/100.00), so lassen | | | |
-| **LFO** | MODE HP | FREQUENCY 5.1 kHz | Q 10 | - |
-| **EDIT** | MODE EXP | so lassen | ATTACK 0 | DECAY 100 |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
-
-Ein Becken aus reinem Noise, das etwa 2,3 s dauert. Senke DECAY (85 ergibt etwa 1 s) für ein Splash, oder erhöhe die LFO FREQUENCY für einen dünneren Sound. Schicke es ein wenig in den Reverb (FX, 2. Druck).
+Ein runder Ton mit einem sehr kurzen Noise-Schlag (insgesamt etwa 0,2 s). Erhöhe FREQUENCY (zum Beispiel 400 Hz) auf einem anderen Track für eine hohe Conga.
 
 #### Clave
 
 | Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
 | **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT 0.00 sm | RATE 0 | - |
-| **ENV** | WAVE SINE | FREQUENCY 2.5 kHz | ATTACK 0 | DECAY 28 |
+| **SEL** | SHAPE RANDOM | AMOUNT +24.94 sm | RATE 901 Hz | - |
+| **ENV** | WAVE SINE | FREQUENCY 583 Hz | ATTACK 0 | DECAY 50 |
 | **LFO** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **EDIT** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
 | **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | so lassen |
 
-Ein trockener, hoher Ton von etwa 50 ms ohne Tonhöhenbewegung (AMOUNT 0.00 sm). Ändere FREQUENCY (2 bis 3 kHz) für eine andere Stimmung.
+Ein trockener, hoher Ton von etwa 0,15 s mit einem kleinen zufälligen Tonhöhenzittern (AMOUNT +24.94 sm, RATE 901 Hz). Ändere FREQUENCY (zum Beispiel 400 Hz bis 1 kHz) für eine andere Stimmung.
+
+#### Synth keys
+
+| Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
+|---|---|---|---|---|
+| **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 70 | EQ GAIN 64 |
+| **SEL** | so lassen | | | |
+| **ENV** | WAVE TRI | FREQUENCY 725 Hz | ATTACK 0 | DECAY 70 |
+| **LFO** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
+| **EDIT** | nicht hörbar (OSC/NOISE MIX 100.00/00.00), so lassen | | | |
+| **GLO** | OSC 60 | NOISE 0 | PITCH MOD 65 | so lassen |
+
+Fast ein E-Piano, fast ein Synth: eine verzerrte Triangle-Note von etwa 0,7 s. Die eigene Tonhöhe des Tracks ist 725 Hz; spiele sie auf der ARP-Seite und nutze OCT- / OCT+ für andere Oktaven. Mit GLO OSC 60 und PITCH MOD 65 klingen normale steps leiser als accents.
+
+#### Japan suspense
+
+| Button | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
+|---|---|---|---|---|
+| **FX** | OSC/NOISE MIX 53.55/46.45 | EQ FREQ 92 Hz | DIST 0 | EQ GAIN 64 |
+| **SEL** | SHAPE DECAY | AMOUNT +30.99 sm | RATE 23 ms | - |
+| **ENV** | WAVE SAW | FREQUENCY 1.4 kHz | ATTACK 44 | DECAY 79 |
+| **LFO** | MODE HIGH PASS | FREQUENCY 901 Hz | Q 68 | - |
+| **EDIT** | MODE CLAP | so lassen | ATTACK 44 | DECAY 112 |
+| **GLO** | OSC 82 | NOISE 32 | PITCH MOD 0 | so lassen |
+
+Ein Suspense-Sound von etwa 2,7 s: eine saw-Note, die von oben herabgleitet, gemischt mit pulsierendem, hochpassgefiltertem Noise (EDIT MODE CLAP). Mit GLO OSC 82 klingen accents viel lauter als normale steps.
 
 **Tipps.** Um einen Teil allein zu hören, drehe den MIX ganz nach links (100.00/00.00, nur oscillator) oder ganz nach rechts (00.00/100.00, nur Noise). Damit accents den Sound verändern und nicht nur die Lautstärke, erhöhe die GLO-knobs. Um einen Wert nur auf einem step auszuprobieren, halte den step und drehe den knob (p-lock, Kapitel 4). Ein Sound, der dir gefällt, wird von SAVE behalten (Kapitel 5).
 
 ## 9. Credits
 
-**FM1 TONIC wird von Luigi Rossi gemacht**, dem Entwickler und kreativen Kopf hinter dieser Firmware: die Tonic Drum Machine, ihr Sequencer, die Bildschirme, die Presets und die Web-Tools (Emulator, Installer, Backup). Es ist freie Software unter der GNU General Public License, Version 3; wenn du die Firmware weitergibst, musst du ihren Quellcode weitergeben.
+**FM1 TONIC wird von Luigi Rossi gemacht**, dem Entwickler und kreativen Kopf hinter dieser Firmware: die FM1 Tonic Drum Machine, ihr Sequencer, die Bildschirme, die Presets und die Web-Tools (Emulator, Installer, Backup). Es ist freie Software unter der GNU General Public License, Version 3; wenn du die Firmware weitergibst, musst du ihren Quellcode weitergeben.
 
 **Luigi Rossi online:** [linktr.ee/luigirossi](https://linktr.ee/luigirossi)
 
