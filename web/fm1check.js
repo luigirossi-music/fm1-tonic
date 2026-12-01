@@ -18,6 +18,8 @@
     old: function (v, n) { return "Your FM-1 runs FM1 Tonic " + v + ". Version " + n + " is out. Back up your projects first, then update."; },
     stockTitle: "FM1 Tonic for your FM-1",
     stock: function (n) { return "Your FM-1 runs the original firmware. FM1 Tonic " + n + " is ready to install."; },
+    otherText: "Your FM-1 runs firmware we do not recognize. You can install FM1 Tonic.",
+    otherRed: "Back up your FM-1 first. Everything on it could be lost.",
     backup: "Back up my projects", update: "Update", install: "Install FM1 Tonic", later: "Later",
     newest: function (n) { return "Your FM-1 runs the newest FM1 Tonic, " + n + "."; },
     none: "The FM-1 did not answer. Plug it in, close other apps that use MIDI, and try again.",
@@ -57,11 +59,15 @@
     else if (c) text += "." + c;
     return { n: a * 10000 + b * 100 + c, text: text, legacy: digits.charAt(0) === "9" };
   }
-  // what to show: "newest", "update" (older Tonic), "stock", or "ours" (a newer or other loader: say nothing)
+  // what to show: "newest", "update" (older Tonic), "stock", "other" (another firmware: install + red warning), or "ours" (a newer or other loader: say nothing)
   function decide(id, newest) {
     if (!id || /^ota-/i.test(id.model)) return { kind: "none" };
     var v = tonicVersion(id.digits), nv = tonicVersion(newest.digits);
-    if (!v) return /^FM-?1$/i.test(id.model) ? { kind: "stock", newest: nv.text } : { kind: "none" };
+    if (!v) {
+      if (!/^FM-?1$/i.test(id.model)) return { kind: "none" };
+      // wip822: the original firmware names itself with a short number (FM-1_15); a long number that is not ours = another firmware
+      return /^\d{1,6}$/.test(id.digits) ? { kind: "stock", newest: nv.text } : { kind: "other", newest: nv.text };
+    }
     if (v.n < nv.n) return { kind: "update", have: v.text, newest: nv.text, legacy: v.legacy };
     return { kind: "newest", have: v.text, newest: nv.text };
   }
@@ -124,6 +130,7 @@
       ".fm1c-ov{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}" +
       ".fm1c-box{max-width:30rem;width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:1.2rem 1.3rem;box-shadow:0 10px 40px rgba(0,0,0,.4)}" +
       ".fm1c-box h2{margin:0 0 .5rem;font-size:1.15rem}.fm1c-box p{margin:0 0 1rem}" +
+      ".fm1c-red{color:#d32020;font-weight:600}@media(prefers-color-scheme:dark){.fm1c-red{color:#ff6b6b}}" +
       ".fm1c-btns{display:flex;flex-wrap:wrap;gap:.5rem}" +
       ".fm1c a.fm1c-b,.fm1c button.fm1c-b{font:inherit;cursor:pointer;text-decoration:none;display:inline-block;padding:.45rem .9rem;border-radius:8px;border:1px solid var(--ac);color:var(--ac);background:transparent}" +
       ".fm1c a.fm1c-main,.fm1c button.fm1c-main{background:var(--ac);color:#fff}@media(prefers-color-scheme:dark){.fm1c a.fm1c-main,.fm1c button.fm1c-main{color:#101214}}";
@@ -154,13 +161,14 @@
     bar.lastChild.setAttribute("aria-label", T.later);
     document.body.appendChild(bar);
   }
-  function showPop(title, text, buttons) {
+  function showPop(title, text, buttons, warn) {
     css(); clear();
     pop = el("div", "fm1c fm1c-ov");
     var box = el("div", "fm1c-box");
     box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
     box.appendChild(el("h2", "", title));
     box.appendChild(el("p", "", text));
+    if (warn) box.appendChild(el("p", "fm1c-red", warn));
     var row = el("div", "fm1c-btns");
     buttons.forEach(function (b) { row.appendChild(b); });
     box.appendChild(row);
@@ -181,6 +189,10 @@
     } else if (r.kind === "stock") {
       if (later()) { clear(); return; }
       showPop(T.stockTitle, T.stock(r.newest), [dest("install", "flash-h", T.install, "fm1c-main"), btn(T.later, "", function () { setLater(); clear(); })]);
+    } else if (r.kind === "other") {
+      if (later()) { clear(); return; }
+      // always the Install page (it asks for the tick box); never the emulator page's own Install section
+      showPop(T.stockTitle, T.otherText, [link(T.install, root + "install/", "fm1c-main"), btn(T.later, "", function () { setLater(); clear(); })], T.otherRed);
     } else if (r.kind === "newest") {
       if (auto) clear(); else showBar(T.newest(r.newest), false);
     } else if (!auto) showBar(T.none, false);

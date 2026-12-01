@@ -19,7 +19,7 @@ expect swingp15 30
 # (wip755: from GLOBAL one GLO press goes to the settings list)
 tap GLO
 wait 100
-turn SELECT 16
+turn SELECT 17
 turn ALGO 1
 expect swingpp 1
 tap HOME
@@ -41,7 +41,7 @@ expect swingp5 30
 # back to GLOBAL: the pattern on screen goes to all (wip755: from GLOBAL one GLO press goes to the settings list)
 tap GLO
 wait 100
-turn SELECT 16
+turn SELECT 17
 turn ALGO -1
 expect swingpp 0
 expect swingp5 20

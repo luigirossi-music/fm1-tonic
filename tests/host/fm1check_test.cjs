@@ -29,6 +29,8 @@ eq(C.decide(C.parseIdentity(identity("FM-1_77010902")), nw).kind, "newest", "new
 eq(C.decide(C.parseIdentity(identity("FM-1_9010400")), nw).kind, "update", "legacy tonic is old");
 eq(C.decide(C.parseIdentity(identity("FM-1_15")), nw).kind, "stock", "short number = original firmware");
 eq(C.decide(C.parseIdentity(identity("FM-1_123456")), nw).kind, "stock", "original firmware");
+eq(C.decide(C.parseIdentity(identity("FM-1_8123456")), nw).kind, "other", "a long number that is not ours = another firmware");
+eq(C.decide(C.parseIdentity(identity("Loom-1_8123456")), nw).kind, "none", "not an FM-1 model: silent");
 eq(C.decide(C.parseIdentity(identity("ota-1_77010901")), nw), { kind: "none" }, "the update loader: silent");
 eq(C.decide(null, nw), { kind: "none" }, "no answer");
 // fake ports: one other device (never probed), one FM-1 that answers

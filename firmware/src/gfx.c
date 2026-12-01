@@ -24,7 +24,7 @@ static int32_t cv_y0, cv_y1;     /* X0X: the rows drawing may touch (cv_band) */
 #define C_BLACK 0x0000u
 /* wip544 GRIGIOTONIC: the background and the "touched" colour follow the theme (black / white in the dark themes) */
 static uint16_t pal_bg, pal_wh = 0xFFFFu;
-static uint8_t nero_on, cv_nero, nero_acc;   /* wip780: NEROTONIC is on / this canvas was begun on the grey and must be turned dark when it is sent */
+static uint8_t nero_on, cv_nero, nero_acc, lite_on, cv_lite;   /* wip818: lite_on = GRIGIOTONIC with a colour other than the blue: the blues are repainted on the way to the screen (light_map) */   /* wip780: NEROTONIC is on / this canvas was begun on the grey and must be turned dark when it is sent */
 #define C_BG pal_bg                  /* the page background (black; GRIGIOTONIC: the logo grey) */
 #define C_WHITE pal_wh               /* accent only: what is being touched / where we are (GRIGIOTONIC: near black) */
 /* The screen's five steps, darkest to brightest, plus white; picked as THEME in GLOBAL. */
@@ -47,13 +47,7 @@ static const palette_t PALETTES[] = {
     /* GRIGIOTONIC (wip544): the steps flip on the light grey: rules / empty cells a little darker than the grey, labels dark grey, values blue */
     {"GRIGIOTONIC", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
     /* NEROTONIC (wip780): the GRIGIOTONIC drawing, turned dark when a canvas is sent to the screen (nero_map): same colours here */
-    {"NEROTONIC RED", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
-    /* wip788: the same dark skin with another light colour: palette NERO_PAL + n uses NERO_ACC[n] (no new art: only the colour nero_map paints where the skin is blue) */
-    {"NEROTONIC ORANGE", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
-    {"NEROTONIC YELLOW", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
-    {"NEROTONIC GREEN", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
-    {"NEROTONIC BLUE", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
-    {"NEROTONIC VIOLET", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
+    {"NEROTONIC", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
 };
 /* the light colours of NEROTONIC (R, G, B at full brightness), in the order of the palettes above */
 static const uint8_t NERO_ACC[][3] = {{255, 0, 0}, {255, 110, 0}, {255, 214, 0}, {30, 235, 70}, {50, 130, 255}, {120, 70, 255}};
@@ -67,7 +61,7 @@ static uint16_t pal[5];
 #define C_AMB pal[3]                 /* 4 secondary text */
 #define C_HI pal[4]                  /* 5 values, curves */
 
-static void palette_set(uint32_t i)
+static void palette_set(uint32_t i, uint32_t c)   /* i = the skin (0-5 old, 6 GRIGIOTONIC, 7 NEROTONIC), c = the SCREEN COLOUR 0-5 (ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA): it counts for 6 and 7 only */
 {
     uint32_t k;
     for (k = 0; k < 5u; k++)
@@ -75,7 +69,8 @@ static void palette_set(uint32_t i)
     pal_bg = (i % NPALETTES) >= GRIGIO_PAL ? RGB(197, 198, 197) : C_BLACK;   /* the grey of the welcome logo */
     pal_wh = (i % NPALETTES) >= GRIGIO_PAL ? RGB(20, 26, 34) : 0xFFFFu;
     nero_on = (i % NPALETTES) >= NERO_PAL;
-    nero_acc = nero_on ? (uint8_t)((i % NPALETTES) - NERO_PAL) : 0;
+    nero_acc = c > 5u ? 4u : (uint8_t)c;
+    lite_on = (uint8_t)((i % NPALETTES) == GRIGIO_PAL && nero_acc != 4u);   /* the blue is what GRIGIOTONIC is drawn in: nothing to repaint */
 }
 
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }
@@ -87,6 +82,7 @@ static void cv_begin(uint32_t w, uint32_t h, uint16_t bg)
         h = CV_MAX / w;
     lcd_sync();                     /* the last blit may still read cv_px */
     cv_nero = (uint8_t)(nero_on && bg == pal_bg);
+    cv_lite = (uint8_t)(lite_on && bg == pal_bg);
     cv_w = w;
     cv_h = h;
     cv_oy = cv_y0 = 0;
@@ -167,12 +163,49 @@ static void nero_map(uint16_t *p, uint32_t n)
         }
     }
 }
+/* wip818 (1.9.4): the SCREEN COLOUR on the LIGHT skin. GRIGIOTONIC is drawn in blue; for another colour every blue pixel (the same test as nero_map) is repainted:
+ * the pixel keeps its own lightness L, its hue becomes the chosen colour, and how much colour it gets follows how blue it was (b - r): the pale tints and the soft
+ * edges stay pale, the grey around them is untouched. Purple, green and the greys are not blue by that test and stay as they are. */
+static void light_map(uint16_t *p, uint32_t n)
+{
+    uint32_t i;
+    const int32_t ar = NERO_ACC[nero_acc][0], ag = NERO_ACC[nero_acc][1], ab = NERO_ACC[nero_acc][2];
+    const int32_t la = 100;                                         /* the lightness of the skin's own blue (about 100): that is where the colour is at full strength (the colour's OWN lightness is wrong: a yellow is bright, so the same darkness came out mustard / gold) */
+    for (i = 0; i < n; i++) {
+        uint32_t v = (uint32_t)(uint16_t)((p[i] >> 8) | (p[i] << 8));
+        int32_t r = (int32_t)((v >> 11) << 3), g = (int32_t)(((v >> 5) & 63u) << 2), b = (int32_t)((v & 31u) << 3), L, t, cr, cg, cb;
+        if (!(b >= g && g > r + 4 && b > r + 8))
+            continue;
+        L = (r * 77 + g * 150 + b * 29) >> 8;
+        t = ((b - r - 8) * 255) / 110;                                /* 0 .. 255: the full blue of the skin (b - r about 180) and the pale chip (74) get most or all of the colour, the faint edges only a little */
+        t = t > 255 ? 255 : t;
+        if (L <= la) {                                                /* darker than the blue core: the colour darker, lighter: towards white */
+            cr = ar * L / la;
+            cg = ag * L / la;
+            cb = ab * L / la;
+        } else {
+            cr = ar + (255 - ar) * (L - la) / (255 - la);
+            cg = ag + (255 - ag) * (L - la) / (255 - la);
+            cb = ab + (255 - ab) * (L - la) / (255 - la);
+        }
+        r = (cr * t + L * (255 - t)) / 255;
+        g = (cg * t + L * (255 - t)) / 255;
+        b = (cb * t + L * (255 - t)) / 255;
+        v = (uint32_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+        p[i] = (uint16_t)((v >> 8) | (v << 8));
+    }
+}
 static void cv_dark(uint32_t r0)                                         /* once per canvas: the part that goes to the screen */
 {
     if (cv_nero && r0 < cv_h) {
         nero_map(cv_px + r0 * cv_w, (cv_h - r0) * cv_w);
         if (!r0)
             cv_nero = 0;
+    }
+    if (cv_lite && r0 < cv_h) {
+        light_map(cv_px + r0 * cv_w, (cv_h - r0) * cv_w);
+        if (!r0)
+            cv_lite = 0;
     }
 }
 static void cv_blit(uint32_t x, uint32_t y)

@@ -228,7 +228,7 @@ static void warn(const char *a, const char *b) { say_as(a, b, ANN_NOW | ANN_KEEP
 
 /* =============================================================== param refs === */
 enum { R_NONE, R_ENG, R_SWING, R_DLEN, R_DRATE, R_BRKSET,
-       R_BRKSLOT, R_TEMPO, R_ACCENT, R_CLKOUT, R_NOTEOUT, R_PALETTE, R_KEYLED, R_KEYSOUND, R_AUTOSAVE, R_ACT, R_SBAR, R_SPAT,
+       R_BRKSLOT, R_TEMPO, R_ACCENT, R_CLKOUT, R_NOTEOUT, R_PALETTE, R_LITE, R_KEYLED, R_KEYSOUND, R_AUTOSAVE, R_ACT, R_SBAR, R_SPAT,
        R_SLEN, R_STALLS, R_HDR, R_TAPE, R_MIDICH, R_OUTLOUD, R_SREP, R_BATT, R_USBFULL, R_CORES,
        R_QUANT, R_FILLR, R_ZOOM, R_FIXLEN, R_SCROLL, R_FXALL, R_BEAT, R_ARPO, R_SHLO, R_SHHI, R_CLASSIC, R_NAMEMODE, R_SCINT, R_SCIN, R_CHO, R_REMCH, R_CCMODE, R_CCBASE, R_GACC, R_SWMODE };   /* R_SHLO / R_SHHI (wip289): the track's low / high shelving cut (a = the track) */   /* R_ARPO (wip251): the ARP page's keyboard octave */   /* wip74, GLOBAL PARAMETERS: R_QUANT = the pattern's step grid (slider position 1/8 .. 1/32), R_FILLR = FILL RATE (2x 4x 8x) */   /* R_TAPE: FX's one-knob TAPE (DIGI .. worn tape) */          /* R_HDR: a list's section header (a = its group), never selected */
 typedef struct { uint8_t kind, a, b, c; } pref_t;
@@ -263,16 +263,17 @@ static const char *const NAMEMODE_N[] = {"GENERATE", "MANUAL"};
 static const x0x_param_t NAMEMODE_P = {"NAME PROJECTS", 1, 0, NAMEMODE_N};   /* wip324: GLO > PROJECT: GENERATE = the name generator (default), MANUAL = letter by letter (K4 cycles, OCT+ accepts) */
 static const x0x_param_t ZOOM_P = {"ZOOM KNOB", 1, 1, YESNO_N};   /* GLO: a turned knob shows the zoom (default YES) */
 static const char *const ROOT_N[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
-static const char *const THEME_N[] = {"GREEN", "AMBER", "CYAN", "RED", "MONO", "TONIC", "GRIGIOTONIC",
-                                      "NEROTONIC ROSSO", "NEROTONIC ARANCIO", "NEROTONIC GIALLO", "NEROTONIC VERDE", "NEROTONIC BLU", "NEROTONIC VIOLA"};   /* wip789: NEROTONIC = palettes 7..12 (one dark skin, six light colours) in the same THEME row */
+static const char *const THEME_N[] = {"GRIGIOTONIC", "NEROTONIC"};   /* wip824 (1.9.4): the old skins (GREEN, AMBER, CYAN, RED, MONO, TONIC = 0..5) are no longer in the row; the row shows 6 / 7 as 0 / 1 */
+/* wip818 (1.9.4): THEME is the SKIN only (7 = NEROTONIC); the light colour is the next row, SCREEN COLOUR (it counts for GRIGIOTONIC and NEROTONIC) */
+static const char *const LITE_N[] = {"ROSSO", "ARANCIO", "GIALLO", "VERDE", "BLU", "VIOLA"};
 enum { SQ_SWING, SQ_DLEN, SQ_DRATE, SQ_BLEN, SQ_BRATE, SQ_BDIR, SQ_BTRANS, SQ_TEMPO, SQ_ACCENT, SQ_CLK, SQ_NOTES,
-       SQ_THEME, SQ_KEYLED, SQ_KEYSOUND, SQ_AUTOSAVE, NSQ };
+       SQ_THEME, SQ_LITE, SQ_KEYLED, SQ_KEYSOUND, SQ_AUTOSAVE, NSQ };
 static const char *const KEYSOUND_N[] = {"STOPPED", "ALWAYS"};
 static const char *const LIGHTS_N[] = {"OFF", "ON", "KEYS"};   /* ON: the keys, and the unlit buttons glow */
 static const x0x_param_t SEQ_P[NSQ] = {
     {"SWING", 100, 0, 0}, {"LENGTH", NSTEPS - 1, 15, 0}, {"RATE", 4, 0, RATE_N}, {"LENGTH", NSTEPS - 1, 15, 0},
     {"RATE", 4, 0, RATE_N}, {"DIR", 3, 0, DIR_N}, {"TRANSP", 48, 24, 0}, {"TEMPO", 255, 105, 0},
-    {"ACCENT", 127, 88, 0}, {"CLOCK OUT", 1, 1, ONOFF_N}, {"NOTES OUT", 1, 0, ONOFF_N}, {"THEME", 12, 6, THEME_N},
+    {"ACCENT", 127, 88, 0}, {"CLOCK OUT", 1, 1, ONOFF_N}, {"NOTES OUT", 1, 0, ONOFF_N}, {"THEME", 1, 0, THEME_N}, {"SCREEN COLOUR", 5, 4, LITE_N},
     {"LIGHTS", 2, 1, LIGHTS_N}, {"KEY SOUND", 1, 0, KEYSOUND_N},
     {"AUTOSAVE", 1, 1, ONOFF_N},
 };
@@ -398,6 +399,7 @@ static const x0x_param_t *pref_desc(pref_t r)
     case R_CLKOUT: return &SEQ_P[SQ_CLK];
     case R_NOTEOUT: return &SEQ_P[SQ_NOTES];
     case R_PALETTE: return &SEQ_P[SQ_THEME];
+    case R_LITE: return &SEQ_P[SQ_LITE];
     case R_KEYLED: return &SEQ_P[SQ_KEYLED];
     case R_KEYSOUND: return &SEQ_P[SQ_KEYSOUND];
     case R_AUTOSAVE: return &SEQ_P[SQ_AUTOSAVE];
@@ -464,7 +466,8 @@ static int pref_get(pref_t r)
     case R_ACCENT: return seq.accent_q7;
     case R_CLKOUT: return seq.send_clock;
     case R_NOTEOUT: return seq.send_notes;
-    case R_PALETTE: return proj.set.palette;
+    case R_PALETTE: return proj.set.palette >= 7 ? 1 : 0;   /* wip824: the row has two skins, GRIGIOTONIC (palette 6) and NEROTONIC (7) */
+    case R_LITE: return proj.set.lite ? proj.set.lite - 1 : 4;
     case R_KEYLED: return proj.set.keyled;
     case R_KEYSOUND: return proj.set.keysound;
     case R_AUTOSAVE: return !proj.set.autosave_off;
@@ -585,7 +588,7 @@ static void pref_set(pref_t r, int v)
     }
     mark_dirty();
     switch (r.kind) {                                  /* wip321: the settings list (they live in proj.set): kept even when AUTOSAVE is off */
-    case R_PALETTE: case R_KEYLED: case R_KEYSOUND: case R_AUTOSAVE: case R_MIDICH: case R_REMCH: case R_CCMODE: case R_CCBASE: case R_GACC: case R_SWMODE: case R_OUTLOUD: case R_USBFULL:
+    case R_PALETTE: case R_LITE: case R_KEYLED: case R_KEYSOUND: case R_AUTOSAVE: case R_MIDICH: case R_REMCH: case R_CCMODE: case R_CCBASE: case R_GACC: case R_SWMODE: case R_OUTLOUD: case R_USBFULL:
     case R_ZOOM: case R_BEAT: case R_CLASSIC: case R_NAMEMODE: case R_SCROLL: case R_CORES: case R_CLKOUT: case R_NOTEOUT:
         ui.set_dirty = 1;
         break;
@@ -641,7 +644,8 @@ static void pref_set(pref_t r, int v)
     case R_ACCENT: seq.accent_q7 = (uint8_t)v; break;
     case R_CLKOUT: seq.send_clock = (uint8_t)v; break;
     case R_NOTEOUT: seq.send_notes = (uint8_t)v; break;
-    case R_PALETTE: proj.set.palette = (uint8_t)v; palette_set((uint32_t)v); ui_redraw(); break;   /* wip789: the six NEROTONIC lights draw the same picture (the colour is made on the way to the screen): every block has to be sent again */
+    case R_PALETTE: proj.set.palette = (uint8_t)(v ? 7 : 6); palette_set(proj.set.palette, (uint32_t)(proj.set.lite ? proj.set.lite - 1 : 4)); ui_redraw(); break;
+    case R_LITE: proj.set.lite = (uint8_t)(v + 1); palette_set(proj.set.palette, (uint32_t)v); ui_redraw(); break;   /* wip818: the colour changes, the picture is the same: every block has to be sent again */   /* wip789: the six NEROTONIC lights draw the same picture (the colour is made on the way to the screen): every block has to be sent again */
     case R_KEYLED: proj.set.keyled = (uint8_t)v; break;
     case R_KEYSOUND: proj.set.keysound = (uint8_t)v; break;
     case R_AUTOSAVE: proj.set.autosave_off = (uint8_t)!v; ui.last_autosave = (uint8_t)!v; break;
@@ -1402,6 +1406,7 @@ static void open_global(void)
     list_add(PR(R_KEYLED, 0, 0, 0));
     list_add(PR(R_BEAT, 0, 0, 0));
     list_add(PR(R_PALETTE, 0, 0, 0));
+    list_add(PR(R_LITE, 0, 0, 0));                        /* wip818: SCREEN COLOUR, right under THEME */
     list_add(PR(R_ZOOM, 0, 0, 0));
     list_rows[ui.list_n++] = PR(R_HDR, GR_PROJECT, 0, 0);
     list_add(PR(R_ACT, ACT_SAVE, 0, 0));
@@ -2831,7 +2836,7 @@ static void run_action(int act, int arg)
         project_defaults();
         engine_apply_sound(&proj.sound);
         engine_brk_loops();
-        palette_set(proj.set.palette);
+        palette_set(proj.set.palette, (uint32_t)(proj.set.lite ? proj.set.lite - 1 : 4));
         mark_dirty();
         ui.outline_ok = 0;
         say("FACTORY SOUND + PATTERNS", 0);
@@ -4801,6 +4806,9 @@ static void cv_commit_rect(int region, uint32_t x, uint32_t y)
     if (cv_nero)
         nero_map(cv_px, w * h);   /* wip780: packed to w x h */
     cv_nero = 0;
+    if (cv_lite)
+        light_map(cv_px, w * h);   /* wip818: the SCREEN COLOUR on GRIGIOTONIC, the same way */
+    cv_lite = 0;
     lcd_blit(x + c0 * 8u, y + r0, w, h, cv_px);
 }
 
@@ -6935,7 +6943,7 @@ static uint32_t knobs_sig(void)
     MIXIN(ui.spage | proj.set.autoscroll << 8 | spage_spot() << 9);   /* wip567: the SEQ page spot follows the playhead (wip583: and it shows after ALGORITHM) */
     MIXIN(ui.held_step);
     MIXIN(lock_step() + 1);
-    MIXIN(proj.set.palette);
+    MIXIN(proj.set.palette | proj.set.lite << 8);
     MIXIN(ui.sel[0] | ui.sel[1] << 8);
     MIXIN(seq.ppat[ui.part]);
     MIXIN(ui.song_sel);
@@ -10305,9 +10313,18 @@ void ui_init(void)
     ui.touched = -1;
     ui.overlay = O_NONE;
     ui.outline_ok = 0;
-    if (proj.set.palette > 12)
-        proj.set.palette = 6;                 /* wip789: palettes 0..12 are valid (7..12 = NEROTONIC); anything else falls back to GRIGIOTONIC */
-    palette_set(proj.set.palette);
+    if (!proj.set.lite) {                     /* wip818 (1.9.4): a project saved before SCREEN COLOUR existed: its THEME 7..12 was NEROTONIC in one of the six colours (ROSSO .. VIOLA), 0..6 had the blue */
+        if (proj.set.palette >= 7 && proj.set.palette <= 12) {
+            proj.set.lite = (uint8_t)(proj.set.palette - 7 + 1);
+            proj.set.palette = 7;
+        } else
+            proj.set.lite = 5;
+    }
+    if (proj.set.palette > 7 || proj.set.palette < 6)
+        proj.set.palette = 6;                 /* wip824 (1.9.4): the old skins 0..5 (GREEN .. TONIC) are gone from the row: a unit that had one comes back on GRIGIOTONIC */                 /* the skins are 0..7 (6 GRIGIOTONIC, 7 NEROTONIC); anything else falls back to GRIGIOTONIC */
+    if (proj.set.lite > 6)
+        proj.set.lite = 5;
+    palette_set(proj.set.palette, (uint32_t)(proj.set.lite - 1));
     ui.preset_cur = proj.set.preset_cur > NPRESETS ? 0 : proj.set.preset_cur;   /* wip309: the place loaded before power-off (0 = none); wip654: a place 31-40 of the old 40 is gone: none */
     for (i = 0; i < 6; i++)
         blit_hash[i] = 0;

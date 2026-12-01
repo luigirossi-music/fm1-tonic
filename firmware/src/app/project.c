@@ -52,6 +52,7 @@ void project_defaults(void)
     proj.set.magic = PROJ_MAGIC;
     proj.set.format = PROJ_FORMAT;
     proj.set.palette = 6;                /* wip544: GRIGIOTONIC (the default skin); 5 = TONIC */
+    proj.set.lite = 5;                   /* wip818: SCREEN COLOUR = BLU (the blue GRIGIOTONIC always had) */
     proj.set.keyled = 1;
     proj.set.keysound = 0;
     proj.set.beat_off = 0;               /* wip437: the 4 / 4 beat lights are ON by default (GLO > 4/4 LED; wip234 had them off) */
@@ -728,6 +729,7 @@ int project_load(void)
     project_defaults();
     packed_len = 0;
     set = proj.set;
+    set.lite = 0;                                     /* wip818: a payload saved before SCREEN COLOUR does not cover it: 0 = 'not set', ui_init reads the colour from the old THEME value */
     if (load_settings(&set) == 0 && set.magic == PROJ_MAGIC)
         proj.set = set;
     else

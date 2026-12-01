@@ -200,7 +200,7 @@ Tutto ciò che FM1 Tonic sa fare, in un solo posto. Il capitolo 3 spiega come.
 
 **Schermo e impostazioni**
 
-- Temi di colore, compresa la skin Grigiotonic con knob orizzontali e la skin scura Nerotonic in sei colori: ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA.
+- Temi di colore, compresa la skin Grigiotonic con knob orizzontali e la skin scura Nerotonic; il colore si sceglie a parte (SCREEN COLOUR: ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA) e vale per entrambe.
 - Zoom knob: il quadrante grande appare quando giri un knob.
 - Pagina Memory: quanto è piena la memoria del progetto.
 - Indicatore della batteria e avviso LOW BATTERY.
@@ -280,7 +280,7 @@ Pressione = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Compressore master, ratio 4:1, un ago mostra la riduzione di guadagno. Default: niente compresso (0.0 dB / 0.0 dB). Si conserva solo con SAVE. |
 | **MEMORY** | - | Una batteria mostra quanto è piena la memoria del progetto (pattern, song, movimento, note ARP). Viola dal 90 %, FULL al 100 %: a quel punto un salvataggio viene rifiutato. ALGORITHM a destra: la pagina GLOBAL. |
 | **GLOBAL** (MEMORY, ALGORITHM a destra) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM a sinistra: torna a MEMORY. SWING è lo stesso controllo di SEQ: un solo valore per tutti i pattern (a meno che l'impostazione SWING sia PER PATTERN). |
-| **SETTINGS** | lista (SELECT sposta) | Righe: clock out, notes out, canale MIDI del Tonic, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC o NEROTONIC), zoom knob (sì / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Quelle meno ovvie sono spiegate subito sotto. Le modifiche si conservano da sole circa un secondo e mezzo dopo che smetti di toccare (il sequencer deve essere fermo). |
+| **SETTINGS** | lista (SELECT sposta) | Righe: clock out, notes out, canale MIDI del Tonic, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC o NEROTONIC), screen colour, zoom knob (sì / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Quelle meno ovvie sono spiegate subito sotto. Le modifiche si conservano da sole circa un secondo e mezzo dopo che smetti di toccare (il sequencer deve essere fermo). |
 
 #### Impostazioni GLO: quelle meno ovvie
 
@@ -297,7 +297,8 @@ Le impostazioni sono nella lista GLO (SELECT sposta su e giù, ALGORITHM cambia 
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (l'impostazione di fabbrica): un solo swing per tutti i pattern; girare SWING su SEQ o su GLOBAL lo imposta su tutti i pattern. PER PATTERN: ogni pattern tiene il suo swing e il knob cambia solo il pattern in riproduzione. Passando a GLOBAL lo swing del pattern in riproduzione viene copiato su tutti; un vecchio progetto con swing diversi si carica con lo swing del pattern 1 per tutti. |
 | **TONIC ENGINE** | **ENHANCED** / CLASSIC | CLASSIC mette in grigio e silenzia gli extra di FM1 TONIC (cut di traccia, send, sidechain) così il suono usa solo le impostazioni che può portare un file `.mtpreset` (capitoli 2 e 8). |
 | **2ND CORE** | **ON** / OFF | Il chip dell'FM-1 ha due core e Tonic divide tra loro il calcolo del suono. Ha effetto alla prossima accensione. Se l'FM-1 va in crash con due core, si porta da solo su OFF; rimettilo su ON qui. |
-| **THEME** | **GRIGIOTONIC** / NEROTONIC (sei colori) | NEROTONIC è la skin scura: sfondo nero, parole bianche e il colore della luce che scegli. La lista mostra NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU e NEROTONIC VIOLA. |
+| **THEME** | **GRIGIOTONIC** / NEROTONIC | La skin: GRIGIOTONIC è quella grigio chiaro, NEROTONIC quella scura (sfondo nero, parole bianche). |
+| **SCREEN COLOUR** | ROSSO / ARANCIO / GIALLO / VERDE / **BLU** / VIOLA | Il colore della luce della skin, per GRIGIOTONIC e NEROTONIC: rosso, arancio, giallo, verde, blu (predefinito) o viola. Ogni skin accetta ogni colore. |
 
 #### Promemoria del tema
 

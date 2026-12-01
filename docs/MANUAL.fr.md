@@ -200,7 +200,7 @@ Tout ce que FM1 Tonic sait faire, au même endroit. Le chapitre 3 explique comme
 
 **Écran et réglages**
 
-- Thèmes de couleur, dont la skin Grigiotonic avec des knobs horizontaux et la skin sombre Nerotonic en six couleurs : ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA.
+- Thèmes de couleur, dont la skin Grigiotonic avec des knobs horizontaux et la skin sombre Nerotonic ; la couleur se choisit à part (SCREEN COLOUR : ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA) et vaut pour les deux.
 - Zoom knob : le grand cadran apparaît quand vous tournez un knob.
 - Page Memory : à quel point la mémoire du projet est pleine.
 - Indicateur de batterie et avertissement LOW BATTERY.
@@ -280,7 +280,7 @@ Appui = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Compresseur master, ratio 4:1, une aiguille montre la réduction de gain. Par défaut : rien n'est compressé (0.0 dB / 0.0 dB). Conservé uniquement par SAVE. |
 | **MEMORY** | - | Une batterie montre à quel point la mémoire du projet est pleine (patterns, song, motion, notes ARP). Violet à partir de 90 %, FULL à 100 % : une sauvegarde est alors refusée. ALGORITHM à droite : la page GLOBAL. |
 | **GLOBAL** (MEMORY, ALGORITHM à droite) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM à gauche : retour à MEMORY. SWING est le même contrôle que sur SEQ : une seule valeur pour tous les patterns (sauf si le réglage SWING est PER PATTERN). |
-| **SETTINGS** | liste (SELECT déplace) | Lignes : clock out, notes out, canal MIDI Tonic, niveau de sortie, USB audio, key light, 4/4 LED, thème de couleur (GRIGIOTONIC ou NEROTONIC), zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Les moins évidentes sont expliquées juste en dessous. Les changements sont conservés tout seuls environ une seconde et demie après que vous avez cessé de toucher (le sequencer doit être arrêté). |
+| **SETTINGS** | liste (SELECT déplace) | Lignes : clock out, notes out, canal MIDI Tonic, niveau de sortie, USB audio, key light, 4/4 LED, thème de couleur (GRIGIOTONIC ou NEROTONIC), screen colour, zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Les moins évidentes sont expliquées juste en dessous. Les changements sont conservés tout seuls environ une seconde et demie après que vous avez cessé de toucher (le sequencer doit être arrêté). |
 
 #### Réglages GLO : les moins évidents
 
@@ -297,7 +297,8 @@ Les réglages sont dans la liste GLO (SELECT monte et descend, ALGORITHM change 
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (le réglage d'usine) : un seul swing pour tous les patterns ; tourner SWING sur SEQ ou sur GLOBAL le règle pour tous les patterns. PER PATTERN : chaque pattern garde son propre swing et le knob ne change que le pattern qui joue. En passant à GLOBAL, le swing du pattern qui joue est copié sur tous ; un ancien projet aux swings différents se charge avec le swing du pattern 1 pour tous. |
 | **TONIC ENGINE** | **ENHANCED** / CLASSIC | CLASSIC grise et rend silencieux les extras du FM1 TONIC (cuts de track, sends, sidechain) pour que le son n'utilise que les réglages qu'un fichier `.mtpreset` peut porter (chapitres 2 et 8). |
 | **2ND CORE** | **ON** / OFF | La puce du FM-1 a deux cores et Tonic se partage entre eux le rendu du son. Effet au prochain allumage. Si le FM-1 plante un jour avec deux cores, il se met tout seul sur OFF ; remettez ON ici. |
-| **THEME** | **GRIGIOTONIC** / NEROTONIC (six couleurs) | NEROTONIC est la skin sombre : fond noir, mots blancs et la couleur de lumière choisie. La liste montre NEROTONIC ROSSO, NEROTONIC ARANCIO, NEROTONIC GIALLO, NEROTONIC VERDE, NEROTONIC BLU et NEROTONIC VIOLA. |
+| **THEME** | **GRIGIOTONIC** / NEROTONIC | La skin : GRIGIOTONIC est la gris clair, NEROTONIC la sombre (fond noir, mots blancs). |
+| **SCREEN COLOUR** | ROSSO / ARANCIO / GIALLO / VERDE / **BLU** / VIOLA | La couleur de lumière de la skin, pour GRIGIOTONIC et NEROTONIC : rouge, orange, jaune, vert, bleu (par défaut) ou violet. Chaque skin accepte chaque couleur. |
 
 #### Aide-mémoire du thème
 

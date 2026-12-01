@@ -1,6 +1,7 @@
-# wip789: NEROTONIC in the THEME row of GLO (palettes 7..12: RED, ORANGE, YELLOW, GREEN, BLUE, VIOLA). Default 6 = GRIGIOTONIC.
+# wip789 / wip818: the THEME row (the SKIN: 0..5 old, 6 GRIGIOTONIC, 7 NEROTONIC) and the SCREEN COLOUR row under it (ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA). Default: GRIGIOTONIC, BLU.
 wait 300
 expect d_palette 6
+expect d_lite 4
 tap GLO
 tap GLO
 tap GLO
@@ -12,26 +13,34 @@ shot nero_theme_row.png
 turn ALGO 1
 expect d_palette 7
 wait 400
-shot nero_theme_red.png
+shot nero_theme_nero_blu.png
+# the end of the row: it stays on NEROTONIC (7)
 turn ALGO 1
-expect d_palette 8
-turn ALGO 1
-expect d_palette 9
-turn ALGO 1
-expect d_palette 10
-turn ALGO 1
-expect d_palette 11
+expect d_palette 7
+# the row under THEME: SCREEN COLOUR (BLU = 4), down to ROSSO and up to VIOLA
+turn SELECT 1
+turn ALGO -4
+expect d_lite 0
 wait 400
-shot nero_theme_blue.png
-turn ALGO 1
-expect d_palette 12
+shot nero_theme_nero_rosso.png
+turn ALGO 5
+expect d_lite 5
 wait 400
-shot nero_theme_viola.png
-# the end of the row: it stays on VIOLA (12)
+shot nero_theme_nero_viola.png
 turn ALGO 1
-expect d_palette 12
-# and back down to GRIGIOTONIC and TONIC
-turn ALGO -6
+expect d_lite 5
+# the same colour on GRIGIOTONIC (the light skin)
+turn SELECT -1
+turn ALGO -1
+expect d_palette 6
+turn SELECT 1
+turn ALGO -3
+expect d_lite 2
+wait 400
+shot nero_theme_grigio_giallo.png
+# wip824: the old skins are not in the row any more: turning left from GRIGIOTONIC stays on it
+turn SELECT -1
+turn ALGO -1
 expect d_palette 6
 turn ALGO -1
-expect d_palette 5
+expect d_palette 6

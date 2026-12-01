@@ -9,3 +9,4 @@
 Knob zoom: yes / 30 % / no | the ZOOM KNOB setting gets a middle choice: 30 % makes the knob you turn only a little bigger instead of filling the screen.
 Chorus in .mtpreset | presets you load from Patternarium / Microtonic keep their chorus send (today the converter does not read it).
 Wi-Fi / Bluetooth (in research) | the team is exploring wireless connections. Nothing is confirmed yet.
+Old skins will be removed | the old skins (GREEN, AMBER, CYAN, RED, MONO, TONIC) are no longer in the THEME row and will be deleted from the firmware: they are too different from the GRIGIOTONIC skin and will not be maintained.

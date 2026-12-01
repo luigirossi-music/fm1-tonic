@@ -58,6 +58,7 @@ typedef struct {
     uint8_t gacc;                        /* wip612: GLO > GLOBAL ACCENT: 0 = 100 % (default, also older projects), else the percent - 9 (1..91 = 10..100 %): how much of its boost the TOTAL accent row keeps */
     uint8_t swing_pp;                    /* wip700: GLO > SWING: 0 = GLOBAL (default, also older projects: one swing for every pattern), 1 = PER PATTERN */
     uint8_t cho_send;                    /* wip736: the master CHORUS send (SENDS K3), 0-127 (0 = off, also older projects): kept by the autosave and the presets (TFX4) */
+    uint8_t lite;                        /* wip818 (1.9.4): GLO > SCREEN COLOUR for GRIGIOTONIC and NEROTONIC: 0 = not set (an older project: the colour is read from the old THEME value, see ui_init), else colour + 1 (1 ROSSO, 2 ARANCIO, 3 GIALLO, 4 VERDE, 5 BLU = the default blue, 6 VIOLA) */
 } settings_t;
 
 /* the song and the motion lanes: one blob, split across OBJ_SONG and OBJ_MOTION */

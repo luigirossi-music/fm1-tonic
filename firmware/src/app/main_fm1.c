@@ -426,7 +426,7 @@ static void fm1_main(void)
         }
     }
     lcd_init();
-    palette_set(5);
+    palette_set(5, 4);
     welcome_draw();                                 /* the FM1 TONIC welcome screen (gfx.c) */
     if (x0x_dbg.magic != DBG_MAGIC) {
         memset(&x0x_dbg, 0, sizeof x0x_dbg);

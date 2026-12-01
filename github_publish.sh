@@ -22,6 +22,10 @@ die() { echo; echo "STOP: $*" >&2; exit 1; }
 say() { echo; echo "== $*"; }
 
 [ -d "$SRC" ] && [ -f "$SRC/VERSION" ] || die "no $SRC. Run: bash ~/tonic.sh  (it unpacks the newest zip there) and try again."
+VER0="$(tr -d ' \r\n' < "$SRC/VERSION")"
+# MANDATORY RULE (wip826): EVERY release page carries What's new + Future updates (the hub's "What's new" link opens the page of the
+# newest tag). No block '## FM1 Tonic <version>' in docs/NEW.md = nothing is published.
+python3 "$SRC/tools/release_notes.py" "$VER0" >/dev/null 2>&1 || die "docs/NEW.md has no '## FM1 Tonic $VER0' block with DONE items, so the release page would have NO notes. Nothing was published. Ask me to write the What's new of $VER0 first."
 command -v git >/dev/null 2>&1 || die "git is missing. Run: sudo apt install -y git gh"
 if [ -z "$SKIPGH" ]; then
     command -v gh >/dev/null 2>&1 || die "gh (the GitHub tool) is missing. Run: sudo apt install -y git gh"
@@ -87,20 +91,24 @@ fi
 
 # 4. the release with the firmware file
 PKG="$SRC/build/fm1-tonic-$VER.fwsc"
+# wip826: the release page (the hub's "What's new" link opens it) carries the notes of this version (docs/NEW.md) + Future updates
+NOTES="$(mktemp)"
+python3 "$SRC/tools/release_notes.py" "$VER" -o "$NOTES" >/dev/null 2>&1 || die "could not make the release notes"
 if [ -f "$PKG" ]; then
     if [ -z "$SKIPGH" ]; then
         if gh release view "v$VER" -R "$OWNER/$REPO" >/dev/null 2>&1; then
-            say "4/4 The release v$VER exists (to replace the file: gh release delete v$VER -R $OWNER/$REPO --yes  and run this again)"
+            say "4/4 The release v$VER exists: updating its notes (the firmware file and the tag are not touched)"
+            gh release edit "v$VER" -R "$OWNER/$REPO" --notes-file "$NOTES" || echo "(the notes were not updated: read the line above)"
         else
-            say "4/4 Making the release v$VER with the firmware file"
-            gh release create "v$VER" "$PKG" -R "$OWNER/$REPO" --title "FM1 TONIC $VER" \
-                --notes "FM1 Tonic $VER for the M-VAVE FM-1. Install it with the web installer: https://$OWNER.github.io/$REPO/install/ (Chrome or Edge, the FM-1 plugged in by USB). Use it at your own risk: custom firmware, not made by M-VAVE." \
+            say "4/4 Making the release v$VER with the firmware file and the notes"
+            gh release create "v$VER" "$PKG" -R "$OWNER/$REPO" --title "FM1 TONIC $VER" --notes-file "$NOTES" \
                 || echo "(the release was not made: read the line above)"
         fi
     fi
 else
     say "4/4 No firmware file ($PKG): run  bash ~/tonic_site.sh  first, then this again"
 fi
+rm -f "$NOTES"
 
 # 5. VERSION CHECK (handoff 724, MANDATORY): the firmware hub takes its version from the NEWEST GitHub RELEASE (the tag v<version> +
 #    the .fwsc file in it), NOT from the VERSION file and NOT from fmhub.json (it has no version field: never add one). So after
@@ -112,7 +120,15 @@ if [ -z "$SKIPGH" ]; then
     echo "  VERSION file ....... $VER"
     echo "  Latest release ..... ${LATEST:-(none found)}"
     echo "  File in v$VER ...... ${ASSETS:-(none)}"
-    if [ "$LATEST" = "v$VER" ] && echo "$ASSETS" | grep -qx "fm1-tonic-$VER.fwsc"; then
+    BODY="$(gh release view "v$VER" -R "$OWNER/$REPO" --json body -q .body 2>/dev/null)"
+    if echo "$BODY" | grep -q "What's new in FM1 Tonic $VER" && echo "$BODY" | grep -q "Coming in future updates"; then
+        echo "  Notes on the page .. What's new + Future updates: yes"
+        NOTESOK=1
+    else
+        echo "  Notes on the page .. MISSING (What's new / Future updates): run this script again"
+        NOTESOK=0
+    fi
+    if [ "$LATEST" = "v$VER" ] && echo "$ASSETS" | grep -qx "fm1-tonic-$VER.fwsc" && [ "$NOTESOK" = 1 ]; then
         echo "  OK: the hub will show $VER at its next read (it re-reads about every 3 hours; the card can lag until then)."
     else
         echo "  WRONG: the Latest release is not v$VER with fm1-tonic-$VER.fwsc, so the hub would keep showing the OLD version."

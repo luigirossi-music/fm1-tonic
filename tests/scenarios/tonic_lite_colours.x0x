@@ -1,0 +1,36 @@
+# wip818 (1.9.4): GRIGIOTONIC (skin 6) in the six SCREEN COLOURS, on the OSCILLATOR page (saw lit) and the SEQ page (shots only; BLU = the skin as it always was)
+wait 300
+expect d_palette 6
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+palette 6
+lite 0
+tap ENV
+wait 300
+turn K1 8 80
+wait 400
+shot lite_rosso_osc.png
+lite 1
+wait 300
+shot lite_arancio_osc.png
+lite 2
+wait 300
+shot lite_giallo_osc.png
+lite 3
+wait 300
+shot lite_verde_osc.png
+lite 4
+wait 300
+shot lite_blu_osc.png
+lite 5
+wait 300
+shot lite_viola_osc.png
+tap SEQ
+wait 400
+shot lite_viola_seq.png
+lite 0
+wait 300
+shot lite_rosso_seq.png

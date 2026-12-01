@@ -1,0 +1,52 @@
+# wip818 (1.9.4): the skin and the SCREEN COLOUR are kept over a power cut, and an older unit's THEME (7..12 = NEROTONIC in six colours, 0..6 the blue skins) is read right
+wait 300
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+turn SELECT 11
+turn ALGO 1
+expect d_palette 7
+turn SELECT 1
+turn ALGO -2
+expect d_lite 2
+savenow
+reboot
+wait 500
+expect d_palette 7
+expect d_lite 2
+# a pre-1.9.4 unit: THEME 9 was NEROTONIC GIALLO
+savenow
+oldtheme 9
+reboot
+wait 500
+expect d_palette 7
+expect d_lite 2
+# THEME 12 was NEROTONIC VIOLA (ROSA before 1.9.3)
+savenow
+oldtheme 12
+reboot
+wait 500
+expect d_palette 7
+expect d_lite 5
+# THEME 7 was NEROTONIC ROSSO
+savenow
+oldtheme 7
+reboot
+wait 500
+expect d_palette 7
+expect d_lite 0
+# THEME 6 (GRIGIOTONIC) had no colour: the blue; wip824: THEME 5 (TONIC, an old skin) comes back as GRIGIOTONIC, blue
+savenow
+oldtheme 6
+reboot
+wait 500
+expect d_palette 6
+expect d_lite 4
+savenow
+oldtheme 5
+reboot
+wait 500
+expect d_palette 6
+expect d_lite 4

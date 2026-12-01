@@ -33,6 +33,9 @@
   .home:hover, .home:focus-visible { color: var(--fg); }
   :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   #alert { font-weight: 600; }
+  .redwarn { color: #d32020; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .redwarn { color: #ff6b6b; } }
+  :root[data-theme="dark"] .redwarn { color: #ff6b6b; }
   #alert:empty { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
@@ -52,6 +55,10 @@
   <p class="small" data-t="back"></p>
   <p class="small"><a href="https://www.m-vave.com/download" target="_blank" rel="noopener" style="color:inherit">www.m-vave.com/download<span class="sr" data-t="newtab"></span></a></p>
   <p><button id="go" disabled data-t="install"></button></p>
+  <div id="warnbox" hidden>
+    <p class="redwarn" data-t="redwarn"></p>
+    <p><label><input type="checkbox" id="warntick"> <span data-t="tick"></span></label></p>
+  </div>
   <progress id="bar" max="100" value="0" data-t-label="progress"></progress>
   <p id="status" role="status"></p>
   <p id="alert" role="alert"></p>
@@ -78,6 +85,9 @@ const TEXT = {
   ja: {
     intro: "FM-1 を USB で接続してください。（Chrome か Edge で使えます）",
     warn: "書き込み中は USB を抜かないでください。",
+    redwarn: "ご注意: この FM-1 は認識できないファームウェアで動いています。先に FM-1 のバックアップを取ってください。中身がすべて失われる可能性があります。",
+    tick: "理解したうえで、FM1 Tonic をインストールします。",
+    needtick: "インストールするには、上の確認にチェックを入れてください。",
     install: "インストール", other: "English",
     manual: "マニュアル（英語）",
     untested: "Tonic は FM-1 で動作しますが、全パートを同時に密に鳴らすと処理が追いつかないことがあります。",
@@ -116,6 +126,9 @@ const TEXT = {
   en: {
     intro: "Connect the FM-1 by USB. (Works in Chrome or Edge.)",
     warn: "Do not unplug the USB cable while writing.",
+    redwarn: "Careful: this FM-1 runs firmware we do not recognize. Back up your FM-1 first. Everything on it could be lost.",
+    tick: "I understand, install FM1 Tonic anyway.",
+    needtick: "Tick the box above to install.",
     install: "Install", other: "日本語",
     manual: "The manual",
     untested: "Tonic runs on the FM-1, but all the tracks playing a very dense pattern at once can still overload it.",
@@ -167,7 +180,7 @@ $("lang").addEventListener("click", () => { lang = lang === "ja" ? "en" : "ja"; 
 applyLang();
 /* the step in words in a status region (polite), a failure in an alert; progress at most every 2 s or 10 percent */
 const FAILS = new Set(["nomidi", "loadfail", "stopped", "error", "denied", "notfound", "model", "lost", "noloader", "noreturn",
-                       "mismatch", "badpkg", "stockbad"]);
+                       "mismatch", "badpkg", "stockbad", "needtick"]);
 function show(txt, fail) {
   $(fail ? "status" : "alert").textContent = "";
   $(fail ? "alert" : "status").textContent = txt;
@@ -257,7 +270,33 @@ async function run(img, product, isStock) {
   $("stockgo").disabled = !stock;
 }
 
-$("go").addEventListener("click", () => run(image, meta.product, false));
+/* wip822: another firmware (not ours, not the original) = one warning with a tick box, then Install works with no more warnings */
+function kindOf(id) {
+  if (/^ota-/i.test(id.model)) return "ota";
+  if (!/^FM-?1$/i.test(id.model)) return "none";
+  const d = (id.text.split("_")[1]) || "";
+  if (/^77\d{6}$/.test(d) || /^9\d{6}$/.test(d)) return "tonic";   /* ours */
+  if (/^\d{1,6}$/.test(d)) return "stock";                          /* the original firmware names itself with a short number */
+  return "other";
+}
+async function probe() {
+  try {
+    const midi = await navigator.requestMIDIAccess({ sysex: true });
+    const f = await new Updater(midi, log).find(null);
+    if (!f) return "none";
+    f.link.close();
+    return kindOf(f.id);
+  } catch (e) { return "none"; }   /* run() reports a refused MIDI itself */
+}
+$("go").addEventListener("click", async () => {
+  if (!$("warntick").checked) {
+    $("go").disabled = true;
+    const k = await probe();
+    $("go").disabled = !image;
+    if (k === "other") { $("warnbox").hidden = false; sayK("needtick"); return; }
+  }
+  run(image, meta.product, false);
+});
 $("stockgo").addEventListener("click", () => { if (stock) run(stock.image, stock.product, true); });
 </script>
 </body>

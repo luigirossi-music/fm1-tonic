@@ -1,4 +1,4 @@
-# wip793: NEROTONIC VERDE (theme 10): the knob bodies are toned for the dark skin (no thick grey halo, face a little lighter than the ground, white pointer dot).
+# wip793: NEROTONIC VERDE (skin 7, colour VERDE): the knob bodies are toned for the dark skin (no thick grey halo, face a little lighter than the ground, white pointer dot).
 # Shots only (look at them): MIX page knobs, SENDS, the GLO mixer pan knobs; the palette must be 10 and Grigiotonic untouched (compare tonic_gt_* shots).
 wait 300
 tap GLO
@@ -6,10 +6,10 @@ tap GLO
 tap GLO
 tap GLO
 tap GLO
-turn SELECT 11
-turn ALGO 4
+palette 10
 wait 300
-expect d_palette 10
+expect d_palette 7
+expect d_lite 3
 tap FX
 wait 400
 shot nero_knobs_mix.png

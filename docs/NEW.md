@@ -2,16 +2,25 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.9.4 · 30 November 2026
+
+- DONE (firmware 1.9.4, wip818) **Skin and screen colour are two settings.** In the SETTINGS list, THEME is the skin (GRIGIOTONIC or NEROTONIC) and the new SCREEN COLOUR row under it is the light colour: ROSSO, ARANCIO, GIALLO, VERDE, BLU or VIOLA. Mix them as you like: GRIGIOTONIC can now be red, orange, yellow, green or violet too (BLU is the colour it always had). A unit that had a NEROTONIC colour keeps it.
+- DONE (firmware 1.9.4, wip824) **Old skins are gone from the THEME row.** THEME now offers only GRIGIOTONIC and NEROTONIC. A unit that still had one of the old skins (GREEN, AMBER, CYAN, RED, MONO, TONIC) starts on GRIGIOTONIC.
+- DONE (1.9.4, web page) **The install page and the update check know other firmware.** If your FM-1 runs firmware we do not recognize, the Install page shows a red warning (back up your FM-1 first, everything on it could be lost) and asks you to tick a box once; then Install works with no more warnings. The original M-VAVE firmware and FM1 Tonic are recognized as before.
+- DONE (1.9.4, manual) **User manual.** the THEME and SCREEN COLOUR rows, in all languages.
+
 ## FM1 Tonic 1.9.3 · 29 November 2026
 
 - DONE (firmware 1.9.3, wip808) **Zoom: bigger names and values.** when you turn a knob, the grey name and the value in the zoom are bigger, so the value is easy to read. A long value like +15.87 sm no longer drops to a small size.
 - DONE (firmware 1.9.3, wip808) **PITCH MOD RATE shows its unit.** RATE shows ms when the shape is DECAY, and Hz (kHz) when the shape is SINE or RANDOM.
 - DONE (firmware 1.9.3, wip808) **The first pitch shape is named DECAY** on the PITCH MOD page (the NOISE ENVELOPE page keeps EXPONENTIAL).
+- DONE (firmware 1.9.3, wip815) **NEROTONIC VIOLA.** the last NEROTONIC colour is now a bluish purple called VIOLA (it was ROSA, a pink).
+- DONE (firmware 1.9.3, wip814) **NEROTONIC: cleaner waveform buttons.** the unlit round mode buttons (OSCILLATOR, NOISE FILTER, NOISE ENVELOPE, PITCH MOD) no longer sit in a grey smudge: only a faint thin shadow is left.
 - DONE (1.9.3, manual) **Clave recipe** changed (random pitch wobble, 583 Hz) and every recipe's RATE written as the screen shows it (ms).
 
 ## FM1 Tonic 1.9.2 · 29 November 2026
 
-- DONE (firmware 1.9.2, wip789-793) **NEROTONIC.** a dark skin with a black ground, white words, and the light colour you choose. In the SETTINGS list, turn THEME to NEROTONIC ROSSO, ARANCIO, GIALLO, VERDE, BLU or VIOLA.
+- DONE (firmware 1.9.2, wip789-793) **NEROTONIC.** a dark skin with a black ground, white words, and the light colour you choose. In the SETTINGS list, turn THEME to NEROTONIC (since 1.9.4 the colour is the SCREEN COLOUR row under it: ROSSO, ARANCIO, GIALLO, VERDE, BLU or VIOLA).
 - DONE (firmware 1.9.2, wip787) **LOUD is louder.** OUTPUT = LOUD now gives about 6 dB more level, caught by the master limiter (with LIMIT on). NORMAL is unchanged.
 - DONE (firmware 1.9.2, wip786) **Starts on the OSCILLATOR page.** when you switch on the FM-1, and in the emulator on the web page, it opens on the OSCILLATOR page.
 - DONE (firmware 1.9.2, wip785) **Mode names: EXPONENTIAL is bigger.** on the NOISE ENVELOPE page the name EXPONENTIAL now has the same size (in 1.9.3 the PITCH MOD page calls it DECAY) as SINE, RANDOM and the other names.

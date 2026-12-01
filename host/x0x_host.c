@@ -1081,6 +1081,7 @@ static int expect(const char *what, const char *val)
     else if (!strcmp(what, "d_zoomoff")) got = proj.set.zoom_off;
     else if (!strcmp(what, "d_namemanual")) got = proj.set.name_manual;
     else if (!strcmp(what, "d_palette")) got = proj.set.palette;
+    else if (!strcmp(what, "d_lite")) got = proj.set.lite ? proj.set.lite - 1 : 4;
     else if (!strcmp(what, "lowbatt")) got = ui_lowbatt();
     else if (!strcmp(what, "msmode")) got = ui_msmode();
     else if (!strcmp(what, "d_tonicch")) got = seq.ch[0] + 1;                /* the Tonic's MIDI channel as the screen shows it */
@@ -1307,7 +1308,21 @@ int main(int argc, char **argv)
             run_ms(50);
         } else if (!strcmp(cmd, "palette")) {           /* palette N: the skin (0 = the old black one, 6 = GRIGIOTONIC), for a shot */
             proj.set.palette = (uint8_t)atoi(a);
-            palette_set((uint32_t)proj.set.palette);
+            if (proj.set.palette >= 8) {                 /* wip818: the old numbers 8..12 (NEROTONIC ARANCIO .. VIOLA) still work in a scenario: skin 7 + the colour */
+                proj.set.lite = (uint8_t)(proj.set.palette - 7 + 1);
+                proj.set.palette = 7;
+            }
+            palette_set((uint32_t)proj.set.palette, (uint32_t)(proj.set.lite ? proj.set.lite - 1 : 4));
+            ui_redraw();
+            run_ms(50);
+        } else if (!strcmp(cmd, "oldtheme")) {          /* oldtheme N: settings as a pre-1.9.4 unit saved them (THEME N = 0..12, no SCREEN COLOUR), written to the flash; then reboot */
+            proj.set.palette = (uint8_t)atoi(a);
+            proj.set.lite = 0;
+            project_save_settings();
+        } else if (!strcmp(cmd, "lite")) {              /* lite N: the SCREEN COLOUR 0-5 (ROSSO .. VIOLA) */
+            proj.set.lite = (uint8_t)(atoi(a) + 1);
+            palette_set((uint32_t)proj.set.palette, (uint32_t)atoi(a));
+            ui_redraw();
             run_ms(50);
         } else if (!strcmp(cmd, "param")) {             /* param T V I VALUE: a sound pot, as a knob would set it */
             int t = atoi(a), v = atoi(b), i = atoi(c), val = atoi(line_d);

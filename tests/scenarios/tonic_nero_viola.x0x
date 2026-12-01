@@ -5,10 +5,10 @@ tap GLO
 tap GLO
 tap GLO
 tap GLO
-turn SELECT 11
-turn ALGO 6
+palette 12
 wait 300
-expect d_palette 12
+expect d_palette 7
+expect d_lite 5
 tap ENV
 wait 300
 turn K1 8 80
