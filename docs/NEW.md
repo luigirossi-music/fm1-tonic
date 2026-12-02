@@ -2,6 +2,16 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.9.5 · 1 December 2026
+
+- DONE (firmware 1.9.5, wip828) **A simpler GLOBAL page.** The three sliders are gone. The TEMPO is now a big number in the middle of the page, turned with knob 2. Knob 1 is QUANTIZATION (it shows its big value when you turn it) and knob 3 is FILL RATE, as before; knob 4 is free. SWING is no longer on this page: it stays on the SEQ page (knob 4) and in the SWING setting.
+- DONE (firmware 1.9.5, wip829) **GLOBAL and MEMORY swap places.** On the GLO button, GLOBAL is now the 4th press (VEL, MIXER, COMP, GLOBAL) and the MEMORY page is behind it: turn ALGORITHM right to see MEMORY, left to come back to GLOBAL. The next GLO press still opens the SETTINGS list.
+- DONE (firmware 1.9.5, wip830) **NEROTONIC: clearer RNDM buttons.** On the dark skin the RNDM letters are white on the blue button (GLO first page) and black on the purple button (SEL page), so both read well.
+- DONE (firmware 1.9.5, wip830) **RANDOM ALL stays silent.** RANDOM ALL no longer plays one track to hear it (one voice says nothing about eight new sounds); the single RANDOM still plays the new sound when the pattern is stopped.
+- DONE (firmware 1.9.5, wip832) **The two RANDOM buttons swap places.** RANDOM ALL is now on the GLO first page: hold FILL and turn knob 4 (FILL is an extra safety layer, turning knob 4 alone or with FUNC only shows a reminder). The random sound for the selected track is now on the SEL page: hold FUNC and turn knob 4. The button colours stay where they were (blue on the GLO page, purple on the SEL page).
+- DONE (firmware 1.9.5, wip831) **LOW CUT ring: the mirror of HIGH CUT.** On the HOME page (MIX 2) and in its zoom, the LOW CUT ring is lit all round at 20 Hz (nothing cut) and goes grey, with no colour, at 663 Hz; the HIGH CUT ring is lit at its open end (22 kHz) and empties as you turn it left, so the two now move the same way.
+- DONE (1.9.5, manual) **User manual.** the GLOBAL and MEMORY rows, the GLO order, the two RANDOM rows and a small RANDOM cheat sheet, in all languages.
+
 ## FM1 Tonic 1.9.4 · 30 November 2026
 
 - DONE (firmware 1.9.4, wip818) **Skin and screen colour are two settings.** In the SETTINGS list, THEME is the skin (GRIGIOTONIC or NEROTONIC) and the new SCREEN COLOUR row under it is the light colour: ROSSO, ARANCIO, GIALLO, VERDE, BLU or VIOLA. Mix them as you like: GRIGIOTONIC can now be red, orange, yellow, green or violet too (BLU is the colour it always had). A unit that had a NEROTONIC colour keeps it.

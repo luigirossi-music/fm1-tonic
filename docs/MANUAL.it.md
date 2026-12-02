@@ -138,7 +138,7 @@ Eccezioni: su PERFORM, MUTE / SOLO, sulla pagina dei pattern e sul mixer GLO i t
 | SEQ | Knob, SELECT, ALGORITHM, {o:FILL + SEQ} | Vedi la tabella di SEQ nel capitolo 3. |
 | GLO > VEL | {r:FUNC + knob 4} | Un nuovo suono casuale per la traccia selezionata. |
 | SEL | {r:FUNC + knob 4} | Un nuovo suono casuale per TUTTE le tracce. |
-| GLOBAL (GLO > MEMORY, ALGORITHM a destra) | Knob 4 (oppure HOME tenuto + SELECT) | Il tempo. |
+| GLOBAL (GLO > GLOBAL) | Knob 4 (oppure HOME tenuto + SELECT) | Il tempo. |
 
 ### Elenco completo delle funzioni
 
@@ -261,7 +261,7 @@ Tutte e quattro sono pagine di traccia: p-lock e chance funzionano qui.
 
 | Pulsante | Knob 1 · 2 · 3 · 4 | Anche in questa pagina |
 |---|---|---|
-| **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = nessuno) · RATE · RANDOM ALL | FUNC + knob 4 (il pulsante viola): un nuovo suono casuale per TUTTE le 8 tracce, sicuro come il casuale di una traccia (livello e pan restano, la distorsione non arriva mai al massimo). Il knob 4 da solo mostra solo un promemoria. Nessun annulla. |
+| **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = nessuno) · RATE · RANDOM | FUNC + knob 4 (il pulsante viola): la traccia selezionata riceve un nuovo suono casuale (solo le 21 impostazioni del suono). Il knob 4 da solo mostra solo un promemoria. |
 | **ENV** OSCILLATOR | WAVE (SINE, TRI, SAW) · FREQUENCY (20 Hz-20 kHz) · ATTACK · DECAY | OCT- / OCT+ spostano la frequenza di un'ottava. |
 | **LFO** NOISE FILTER | MODE (low pass, band pass, high pass) · FREQUENCY · Q · - | |
 | **EDIT** NOISE ENVELOPE | MODE (EXP, LIN, CLAP) · pulsante CHOKE · ATTACK · DECAY | {r:FUNC + knob 2 a destra}: la traccia entra nel gruppo choke; a sinistra: esce. Il knob 2 da solo mostra solo un messaggio. ALGORITHM a destra: la schermata CHOKE. {r:FUNC, tocco su EDIT}: DELETE AUTOMATION? (OCT+ sì, OCT- no). |
@@ -271,16 +271,24 @@ DELETE AUTOMATION elimina i p-lock e il movimento registrato della traccia selez
 
 ### GLO
 
-Pressione = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
+Pressione = VEL → MIXER → COMP → GLOBAL → SETTINGS → VEL (MEMORY: ALGORITHM right on GLOBAL).
 
 | Pagina | Knob 1 · 2 · 3 · 4 | Anche in questa pagina |
 |---|---|---|
-| **VEL** | OSC · NOISE · PITCH MOD (quanto la velocity muove ciascuno) · RANDOM | {r:FUNC + knob 4}: la traccia selezionata riceve un nuovo suono casuale (solo le 21 impostazioni del suono). Il knob 4 da solo mostra solo un promemoria. Pagina di traccia: i p-lock funzionano. |
+| **VEL** | OSC · NOISE · PITCH MOD (quanto la velocity muove ciascuno) · RANDOM ALL | {r:FILL + knob 4}: un nuovo suono casuale per TUTTE le 8 tracce, sicuro come il casuale di una traccia (livello e pan restano, la distorsione non arriva mai al massimo). Il knob 4 da solo mostra solo un promemoria. Nessun annulla. Pagina di traccia: i p-lock funzionano. |
 | **MIXER** | LEVEL delle quattro tracce mostrate | Otto slider alti; SELECT passa dalle tracce da 1 a 4 a quelle da 5 a 8 e, come dice il suggerimento blu sullo schermo, alterna level / pan (pan al centro = rosso). Un colpo accende il suo slider. I tasti sono quelli di PERFORM: {r:FUNC tocco}: modo MUTE, o riattiva tutto; {o:FILL tocco}: modo SOLO, o cancella tutti i solo; i tasti neri da 1 a 8 mettono quella traccia in mute (modo MUTE) o in solo (modo SOLO), e una traccia che il solo zittisce è grigia; tasti bianchi da 1 a 16: pattern successivo (non in modo song). Un punto rosso sotto uno slider = abbassata dal sidechain, viola = input del sidechain. |
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Compressore master, ratio 4:1, un ago mostra la riduzione di guadagno. Default: niente compresso (0.0 dB / 0.0 dB). Si conserva solo con SAVE. |
-| **MEMORY** | - | Una batteria mostra quanto è piena la memoria del progetto (pattern, song, movimento, note ARP). Viola dal 90 %, FULL al 100 %: a quel punto un salvataggio viene rifiutato. ALGORITHM a destra: la pagina GLOBAL. |
-| **GLOBAL** (MEMORY, ALGORITHM a destra) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM a sinistra: torna a MEMORY. SWING è lo stesso controllo di SEQ: un solo valore per tutti i pattern (a meno che l'impostazione SWING sia PER PATTERN). |
+| **GLOBAL** (GLO, after COMP) | QUANTIZATION (1/8 ... 1/32) · TEMPO · FILL RATE (2x, 4x, 8x) | ALGORITHM a destra: la pagina MEMORY. GLO ancora: la lista SETTINGS. Il TEMPO è il numero grande della pagina. La manopola 4 non è usata. SWING non è più in questa pagina: è su SEQ (manopola 4), un solo valore per tutti i pattern (a meno che l'impostazione SWING sia PER PATTERN). |
+| **MEMORY** (GLOBAL, ALGORITHM right) | - | Una batteria mostra quanto è piena la memoria del progetto (pattern, song, movimento, note ARP). Viola dal 90 %, FULL al 100 %: a quel punto un salvataggio viene rifiutato. ALGORITHM a sinistra: torna a GLOBAL. GLO ancora: la lista SETTINGS. |
 | **SETTINGS** | lista (SELECT sposta) | Righe: clock out, notes out, canale MIDI del Tonic, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC o NEROTONIC), screen colour, zoom knob (sì / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Quelle meno ovvie sono spiegate subito sotto. Le modifiche si conservano da sole circa un secondo e mezzo dopo che smetti di toccare (il sequencer deve essere fermo). |
+
+#### Promemoria del casuale
+
+| PULSANTI | COSA FA |
+|---|---|
+| {r:SEL}, poi {r:FUNC + knob 4} | suono casuale, questa traccia |
+| {r:GLO}, poi {r:FILL + knob 4} | suono casuale, tutte le 8 tracce |
+| knob 4 da solo | solo un promemoria |
 
 #### Impostazioni GLO: quelle meno ovvie
 

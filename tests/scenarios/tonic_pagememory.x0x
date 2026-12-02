@@ -65,22 +65,32 @@ tap GLO
 tap ENV
 tap GLO
 expect view 4
-# wip755: GLOBAL is MEMORY's 2nd page: from the settings list GLO x4 = MEMORY, ALGORITHM right = GLOBAL; leave; GLO comes back to GLOBAL; ALGORITHM left = MEMORY; HOME on MEMORY goes back to the page before it
+# wip829: MEMORY is GLOBAL's 2nd page: from the settings list GLO x4 = GLOBAL, ALGORITHM right = MEMORY; leave; GLO comes back to GLOBAL; ALGORITHM right = MEMORY; leave; GLO comes back to MEMORY; HOME on MEMORY goes back to the page before it
 tap GLO
 tap GLO
 tap GLO
 tap GLO
-turn ALGO 1
 wait 100
 expect view 10
 tap ENV
 tap GLO
 expect view 10
-turn ALGO -1
+turn ALGO 1
 wait 100
 expect view 4
 tap ENV
 tap GLO
+expect view 4
+tap HOME
+expect view 12
+# GLOBAL reached from OSC (the page before): ALGORITHM right = MEMORY, HOME = OSC again; the page after ALGORITHM left / right keeps the page before
+tap GLO
+expect view 4
+turn ALGO -1
+wait 100
+expect view 10
+turn ALGO 1
+wait 100
 expect view 4
 tap HOME
 expect view 12

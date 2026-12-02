@@ -1,4 +1,4 @@
-# wip267: GLO 3rd press = the MEMORY page (a vertical battery); 4th = the settings list; HOME leaves
+# wip267: the MEMORY page (a vertical battery); wip829: it is GLOBAL's 2nd page (GLO 4th press = GLOBAL, ALGORITHM right = MEMORY); the next GLO press = the settings list; HOME leaves
 wait 300
 tap GLO   # wip290: 1st press = VEL
 tap GLO
@@ -6,6 +6,8 @@ shot mem_1_mixer.png
 tap GLO
 shot mem_2_comp.png
 tap GLO
+wait 100
+turn ALGO 1
 wait 200
 shot mem_3_memory.png
 wait 150
@@ -17,5 +19,6 @@ tap GLO   # wip290: 1st press = VEL
 tap GLO
 tap GLO
 tap GLO
+turn ALGO 1
 tap HOME
 shot mem_5_home_from_memory.png

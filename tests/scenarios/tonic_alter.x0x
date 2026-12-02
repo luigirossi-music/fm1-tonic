@@ -1,0 +1,52 @@
+# wip836: ALTER = a subtle variation of ALL the sounds: GLO 1st press (VEL page, view 15), black key 8 (b7 in scenarios) held + turn K4.
+# Level stays; the track pick does not move (key 8 does nothing else on this page); K4 alone only shows the two reminders; on other pages key 8 still picks track 8.
+wait 300
+tap GLO
+expect view 15
+param 0 0 3 0
+param 0 7 3 0
+turn K4 1 80
+shot alter_warn.png
+expect sound0.0.3 0
+expect sound0.7.3 0
+key b7 down
+expect sel 0
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+turn K4 1 80
+wait 150
+shot alter_blink.png
+key b7 up
+expect view 15
+expect sel 0
+expect sound0.0.3 >0
+expect sound0.7.3 >0
+expect sound0.0.3 <20
+expect sound0.0.17 101
+expect sound0.7.17 101
+expect sound0.0.21 64
+tap SEL
+expect view 11
+key b7 down
+key b7 up
+expect sel 7

@@ -22,12 +22,15 @@ shot gt_sl_noise_k2.png
 tap GLO
 turn K2 10 80
 shot gt_sl_vel_k2.png
-tap HOME
-tap HOME
-tap HOME
+# wip829: GLOBAL = GLO x4 (VEL, MIXER, COMP, GLOBAL); MEMORY is behind ALGORITHM right
+tap GLO
+tap GLO
+tap GLO
+wait 100
+expect view 10
 turn K1 2 80
 shot gt_sl_glob_k1.png
 turn K3 1 80
 shot gt_sl_glob_k3.png
-turn K4 10 80
-shot gt_sl_glob_k4_zoom.png
+turn K2 10 80
+shot gt_sl_glob_k2_nozoom.png

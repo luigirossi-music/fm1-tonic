@@ -1,0 +1,38 @@
+# DRAFT (wip835): signed build on GitHub. NOT ACTIVE: it sits outside .github/workflows on purpose.
+# NEVER put it in luigirossi-music/fm1-tonic first: the firmware hub reads the NEWEST release, a half-working release would break it.
+# Try it in a throwaway TEST repo: copy it to .github/workflows/release.yml there, push a tag like v0.0.1-test.
+# UNTESTED: no network to GitHub / gitee from the workspace. Expect fixes. Names marked (CHECK) are guesses.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write        # make the release
+  id-token: write        # the signature
+  attestations: write    # keep the signed proof on GitHub
+jobs:
+  build:
+    runs-on: ubuntu-22.04    # x86-64 Linux: the JieLi toolchain runs here natively, no Docker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install Pillow
+      - name: JieLi toolchain
+        run: tools/get_toolchain.sh          # installs to ~/.jieli/toolchain
+      - name: JieLi AC79 SDK (three files are used)
+        run: git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK
+      - name: Build
+        run: ./build.sh --release "${GITHUB_REF_NAME#v}"
+      - name: Find the package
+        id: pkg
+        run: echo "file=$(ls build/*.fwsc | head -n 1)" >> "$GITHUB_OUTPUT"    # (CHECK) the real name is fm1-tonic-X.Y.Z.fwsc?
+      - uses: actions/attest-build-provenance@v1
+        with: { subject-path: '${{ steps.pkg.outputs.file }}' }
+      - name: Release with the notes (What's new + Future updates, as github_publish.sh does)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          python3 tools/release_notes.py "$VER" -o notes.md
+          printf '\nBuilt by GitHub Actions from %s, signed.\n' "$GITHUB_SHA" >> notes.md
+          gh release create "$GITHUB_REF_NAME" "${{ steps.pkg.outputs.file }}" --title "$GITHUB_REF_NAME" --notes-file notes.md

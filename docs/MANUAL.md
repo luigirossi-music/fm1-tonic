@@ -140,7 +140,7 @@ Exceptions: on PERFORM, MUTE / SOLO, the pattern page and the GLO mixer the blac
 | SEQ | Knobs, SELECT, ALGORITHM, {o:FILL + SEQ} | See the SEQ table in chapter 3. |
 | GLO > VEL | {r:FUNC + knob 4} | A new random sound for the selected track. |
 | SEL | {r:FUNC + knob 4} | A new random sound for ALL tracks. |
-| GLOBAL (GLO > MEMORY, ALGORITHM right) | Knob 4 (or HOME held + SELECT) | The tempo. |
+| GLOBAL (GLO > GLOBAL) | Knob 4 (or HOME held + SELECT) | The tempo. |
 
 
 ### Complete feature list
@@ -264,7 +264,7 @@ All four are track pages: p-locks and chance work on them.
 
 | Button | Knob 1 · 2 · 3 · 4 | Also on this page |
 |---|---|---|
-| **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = none) · RATE · RANDOM ALL | FUNC + knob 4 (the purple button): a new random sound for ALL 8 tracks, safe as the single random (level and pan stay, distortion never at its maximum). Knob 4 alone shows only a reminder. No undo. |
+| **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = none) · RATE · RANDOM | FUNC + knob 4 (the purple button): the selected track gets a new random sound (the 21 sound settings only; the random never reaches the maximum distortion, and the higher the track's level is above its default the lower that ceiling (1 for 1), by hand you can still turn it all the way). Knob 4 alone only shows a reminder. |
 | **ENV** OSCILLATOR | WAVE (SINE, TRI, SAW) · FREQUENCY (20 Hz-20 kHz) · ATTACK · DECAY | OCT- / OCT+ move the frequency by an octave. |
 | **LFO** NOISE FILTER | MODE (low pass, band pass, high pass) · FREQUENCY · Q · - | |
 | **EDIT** NOISE ENVELOPE | MODE (EXP, LIN, CLAP) · CHOKE button · ATTACK · DECAY | {r:FUNC + knob 2 right}: the track joins the choke group; left: leaves. Knob 2 alone only shows a message. ALGORITHM right: the CHOKE screen. {r:FUNC, tap EDIT}: DELETE AUTOMATION? (OCT+ yes, OCT- no). |
@@ -274,16 +274,24 @@ DELETE AUTOMATION removes the selected track's p-locks and recorded motion in th
 
 ### GLO
 
-Press = VEL → MIXER → COMP → MEMORY → SETTINGS → VEL.
+Press = VEL → MIXER → COMP → GLOBAL → SETTINGS → VEL (MEMORY: ALGORITHM right on GLOBAL).
 
 | Page | Knob 1 · 2 · 3 · 4 | Also on this page |
 |---|---|---|
-| **VEL** | OSC · NOISE · PITCH MOD (how much velocity moves each) · RANDOM | {r:FUNC + knob 4}: the selected track gets a new random sound (the 21 sound settings only; the random never reaches the maximum distortion, and the higher the track's level is above its default the lower that ceiling (1 for 1), by hand you can still turn it all the way). Knob 4 alone only shows a reminder. Track page: p-locks work. |
+| **VEL** | OSC · NOISE · PITCH MOD (how much velocity moves each) · RANDOM ALL | {r:FILL + knob 4}: a new random sound for ALL 8 tracks, safe as the single random (level and pan stay, distortion never at its maximum). Knob 4 alone shows only a reminder. No undo. Track page: p-locks work. |
 | **MIXER** | LEVEL of the four tracks shown | Eight tall sliders; SELECT switches tracks 1 to 4 / 5 to 8 and, as the blue hint on the screen says, cycles level / pan (pan centre = red). A hit lights its slider. The keys are the PERFORM ones: {r:FUNC tap}: MUTE mode, or unmute all; {o:FILL tap}: SOLO mode, or clear all solos; black keys 1 to 8 mute (MUTE mode) or solo (SOLO mode) that track, and a track the solo silences is grey; white keys 1 to 16: next pattern (not in song mode). A red dot under a slider = turned down by the sidechain, purple = sidechain input. |
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Master compressor, ratio 4:1, a needle shows gain reduction. Default: nothing compressed (0.0 dB / 0.0 dB). Kept only by SAVE. |
-| **MEMORY** | - | A battery shows how full the project memory is (patterns, song, motion, ARP notes). Purple from 90 %, FULL at 100 %: a save is then refused. ALGORITHM right: the GLOBAL page. |
-| **GLOBAL** (MEMORY, ALGORITHM right) | QUANTIZATION (1/8 ... 1/32) · SWING · FILL RATE (2x, 4x, 8x) · TEMPO | ALGORITHM left: back to MEMORY. SWING is the same control as on SEQ: one value for all patterns (unless the SWING setting is PER PATTERN). |
+| **GLOBAL** (GLO, after COMP) | QUANTIZATION (1/8 ... 1/32) · TEMPO · FILL RATE (2x, 4x, 8x) | ALGORITHM right: the MEMORY page. GLO again: the SETTINGS list. The TEMPO is the big number on the page. Knob 4 is not used. SWING is no longer on this page: it is on SEQ (knob 4), one value for all patterns (unless the SWING setting is PER PATTERN). |
+| **MEMORY** (GLOBAL, ALGORITHM right) | - | A battery shows how full the project memory is (patterns, song, motion, ARP notes). Purple from 90 %, FULL at 100 %: a save is then refused. ALGORITHM left: back to GLOBAL. GLO again: the SETTINGS list. |
 | **SETTINGS** | list (SELECT moves) | Rows: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC or NEROTONIC), screen colour, zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. The non-obvious ones are explained just below. Changes are kept by themselves about a second and a half after you stop touching things (the sequencer must be stopped). |
+
+#### Random cheat sheet
+
+| BUTTONS | WHAT IT DOES |
+|---|---|
+| {r:SEL}, then {r:FUNC + knob 4} | random sound, this track |
+| {r:GLO}, then {r:FILL + knob 4} | random sound, all 8 tracks |
+| knob 4 alone | reminder only |
 
 #### GLO settings: the ones that are not obvious
 

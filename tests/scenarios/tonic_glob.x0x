@@ -1,12 +1,11 @@
-# wip755: GLOBAL PARAMETERS is MEMORY's 2nd page of the GLO button (it was HOME's 3rd press; the old HOME cycle text here was out of date since wip695)
-# GLOBAL: K1 quantization (5 positions, SLOW: 4 clicks a step), K2 swing 0-100, K3 fill rate (3 positions, SLOW)
+# wip829: GLOBAL is the GLO button's 4th press (VEL, MIXER, COMP, GLOBAL); MEMORY is its 2nd page (ALGORITHM right); it was HOME's 3rd press before wip755
+# wip828 (1.9.5): GLOBAL: K1 quantization (5 positions, SLOW: 4 clicks a step), K2 the TEMPO (big number on the page, no zoom), K3 fill rate (3 positions, SLOW), K4 free; NO swing here (SEQ K4, PERFORM K2, GLO setting)
 # Defaults: grid RATE_16 (0), swing 0, fill code 0 (= 4x)
 wait 300
 tap GLO
 tap GLO
 tap GLO
 tap GLO
-turn ALGO 1
 wait 100
 expect view 10
 shot glob_idle.png
@@ -24,10 +23,6 @@ turn K1 -4 80
 expect grid 0
 turn K1 -8 80
 expect grid 4
-# swing: normal steps
-turn K2 30 80
-expect swing 30
-shot glob_swingbox.png
 # fill rate: 4 clicks -> 8x (code 2); 8 clicks back -> 2x (code 1)
 wait 1000
 turn K3 4 80
@@ -36,9 +31,12 @@ shot glob_fillbox.png
 wait 1000
 turn K3 -8 80
 expect fillcode 1
-# K4: the tempo slider (20..275 bpm)
+# K2: the tempo (20..275 bpm): the number on the page, no zoom and no box
 wait 1000
-turn K4 10 80
+turn K2 10 80
 shot glob_tempobox.png
+# K4 is free: nothing happens
+turn K4 10 80
+shot glob_k4_free.png
 wait 3000
 shot glob_idle2.png

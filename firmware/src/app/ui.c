@@ -1239,7 +1239,7 @@ static void build_pages(void)
         }
         break;
     case V_GLOB:                                       /* wip755: GLO, MEMORY, ALGORITHM right: the pattern's grid, swing and fill rate (no track number) (it was HOME's 3rd press) */
-        add_page("GLOBAL", PR(R_QUANT, 0, 0, 0), PR(R_SWING, 0, 0, 0), PR(R_FILLR, 0, 0, 0), PR(R_TEMPO, 0, 0, 0));   /* K4: the tempo, a slider at the bottom */
+        add_page("GLOBAL", PR(R_QUANT, 0, 0, 0), PR(R_TEMPO, 0, 0, 0), PR(R_FILLR, 0, 0, 0), NONE);   /* wip828 (1.9.5): K1 = QUANTIZATION, K2 = the TEMPO (big number on the page), K3 = FILL RATE, K4 free; SWING is on SEQUENCE (K4), PERFORM (K2) and the GLO setting SWING */
         break;
     case V_PMOD:                                       /* SEL: the selected track's pitch mod: shape, amount, rate */
         {
@@ -1836,9 +1836,9 @@ static int help_lines(int b, const char *l[HELP_LINES])
     case B_EDIT: L("NOISE ENVELOPE"); L("HOLD A STEP + KNOB: P-LOCK");
         L("HOLD A STEP + SELECT: ITS CHANCE"); L("FUNC + EDIT: DELETE AUTOMATION");   /* wip367 */
         break;
-    case B_GLO: L("VEL: OSC NOISE MOD"); L("AGAIN: MIXER, COMP,"); L("THEN: MEMORY, SETTINGS, SAVE."); L("GLO + ACCENT: UNDO"); L("GLO + FILL: REDO"); break;   /* wip417: undo / redo moved here from HOME + REC / PLAY */
+    case B_GLO: L("VEL: OSC NOISE MOD"); L("AGAIN: MIXER, COMP,"); L("THEN: GLOBAL (MEMORY), SETTINGS."); L("GLO + ACCENT: UNDO"); L("GLO + FILL: REDO"); break;   /* wip417: undo / redo moved here from HOME + REC / PLAY */
     case B_HOME:
-        L("MIX 2: LEVEL PAN LOW HI CUT"); L("AGAIN: PERFORM, GLOBAL");
+        L("MIX 2: LEVEL PAN LOW HI CUT"); L("AGAIN: PERFORM, MIX 2");
         L("LIST: BACK   QUESTION: NO");
         if (tonic_part()) L("FUNC + HOME: RENAME PROJECT");
         break;
@@ -2888,8 +2888,8 @@ static uint8_t sub_mem[NVIEWS];
 static uint8_t home_mem;               /* wip696: the last page of the HOME group: 0 MIX 2, 1 PERFORM (wip755: GLOBAL left HOME for the GLO MEMORY page) */
 static uint8_t fx_pg;                  /* wip696: the effects page (V_FX page 1..4) last seen in the FX group (ui.fx_mem == 2) */
 
-static uint8_t glo_mem;                /* wip697: the last page of the GLO group: 0 VEL, 1 MIXER, 2 COMP, 3 MEMORY, 4 SETTINGS list, 5 GLOBAL (wip755: the 2nd page of MEMORY) */
-static uint8_t glob_prev;              /* wip755: the page that was before MEMORY, kept while GLOBAL (MEMORY's 2nd page) is open, so HOME on MEMORY still goes where it did */
+static uint8_t glo_mem;                /* wip697: the last page of the GLO group: 0 VEL, 1 MIXER, 2 COMP, 3 MEMORY, 4 SETTINGS list, 5 GLOBAL (wip829: GLOBAL is the 4th press, MEMORY its 2nd page, behind ALGORITHM right) */
+static uint8_t glob_prev;              /* wip755: the page that was before GLOBAL / MEMORY, kept while the other one of the two is open, so HOME on MEMORY still goes where it did */
 
 static void note_groups(void)          /* wip696: remember where each button group was left (called every frame and when HOME / FX is pressed) */
 {
@@ -3366,8 +3366,52 @@ static void tn_randomize(int all)
         rnd_all_until = now + 900u;
     else
         rnd_until = now + 900u;
-    if (!seq.playing)
+    if (!all && !seq.playing)                         /* wip830: RANDOM ALL does not audition (one voice sounding says nothing about eight new sounds) */
         engine_drum(PART_909, v, 0.75f);              /* stopped: hear the new sound (playing: the pattern plays it) */
+}
+
+/* wip836 ALTER: a SUBTLE variation of the sounds of all the voices (GLO 1st press = VEL page, black key 8 held + turn knob 4).
+ * Every sound setting moves a little (up to about 6 % of its range, up or down) from where it is: the patches stay recognisable.
+ * Not touched: LEVEL, the pan and the sends (not in this loop), the settings that are a CHOICE (wave, filter / mod mode: max < 8).
+ * Distortion never goes above what it was or the RANDOM ceiling (and the louder the level, the lower that ceiling, as in RANDOM). No audition. */
+static void tn_alter(void)
+{
+    int v, i;
+    uint32_t now = plat_ms();
+    if (!tn_page_ok() || ui.overlay != O_NONE || lock_step() >= 0)
+        return;
+    if (now - rnd_last < 120u)                        /* a fast spin: one variation per 120 ms at most */
+        return;
+    rnd_last = now;
+    sv_rng ^= now * 2654435761u + 1u;
+    if (!sv_rng)
+        sv_rng = 0x2F6E2B1u;
+    for (v = 0; v < NDRUM_TONIC; v++)
+        for (i = 0; i < TN_NPARAMS; i++) {
+            const x0x_param_t *d = tonic_param(v, i);
+            int max, amt, cur, pot;
+            if (i == TNP_LEVEL || !d || d->max < 8)
+                continue;
+            max = d->max;
+            amt = max / 16 > 1 ? max / 16 : 1;
+            cur = (int)proj.sound.v[T_909][v][i];
+            pot = cur + (int)(sv_rand() % (uint32_t)(2 * amt + 1)) - amt;
+            if (i == TNP_DIST) {
+                int top = (max * 3) / 4;
+                int over = (int)proj.sound.v[T_909][v][TNP_LEVEL] - 101;
+                int lim;
+                if (over > 0)
+                    top = over >= top ? 0 : top - over;
+                lim = cur > top ? cur : top;
+                if (pot > lim)
+                    pot = lim;
+            }
+            pot = pot < 0 ? 0 : pot > max ? max : pot;
+            if (pot != cur)
+                tn_put(v, i, (uint8_t)pot, tonic_pot_to_val(i, pot));
+        }
+    mark_dirty();
+    rnd_all_until = now + 900u;                       /* the blue button blinks */
 }
 
 /* wip236 LIVE RECORDING on every page but PERFORM (and the pattern page, whose black keys are mutes): a black key 1-8 picks
@@ -3616,6 +3660,8 @@ static void dck_voice(int v)                          /* wip350: a black key 1-8
 static void key_event(int k, int down)
 {
     int w = KEY_WHITE[k], bl = KEY_BLACK[k], wp = w >= 0 ? ui.pbank * 16 + w : -1;   /* wp: a white key's pattern */
+    if (bl == 7 && ui.view == V_VEL && ui.overlay == O_NONE && tonic_part() && !perf_testing())   /* wip836: on the GLO first page black key 8 is the ALTER key (held + knob 4): no track pick, no sound, no recording, no mute */
+        return;
     if (!down && (bl == 8 || bl == 9 || bl == 10))          /* ACCENT / FILL / FUNC let go, whatever the screen shows now */
         ui.mod_held &= (uint8_t)~(1u << (bl - 8));
     {                                                       /* wip417: GLO held + ACCENT = UNDO, GLO held + FILL = REDO (any page, the ARP page too); GLO's own release then stays quiet */
@@ -4323,12 +4369,13 @@ static void button_tap(int b)
     case B_LFO:                                       /* NOISE (the old mixer / master pages are no longer reached from here; 2nd press: later) */
         set_view(V_NOISE);
         break;
-    case B_GLO:                                       /* wip290: 1st press = VEL, then the MIXER, COMP, MEMORY, the settings list, and back to VEL */
-        if (ui.view == V_GLO && ui.overlay == O_NONE)
-            ui.overlay = O_MEM;                       /* wip267: COMP -> MEMORY (the battery) */
-        else if (ui.view == V_GLO && ui.overlay == O_MEM)
-            open_global();                            /* MEMORY -> the settings list */
-        else if (ui.view == V_GLOB) {                 /* wip755: GLOBAL (MEMORY's 2nd page) -> the settings list, like MEMORY */
+    case B_GLO:                                       /* wip290: 1st press = VEL, then the MIXER, COMP, GLOBAL (wip829: MEMORY is its 2nd page), the settings list, and back to VEL */
+        if (ui.view == V_GLO && ui.overlay == O_NONE) {
+            glob_prev = ui.prev_view;                 /* wip829: COMP -> GLOBAL (the page before COMP is kept, so HOME on MEMORY still goes where it did) */
+            set_view(V_GLOB);
+        } else if (ui.view == V_GLO && ui.overlay == O_MEM)
+            open_global();                            /* MEMORY (GLOBAL's 2nd page) -> the settings list */
+        else if (ui.view == V_GLOB) {                 /* wip829: GLOBAL -> the settings list (MEMORY, behind ALGORITHM right, does the same) */
             set_view(V_GLO);
             open_global();
         }
@@ -4603,13 +4650,13 @@ static void input(void)
         } else if (ui.view == V_SONG && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip624: the SONG screen: ALGORITHM moves the bar row like K1 (0 .. END, stops at the ends) */
             int mx = song()->len < NSONG ? (int)song()->len : NSONG - 1, nr = (int)ui.song_sel + (e > 0 ? 1 : -1);
             ui.song_sel = (uint8_t)(nr < 0 ? 0 : nr > mx ? mx : nr);
-        } else if (ui.view == V_GLO && ui.overlay == O_MEM && e > 0 && tonic_part() && !ui.help) {   /* wip755: MEMORY: ALGORITHM right = GLOBAL (RATE / SWING / FILL RATE / TEMPO) */
-            glob_prev = ui.prev_view;
-            set_view(V_GLOB);
-        } else if (ui.view == V_GLOB && ui.overlay == O_NONE && e < 0 && tonic_part() && !ui.help) {   /* wip755: GLOBAL: ALGORITHM left = back to MEMORY */
+        } else if (ui.view == V_GLOB && ui.overlay == O_NONE && e > 0 && tonic_part() && !ui.help) {   /* wip829: GLOBAL: ALGORITHM right = MEMORY (GLO 4th press is GLOBAL, MEMORY its 2nd page) */
             set_view(V_GLO);
             ui.overlay = O_MEM;
             ui.prev_view = glob_prev;
+        } else if (ui.view == V_GLO && ui.overlay == O_MEM && e < 0 && tonic_part() && !ui.help) {   /* wip829: MEMORY: ALGORITHM left = back to GLOBAL */
+            glob_prev = ui.prev_view;
+            set_view(V_GLOB);
         } else if (ui.view == V_MIX2 && (ui.dck || cur_page() == 1) && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip350: SENDS: ALGORITHM right = the DUCK screen, left = back */
             ui.dck = (uint8_t)(e > 0);
         } else if (ui.view == V_NEV && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip333: EDIT: ALGORITHM right = show who is in the CHOKE group, left = back */
@@ -4662,21 +4709,23 @@ static void input(void)
             }
             continue;
         }
-        if (i == 3 && ui.view == V_VEL && ui.overlay == O_NONE) {   /* wip326: VEL page, K4 = RANDOM SOUND (wip327: FUNC held; no zoom, no p-lock, no ENV / SAVE use) */
+        if (i == 3 && ui.view == V_VEL && ui.overlay == O_NONE) {   /* wip832: VEL page (GLO 1st press), K4 = RANDOM ALL (was the single voice): FILL held + turn (an extra safety layer; no zoom, no p-lock, no ENV / SAVE use) */
             if (!(ui.btn & ((1u << B_SAVE) | (1u << B_ENV)))) {
-                if (ui.mod_held & 4u)                  /* wip327: only with FUNC held */
-                    tn_randomize(0);
+                if (ui.keys & (1u << BLACK_KEY[7]))      /* wip836: black key 8 held = ALTER (a subtle variation of all the sounds) */
+                    tn_alter();
+                else if ((ui.mod_held & 2u) && !(ui.mod_held & 4u))   /* FILL held (FUNC + FILL is PASTE, not this) */
+                    tn_randomize(1);
                 else
-                    warn("HOLD FUNC + TURN KNOB4: RANDOM", 0);   /* wip340: KNOB4, not K4 */
+                    warn("HOLD FILL + TURN KNOB4: RANDOM ALL", "\nHOLD KEY 8 + TURN KNOB4: ALTER");
             }
             continue;
         }
-        if (i == 3 && ui.view == V_PMOD && ui.overlay == O_NONE) {  /* wip610: SEL page, K4 = RANDOM ALL (the purple button): FUNC held + turn */
+        if (i == 3 && ui.view == V_PMOD && ui.overlay == O_NONE) {  /* wip832: SEL page, K4 = RANDOM of the selected voice (was RANDOM ALL; the purple button stays purple): FUNC held + turn */
             if (!(ui.btn & ((1u << B_SAVE) | (1u << B_ENV)))) {
                 if (ui.mod_held & 4u)
-                    tn_randomize(1);
+                    tn_randomize(0);
                 else
-                    warn("HOLD FUNC + TURN KNOB4: RANDOM ALL", 0);
+                    warn("HOLD FUNC + TURN KNOB4: RANDOM", 0);
             }
             continue;
         }
@@ -6663,7 +6712,7 @@ static uint16_t footer_text(const char **a, const char **b, const char **c)
         *b = "SEL: YES";
     } else if (ui.overlay == O_MEM) {
         *a = "GLO: SETTINGS";
-        *c = ALGO_WORD;                                           /* wip755: ALGORITHM right = GLOBAL (no room for HOME: BACK beside it) */
+        *c = "ALGO LEFT: BACK";                                   /* wip829: MEMORY is GLOBAL's 2nd page: ALGORITHM left = back to GLOBAL */
     } else if (ui.overlay == O_LIST) {
         *a = "SELECT: MOVE";
         *b = "ALGO: CHANGE";
@@ -6689,10 +6738,9 @@ static uint16_t footer_text(const char **a, const char **b, const char **c)
         *a = "BLACK: DUCK/NOT";
         *b = "PURPLE: INPUT";
         *c = "ALGO: BACK";
-    } else if (ui.view == V_GLOB && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip755: GLOBAL, MEMORY's 2nd page */
+    } else if (ui.view == V_GLOB && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip829: GLOBAL (GLO 4th press), MEMORY behind ALGORITHM right */
         *a = "GLO: SETTINGS";
-        *b = "HOME: BACK";
-        *c = "ALGO LEFT: BACK";
+        *c = ALGO_WORD;                                           /* (no room for HOME: BACK beside the triangle) */
     } else if (chk_page()) {                                      /* wip328: CHOKE */
         *a = "BLACK: IN/OUT";
         *b = "GREY: NOT IN";
@@ -6736,10 +6784,10 @@ static uint16_t footer_text(const char **a, const char **b, const char **c)
 static int algo_page_dir(void)
 {
     int c;
-    if (!ui.help && tonic_part()) {                   /* wip755: MEMORY <-> GLOBAL */
-        if (ui.view == V_GLO && ui.overlay == O_MEM)
-            return 1;
+    if (!ui.help && tonic_part()) {                   /* wip829: GLOBAL <-> MEMORY (GLOBAL is the page, MEMORY the 2nd page) */
         if (ui.view == V_GLOB && ui.overlay == O_NONE)
+            return 1;
+        if (ui.view == V_GLO && ui.overlay == O_MEM)
             return -1;
     }
     if (ui.help || ui.overlay != O_NONE || !tonic_part())
@@ -7754,11 +7802,15 @@ static void gt_slider20(int32_t y, float v, const char *l, const char *m, const 
     gt_text(&GTF_MID, 120.0f, ly - 0.5f, m, hot ? GT_B1 : GT_INK, 1);
 }
 /* a big knob (diameter 56): raised body, groove + blue arc from 6 o'clock clockwise (330 degrees, dark blue to light cyan), white thumb, inner button with the label */
-static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int hot, int bip);
+static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int hot, int mode);
 static void gt_knob(int32_t cx, int32_t cy, const char *label, float v, int hot) { gt_knob_b(cx, cy, label, v, hot, 0); }
+/* wip831: the ring mode of a knob: 1 = the pan (symmetric, centre purple), 2 = the LOW CUT (lit from the pointer to the END of the sweep: full at 20 Hz = nothing cut,
+ * grey at 663 Hz: the mirror of the HIGH CUT, which is full at its open end 22 kHz and empties as it is turned left), 0 = a normal knob (lit from the start to the pointer) */
+static int knob_mode(pref_t r) { return is_pan(r) ? 1 : r.kind == R_SHLO ? 2 : 0; }
 /* bip = 1: a centred knob (the PAN): the blue runs from the middle (12 o'clock) to the value, left or right */
-static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int hot, int bip)
+static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int hot, int mode)
 {
+    const int bip = mode == 1, rev = mode == 2;
     const float R = 28.0f, ra = 23.8f, aw = 4.0f, sweep = 330.0f / 360.0f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
     const float st = bip ? 105.0f / 360.0f : 0.25f;                              /* wip565: the pan knob's groove is SYMMETRIC about 12 o'clock (105 to 435 degrees) */
     int32_t x, y;
@@ -7774,6 +7826,9 @@ static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int ho
             v = 0.5f;
         lo = v < 0.5f ? v : 0.5f;
         hi = v < 0.5f ? 0.5f : v;
+    } else if (rev) {                                                            /* wip831: LOW CUT: lit from the pointer to the end */
+        lo = v;
+        hi = 1.0f;
     } else
         hi = v;
     (void)R;
@@ -8018,7 +8073,7 @@ static void gt_page_mix(const char *title, const char *const *LAB)
             pref_value_of(r, pref_shown(r), nb, un);
             lab = nb;
         }
-        gt_knob_b(31 + i * 59 + (i + 1) / 3, 159, lab, d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, ui.touched == i, is_pan(r));
+        gt_knob_b(31 + i * 59 + (i + 1) / 3, 159, lab, d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, ui.touched == i, knob_mode(r));
         if (extra_off(r))                             /* wip559: CLASSIC: the knob greyed with a shade */
             gt_disc((float)(31 + i * 59 + (i + 1) / 3) + 0.5f, 159.5f, 31.0f, C_BG, 10);
     }
@@ -8028,39 +8083,30 @@ static void gt_page_mix(const char *title, const char *const *LAB)
         gt_sc_section();
 }
 
-/* wip557: the GLOBAL page (HOME 3rd press): title, three sliders (QUANTIZATION, SWING, FILL RATE: they follow knobs 1 to 3, reference only),
- * four big knobs: QNT, SWG, then the fill rate (2X 4X 8X) and the tempo as numbers in the knob */
+/* wip828 (1.9.5): the GLOBAL page: title, the TEMPO as a big number where the three sliders were, four knobs: QNT, the tempo (number in the knob),
+ * the fill rate (2X 4X 8X) and one free. QUANTIZATION and FILL RATE show their big box when turned (gt_slider_box); the tempo has its number on the page. */
 static void gt_page_glob(void)
 {
-    static const char *const LAB[2] = {"QNT", "SWG"};
     int i, pgi = cur_page();
-    char lb[2][8];
+    char lb[2][16], bpm[8];
+    pref_t rt = pg.r[pgi][1], rf = pg.r[pgi][2];
+    int tempo = pref_shown(rt) + 20;
     gt_text(&GTF_TITLE, 120.0f, 8.0f, "GLOBAL", GT_INK, 1);
+    gt_text_sc(&GTF_TITLE, 120.0f, 38.0f, "TEMPO", RGB(90, 92, 94), 1, 1.35f);
+    put_i(bpm, tempo);
+    gt_text_sc(&GTF_ZVAL, 120.0f, 80.0f, bpm, ui.touched == 1 ? GT_B1 : GT_INK, 1, 1.5f);
+    gt_text_sc(&GTF_KNOB3, 120.0f, 112.0f, "BPM", RGB(110, 112, 114), 1, 1.2f);
+    {   /* the two numbers on the knobs: the tempo (125) and the fill rate (4X) */
+        char num[16], unit[8];
+        put_i(lb[0], tempo);
+        pref_value_of(rf, pref_shown(rf), num, unit);
+        put_s(lb[1], caps_of(num));
+    }
     for (i = 0; i < 3; i++) {
         pref_t r = pg.r[pgi][i];
         const x0x_param_t *d = pref_desc(r);
-        const char *wl, *wc, *wr;
-        char b1[24], b2[24], b3[24];
-        if (!d)
-            continue;
-        slider_words(r, &wl, &wc, &wr);
-        put_s(b1, caps_of(wl));
-        put_s(b2, caps_of(wc));
-        put_s(b3, caps_of(wr));
-        gt_slider20(15 + i * 38, d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, b1, b2, b3, ui.touched == i);
-    }
-    {   /* the two numbers on the knobs: the fill rate (4X) and the tempo (125) */
-        pref_t r2 = pg.r[pgi][2], r3 = pg.r[pgi][3];
-        char num[16], unit[8];
-        pref_value_of(r2, pref_shown(r2), num, unit);
-        put_s(lb[0], caps_of(num));
-        put_i(lb[1], pref_shown(r3) + 20);
-    }
-    for (i = 0; i < 4; i++) {
-        pref_t r = pg.r[pgi][i];
-        const x0x_param_t *d = pref_desc(r);
         if (d)
-            gt_knob(31 + i * 59 + (i + 1) / 3, 159, i < 2 ? LAB[i] : lb[i - 2], d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, ui.touched == i);
+            gt_knob(31 + i * 59 + (i + 1) / 3, 159, i == 0 ? "QNT" : lb[i - 1], d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, ui.touched == i);
     }
 }
 
@@ -8084,7 +8130,9 @@ static void gt_rndm(int32_t cx, int32_t cy, int lit, int purple)   /* wip562: pu
             px_blend(cx + x, cy + y, purple ? RGB((int)(190.0f - 48.0f * g), (int)(136.0f - 52.0f * g), (int)(238.0f - 32.0f * g))
                                         : RGB((int)(120.0f - 70.0f * g), (int)(205.0f - 60.0f * g), (int)(248.0f - 28.0f * g)), (uint32_t)(a * (lit ? 16.0f : 9.0f) + 0.5f));
         }
-    gt_text(&GTF_KNOB4, fcx, fcy + 0.3f - 0.5f, "RNDM", RGB(255, 255, 255), 1);
+    /* wip830: NEROTONIC: the dark map turns grey ink the other way (a white letter came out mid grey, a black one white) and leaves a colour that is not grey
+     * as it is: so a cream white = WHITE letters, a dark blue-black = BLACK letters (wip833: white on the single RANDOM = the purple SEL button, black on RANDOM ALL = the blue VEL button) */
+    gt_text(&GTF_KNOB4, fcx, fcy + 0.3f - 0.5f, "RNDM", nero_on ? (purple ? RGB(0, 0, 40) : RGB(255, 255, 225)) : RGB(255, 255, 255), 1);
 }
 /* wip561: the VELOCITY page (GLO 1st press): title, three sliders (OSC, NOISE, PITCH MOD: they follow knobs 1 to 3), knobs OSC NSE MOD from the left,
  * the 4th place = the RNDM button (FUNC + K4 randomizes the sound, as before) */
@@ -8107,7 +8155,7 @@ static void gt_page_vel(void)
         gt_slider20(15 + i * 38, d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, b1, b2, b3, ui.touched == i);
         gt_knob(31 + i * 59 + (i + 1) / 3, 159, LAB[i], d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, ui.touched == i);
     }
-    gt_rndm(31 + 3 * 59 + 1, 159, (int32_t)(rnd_until - plat_ms()) <= 0 || (ui.frame & 4u), 0);
+    gt_rndm(31 + 3 * 59 + 1, 159, (int32_t)(rnd_all_until - plat_ms()) <= 0 || (ui.frame & 4u), 0);   /* wip832: the blue button on the VEL page = RANDOM ALL now */
 }
 
 /* wip552: an anti-aliased polyline (width w): the coverage of each pixel = the best of its segments, ONE blend per pixel (small icons only: 36 x 30 px at most) */
@@ -8287,7 +8335,7 @@ static void gt_page_pmod(void)
         if (d)
             gt_knob(31 + i * 59 + (i + 1) / 3, 159, LAB[i], d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, ui.touched == i);
     }
-    gt_rndm(31 + 3 * 59 + 1, 159, (int32_t)(rnd_all_until - plat_ms()) <= 0 || (ui.frame & 4u), 1);   /* wip610: RANDOM ALL = the purple button */
+    gt_rndm(31 + 3 * 59 + 1, 159, (int32_t)(rnd_until - plat_ms()) <= 0 || (ui.frame & 4u), 1);   /* wip832: the purple button on the SEL page = RANDOM (one voice) now */
 }
 
 /* the three pictures of the NOISE FILTER buttons (low pass, band pass, high pass), the mockup's numbers, centre cx, cy */
@@ -9067,7 +9115,7 @@ static int gt_slider_cell(int i)
 {
     if (!grigio() || i < 0 || i > 3)
         return 0;
-    return (ui.view == V_MIX1 && i < 2) || (ui.view == V_OSC && i == 1) || (ui.view == V_NOISE && i == 1) || (ui.view == V_GLOB && i < 3) || (ui.view == V_VEL && i < 3);
+    return (ui.view == V_MIX1 && i < 2) || (ui.view == V_OSC && i == 1) || (ui.view == V_NOISE && i == 1) || (ui.view == V_GLOB && (i == 0 || i == 2)) || (ui.view == V_VEL && i < 3);
 }
 /* wip763: K1 of the OSC (ENV), NOISE FILTER (LFO) and NOISE ENVELOPE (EDIT) pages = the MODE icon cell (waveform / filter / envelope): the same inset box as the sliders, with the NAME of the mode */
 static int gt_mode_cell(int i)
@@ -9097,14 +9145,17 @@ static int gt_zoom_on(void)
         return 0;                                                               /* K1 = an icon cell */
     if (ui.view == V_NEV && t == 1)
         return 0;                                                               /* the CHOKE switch */
+    if (ui.view == V_GLOB && t == 1)
+        return 0;                                                               /* wip828: GLOBAL K2 = the tempo: its big number is already on the page */
     if ((ui.view == V_VEL || ui.view == V_PMOD) && t == 3)
         return 0;                                                               /* RANDOM SOUND / wip610 RANDOM ALL */
     r = pg.r[cur_page()][t];
     return r.kind != R_NONE && r.kind != R_ACT && pref_desc(r) != 0;
 }
 /* a big knob (R 56): the sprite look by code: soft shadow, light body, the groove with the blue value arc, the inner button, the white thumb. bip = a centred knob (pan). */
-static void gt_knob_big(int32_t cx, int32_t cy, float v, int bip)
+static void gt_knob_big(int32_t cx, int32_t cy, float v, int mode)
 {
+    const int bip = mode == 1, rev = mode == 2;
     const float R = 56.0f, ra = 47.6f, aw = 8.0f, sweep = 330.0f / 360.0f, st = bip ? 105.0f / 360.0f : 0.25f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
     float lo = 0.0f, hi, ang, tx, ty;
     int32_t x, y;
@@ -9118,6 +9169,9 @@ static void gt_knob_big(int32_t cx, int32_t cy, float v, int bip)
             v = 0.5f;
         lo = v < 0.5f ? v : 0.5f;
         hi = v < 0.5f ? 0.5f : v;
+    } else if (rev) {                                 /* wip831: LOW CUT */
+        lo = v;
+        hi = 1.0f;
     } else
         hi = v;
     for (k = 4; k >= 1; k--)
@@ -9183,7 +9237,7 @@ static void gt_page_zoom(void)
         nf = &GTF_BAR;
     nsc = gt_fit(nf, nm, 8 * 104, nf == &GTF_BAR ? 1.0f : 1.35f);                /* wip808: the grey NAME up to 1.35 times, fitted to the room right of the knob */
     dim = extra_off(r);
-    gt_knob_big(68, 104, pref_frac(r), is_pan(r));
+    gt_knob_big(68, 104, pref_frac(r), knob_mode(r));
     if (dim)
         gt_disc(68.5f, 104.5f, 64.0f, C_BG, 10);
     if (ub[0])
@@ -9456,19 +9510,19 @@ static void draw_quarters(void)
                 cell_value(cx, vc(&FONT_B, 88, 14), in ? "IN" : "NOT IN", "", in ? C_SLBLUE : C_GRAY);
                 continue;
             }
-            if (ui.view == V_VEL && i == 3) {                 /* wip326: K4 = RANDOM: the blue RND icon (blinks while it works) */
-                int busy = (int32_t)(rnd_until - plat_ms()) > 0;
+            if (ui.view == V_VEL && i == 3) {                 /* wip832: K4 = RANDOM ALL: the blue RND icon (blinks while it works) */
+                int busy = (int32_t)(rnd_all_until - plat_ms()) > 0;
                 disc((float)cx + 0.5f, 38.5f, 34.0f, (!busy || (ui.frame & 4u)) ? C_SLBLUE : dim(C_SLBLUE, 4));   /* wip330: the blue disc with RNDM written inside (blinks while it works) */
                 text_c(cx, vc(&FONT_M, 38 - 10, 20), &FONT_M, "RNDM", C_BLACK);   /* wip333: black letters */
-                text_c(cx, vc(&FONT_S, 75, 11), &FONT_S, "RANDOM", busy ? C_WHITE : C_GRAY);
+                text_c(cx, vc(&FONT_S, 75, 11), &FONT_S, "RANDOM ALL", busy ? C_WHITE : C_GRAY);
                 cell_value(cx, vc(&FONT_B, 88, 14), "TURN", "", busy ? C_WHITE : C_HI);
                 continue;
             }
-            if (ui.view == V_PMOD && i == 3) {                /* wip610: K4 = RANDOM ALL: the purple disc (blinks while it works) */
-                int busy = (int32_t)(rnd_all_until - plat_ms()) > 0;
+            if (ui.view == V_PMOD && i == 3) {                /* wip832: K4 = RANDOM (one voice): the purple disc (blinks while it works) */
+                int busy = (int32_t)(rnd_until - plat_ms()) > 0;
                 disc((float)cx + 0.5f, 38.5f, 34.0f, (!busy || (ui.frame & 4u)) ? GT_PURPLE : dim(GT_PURPLE, 4));
                 text_c(cx, vc(&FONT_M, 38 - 10, 20), &FONT_M, "RNDM", C_BLACK);
-                text_c(cx, vc(&FONT_S, 75, 11), &FONT_S, "RANDOM ALL", busy ? C_WHITE : C_GRAY);
+                text_c(cx, vc(&FONT_S, 75, 11), &FONT_S, "RANDOM", busy ? C_WHITE : C_GRAY);
                 cell_value(cx, vc(&FONT_B, 88, 14), "TURN", "", busy ? C_WHITE : C_HI);
                 continue;
             }

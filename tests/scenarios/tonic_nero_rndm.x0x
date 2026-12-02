@@ -1,0 +1,12 @@
+# wip830 / wip833: NEROTONIC: the RNDM letters follow the FUNCTION: WHITE on the single RANDOM (SEL page, purple button), BLACK on RANDOM ALL (GLO 1st press, VEL page, blue button); GRIGIOTONIC keeps white on both
+palette 7
+wait 300
+tap GLO
+wait 600
+shot nero_rndm_vel.png
+tap SEL
+wait 600
+shot nero_rndm_all.png
+palette 6
+wait 600
+shot grigio_rndm_all.png

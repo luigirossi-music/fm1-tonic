@@ -1,22 +1,23 @@
 # wip700: SWING is GLOBAL by default (one swing for every pattern); GLO > SWING: PER PATTERN keeps one swing per pattern.
+# wip828 (1.9.5): the GLOBAL page has no swing any more: the swing knob is SEQUENCE (SEQ 1st press) K4; GLOBAL is only a waypoint to the settings list here.
 wait 300
 expect swingpp 0
-# GLOBAL page: K2 = swing 30 on pattern 1 -> every pattern has it
-# wip755: GLOBAL = GLO x4 (MEMORY), ALGORITHM right
-tap GLO
-tap GLO
-tap GLO
-tap GLO
-turn ALGO 1
+# SEQUENCE: K4 = swing 30 on pattern 1 -> every pattern has it
+tap SEQ
 wait 100
-expect view 10
-turn K2 30 80
+expect view 7
+turn K4 30 80
 expect swing 30
 expect swingp0 30
 expect swingp5 30
 expect swingp15 30
-# the setting: GLO settings list, the row after NAME PROJECTS
-# (wip755: from GLOBAL one GLO press goes to the settings list)
+# the setting: GLO settings list, the row after NAME PROJECTS (GLO x4 = GLOBAL, one GLO press more = the list)
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+wait 100
+expect view 10
 tap GLO
 wait 100
 turn SELECT 17
@@ -24,21 +25,18 @@ turn ALGO 1
 expect swingpp 1
 tap HOME
 wait 100
-# PER PATTERN: pattern 1 changes, the others keep 30 (HOME left the list; wip755: GLO comes back to the list, then VEL, MIXER, COMP, MEMORY, ALGORITHM right = GLOBAL)
-tap GLO
-tap GLO
-tap GLO
-tap GLO
-tap GLO
+# PER PATTERN: pattern 1 changes, the others keep 30 (HOME leaves the list for GLOBAL; SEQ = the SEQUENCE page)
+tap SEQ
 wait 100
-turn ALGO 1
-wait 100
-expect view 10
-turn K2 -10 80
+expect view 7
+turn K4 -10 80
 expect swing 20
 expect swingp0 20
 expect swingp5 30
-# back to GLOBAL: the pattern on screen goes to all (wip755: from GLOBAL one GLO press goes to the settings list)
+# back to GLOBAL (the swing setting): the pattern on screen goes to all (GLO comes back to GLOBAL, the page left; the next GLO press = the list)
+tap GLO
+wait 100
+expect view 10
 tap GLO
 wait 100
 turn SELECT 17

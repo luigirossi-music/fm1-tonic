@@ -1,17 +1,15 @@
-# wip557: the GRIGIOTONIC GLOBAL page (quantization, swing, fill rate sliders; knobs QNT SWG fill-rate tempo).
-# wip755: it is the 2nd page of the GLO MEMORY page now: GLO x4 = MEMORY, ALGORITHM right = GLOBAL (it was HOME's 3rd press).
+# wip828 (1.9.5): the GRIGIOTONIC GLOBAL page: the big TEMPO number, no sliders; knobs QNT, tempo, fill rate (K4 free).
+# wip829: GLOBAL is the GLO button's 4th press (VEL, MIXER, COMP, GLOBAL); MEMORY is behind ALGORITHM right.
 wait 300
 tap GLO
 tap GLO
 tap GLO
 tap GLO
-turn ALGO 1
 wait 100
 expect view 10
 shot gt_home3_a.png
 turn K1 8 80
 turn K2 40 80
 turn K3 4 80
-turn K4 30 80
 wait 1500
 shot gt_home3_b.png

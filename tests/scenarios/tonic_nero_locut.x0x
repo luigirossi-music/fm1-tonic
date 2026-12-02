@@ -1,0 +1,17 @@
+# wip831: HOME 1st press (MIX 2): the LOW CUT ring is the mirror of the HIGH CUT ring: at 20 Hz (nothing cut) the whole ring is lit, at 663 Hz it is grey (no colour); the HIGH CUT is lit at its open end (22 kHz) and empties turned left. NEROTONIC ROSSO (red lights).
+palette 7
+lite 0
+wait 300
+tap HOME
+expect view 8
+wait 400
+shot locut_open.png
+turn K3 200 20
+wait 300
+shot locut_max.png
+turn K3 -60 20
+wait 300
+shot locut_mid.png
+turn K4 -200 20
+wait 300
+shot hicut_min.png
