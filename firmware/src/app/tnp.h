@@ -21,7 +21,7 @@
 #define TNP_NPAT_MAX 16u
 #define TNP_SIZE(npat) (TNP_HDR + 8u * TNP_VOICE + (npat) * TNP_PAT)
 #define TNP_NAME_LEN 24u
-#define TNP_NPAT_SAVE 16u           /* wip651: SAVE AS keeps patterns 1-16 (was 1-8 only: patterns 9-16 were lost in a slot); 392 + 16 x 196 + 121 (TFX4) = 3649 bytes < PLAT_STORE_MAX 3840 */
+#define TNP_NPAT_SAVE 16u           /* wip651: SAVE AS keeps patterns 1-16 (was 1-8 only: patterns 9-16 were lost in a slot); 392 + 16 x 196 + 307 (TFX6) = 3835 bytes < PLAT_STORE_MAX 3840 */
 #define TNP_NPAT_LOAD 16u           /* wip651: the firmware loads patterns 1-16 (a file's others are not loaded, 17-32 stay empty); the CHAIN flags only count on 1-8 (NPAT_TONIC) */
 
 /* wip227: OPTIONAL TRAILER after the patterns (a preset made by SAVE AS has it; a Microtonic conversion and the factory presets do not): the
@@ -43,3 +43,13 @@
  * send is built). Total TNP_SIZE(npat) + TNP_FX4_LEN. SAVE AS writes this one; TFX3, TFX2, TFX1 and no trailer still load (no chorus then). */
 #define TNP_FX4_TAG "TFX4"
 #define TNP_FX4_LEN 121u
+/* wip856 (1.9.6 A / B MORPH): "TFX5" = TFX4 + sound B: 121 the selector (0 = A, 1 = B), 122 the slider (0-127), 123..290 sound B of the 8 tracks as POTS
+ * (8 x 21 knobs, track-major; 8 bit: a saved B is as exact as the pot). The voice records hold the SHOWN sound (as the sound object does). Total
+ * TNP_SIZE(npat) + TNP_FX5_LEN = 3819 bytes for 16 patterns < PLAT_STORE_MAX 3840. SAVE AS writes this one; TFX4 and older still load (B = A, slider 0). */
+#define TNP_FX5_TAG "TFX5"
+#define TNP_FX5_LEN 291u
+/* wip886 (1.9.6): "TFX6" = TFX5 + the TWO POINTS of every track: 291..298 point 1 (0-127, the lower position) of tracks 1-8, 299..306 point 2 STORED INVERTED
+ * (127 - p2, so 0 = 127, as in the settings). The age is already in byte 121 (one bit per track, set = point 2 edited last). Total TNP_SIZE(npat) + TNP_FX6_LEN
+ * = 3835 bytes for 16 patterns < PLAT_STORE_MAX 3840. SAVE AS writes this one; TFX5 and older still load (points 0 and 127). */
+#define TNP_FX6_TAG "TFX6"
+#define TNP_FX6_LEN 307u

@@ -1,0 +1,37 @@
+# wip851: updated for the sound A / sound B model (the screen keeps the selected sound, mob = what the engine plays).
+# wip843 (1.9.6): the SOUND MORPH slider lives ON the PERFORM page (HOME, HOME): under the big pattern number, above the knobs; FUNC + K3 moves it there (no full screen), the knobs and the
+# next-pattern box stay. A = the sound with the slider at 0, B = the sound edited at 127.
+wait 300
+tap HOME
+wait 200
+tap HOME
+wait 400
+tnput 0 3 20
+tnput 7 3 20
+mosel 1
+tnput 0 3 100
+tnput 7 3 100
+mosel 0
+key b9 down
+turn SELECT 43 80
+shot morph_perf_b.png
+expect mopos 127
+expect mob0.3 51602
+wait 300
+turn SELECT -43 80
+expect mopos 0
+expect mob0.3 10320
+wait 300
+turn SELECT 8 80
+shot morph_perf_half.png
+expect mob0.3 31123
+expect sound0.0.3 20
+turn SELECT 22 80
+expect mob0.3 51602
+expect sound0.7.3 20
+key b9 up
+tap PLAY
+wait 600
+tapkey w5
+wait 120
+shot morph_perf_next.png

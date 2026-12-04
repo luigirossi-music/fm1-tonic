@@ -49,8 +49,22 @@ typedef struct {
     brkpart_t brk;
     uint8_t swing;                    /* 0..100: 0 = straight (50 %), 100 = 75 % shuffle */
     uint8_t fill;                     /* FILL RATE (wip74): 0 = 4x (the default, so old data keeps it), 1 = 2x, 2 = 8x */
-    uint8_t rsv[2];
+    uint8_t lock[2];                  /* wip887 (1.9.6) A / B LOCK, per Tonic track (2 bits each, track v = lock[v >> 2] bits (v & 3) * 2 .. +1): 0 = OPEN (follows the slider),
+                                       * 1 = locked to point 1 (A), 2 = locked to point 2 (B). The old rsv[2] (always 0 in older files = every track open): no size change, no migration. */
 } pattern_t;
+#define PAT_LOCK_OPEN 0
+#define PAT_LOCK_A 1
+#define PAT_LOCK_B 2
+static inline int pat_lock_get(const pattern_t *p, int v)    /* 0 open, 1 = A, 2 = B (an unknown 3 = open) */
+{
+    int s = (p->lock[(v >> 2) & 1] >> ((v & 3) * 2)) & 3;
+    return s == PAT_LOCK_A || s == PAT_LOCK_B ? s : PAT_LOCK_OPEN;
+}
+static inline void pat_lock_set(pattern_t *p, int v, int s)
+{
+    int sh = (v & 3) * 2;
+    p->lock[(v >> 2) & 1] = (uint8_t)((p->lock[(v >> 2) & 1] & ~(3 << sh)) | ((s == PAT_LOCK_A || s == PAT_LOCK_B ? s : PAT_LOCK_OPEN) << sh));
+}
 
 /* a row of steps (NSW words): step s */
 static inline int sm_get(const uint32_t *m, int s) { return (int)((m[s >> 5] >> (s & 31)) & 1u); }

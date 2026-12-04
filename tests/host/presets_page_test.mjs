@@ -225,6 +225,20 @@ function tnpBlob(name, npat = 1, seed = 1) {
     check(PB.tnpOk(f4), "tnpOk: a preset with the TFX4 trailer (+ 121 bytes) is accepted");
     f4[base + 3] = 0x33;
     check(!PB.tnpOk(f4), "tnpOk: a 121-byte trailer must say TFX4");
+    const f5 = new Uint8Array(base + 291);         // wip856: 'TFX5' (+ 291 bytes: sound B, selector, slider; what the firmware's SAVE AS writes now)
+    f5.set(tnpBlob("With FX5", 8, 9));
+    f5[4] = f5.length & 255; f5[5] = f5.length >> 8;
+    f5.set([0x54, 0x46, 0x58, 0x35], base);
+    check(PB.tnpOk(f5), "tnpOk: a preset with the TFX5 trailer (+ 291 bytes) is accepted");
+    f5[base + 3] = 0x34;
+    check(!PB.tnpOk(f5), "tnpOk: a 291-byte trailer must say TFX5");
+    const f6 = new Uint8Array(base + 307);         // wip886: 'TFX6' (+ 307 bytes: TFX5 + the two points of every track; what the firmware's SAVE AS writes now)
+    f6.set(tnpBlob("With FX6", 8, 9));
+    f6[4] = f6.length & 255; f6[5] = f6.length >> 8;
+    f6.set([0x54, 0x46, 0x58, 0x36], base);
+    check(PB.tnpOk(f6), "tnpOk: a preset with the TFX6 trailer (+ 307 bytes) is accepted");
+    f6[base + 3] = 0x35;
+    check(!PB.tnpOk(f6), "tnpOk: a 307-byte trailer must say TFX6");
     const odd = new Uint8Array(base + 40); odd.set(tnpBlob("x", 8)); odd[4] = odd.length & 255; odd[5] = odd.length >> 8;
     check(!PB.tnpOk(odd), "tnpOk: another extra length is refused");
   }

@@ -1,0 +1,39 @@
+# wip886 (1.9.6) piece 2c: the two points and the age survive a power cut (project save), the age with them.
+wait 300
+tnput 0 3 0
+moset 0 3 0
+mopos 0
+mopos 127
+tnput 0 3 127
+mopos 64
+tnput 0 3 90
+mopos 100
+# at 64 the OLDER point (point 1) moved to 64, point 1 is the newest (age 0); then an edit at 127 = point 2: age 1
+expect mop1_0 64
+expect mop2_0 127
+expect moage_0 0
+mopos 127
+tnput 0 3 20
+expect moage_0 1
+mopos 100
+expect mob0.3 25801
+expect moth0.3 10320
+expect tn16_0.3 46442
+savenow
+reboot
+wait 500
+expect mop1_0 64
+expect mop2_0 127
+expect moage_0 1
+expect mopos 100
+expect mob0.3 25801
+expect moth0.3 10320
+expect tn16_0.3 46442
+# SAVE AS (TFX6, 3835 bytes with 16 patterns) then the preset loaded back: the points and the age come back too
+mopos 100
+presetrt
+expect presetrt_len 3835
+expect preset_rc 0
+expect mop1_0 64
+expect mop2_0 127
+expect moage_0 1

@@ -17,7 +17,7 @@ expect view 10
 shot glob_mem_global.png
 wait 130
 shot glob_mem_global2.png
-turn K2 10 80
+turn K1 10 80
 wait 50
 expect tempo 135
 turn ALGO 1

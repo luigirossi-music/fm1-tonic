@@ -21,6 +21,7 @@ tap PLAY
 tap REC
 expect hit0.0.1 1
 expect hit0.0.0 0
+wait 600   # wip859: a stop and a start closer than 0.5 s are the double-PLAY emergency stop
 # unquantized: the same hit, at the same time, stays on the step playing (step 1)
 key b10 down
 tap REC

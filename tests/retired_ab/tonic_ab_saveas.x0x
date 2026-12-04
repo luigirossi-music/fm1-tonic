@@ -1,0 +1,43 @@
+# wip856 (1.9.6): SAVE AS keeps sound B, the slider and the selector (TFX5); loading the place back brings them as left.
+# voice 0 knob 3: sound A = pot 20 (10320), sound B = pot 100 (51602), slider 63 = 30798 (as tonic_ab.x0x)
+wait 300
+tnput 0 3 20
+mosel 1
+tnput 0 3 100
+mosel 0
+key b9 down
+turn SELECT 8 80
+key b9 up
+wait 300
+expect mopos 64
+expect mob0.3 31123
+tap SAVE
+tap OCT+
+tap OCT+
+tap OCT+
+expect presetcur 3
+# wreck everything: A, B, the slider, the selector
+tnput 0 3 7
+mosel 1
+tnput 0 3 9
+key b9 down
+turn SELECT -8 80
+key b9 up
+wait 300
+expect mopos 0
+expect sound0.0.3 9
+# load place 3 again (another place first, then back, as tonic_chorus_save)
+turn PRESET 1
+tap OCT+
+wait 100
+turn PRESET -1
+tap OCT+
+wait 300
+expect presetcur 3
+expect mosel 0
+expect mopos 64
+expect sound0.0.3 20
+expect mob0.3 31123
+expect moth0.3 51602
+mosel 1
+expect sound0.0.3 100

@@ -95,6 +95,7 @@ int engine_midi_pop(uint32_t *pkt);                         /* wip384: the next 
 void engine_set_chorus(int value);                         /* wip735: the master CHORUS send, 0 .. 127 (SENDS K3) */
 int engine_tonic_sc_level(void);                            /* wip731: the sidechain INPUT track's level, tenths of dB (0 = full scale, -1200 = silence): the SIDECHAIN page's meter, also with the sidechain off */
 int engine_tonic_duck(void);                                /* wip352: the sidechain's duck right now, 0-255 (the UI's pulsing dot) */
+void engine_voices_off(void);                               /* wip859: every sounding Tonic voice fades out (a quick double PLAY stops long sounds) */
 void engine_tonic_choke(int mask);                          /* wip328: the CHOKE group (bit v = Tonic voice v): a hit of one cuts the others */
 void engine_tonic_note(int voice, int semis, float vel);
 void engine_notes(const pattern_t *pat, const int8_t *note);   /* wip253: where the sequencer reads each step's note (project_t.note) */

@@ -1,0 +1,10 @@
+# wip871 (1.9.6): ACCENT held + turn SELECT = the A / B slider: ONLY the small slider in the header, no whole-screen slider / zoom (GLO > ZOOM KNOB on).
+wait 300
+key b9 down
+wait 50
+turn SELECT 6
+wait 100
+shot ab_accsel_held.png
+key b9 up
+wait 800
+shot ab_accsel_after.png

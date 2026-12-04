@@ -134,6 +134,14 @@ void tonic_trigger_note(tonic_t *t, int v, int vel, int semis)
 
 void tonic_set_choke(tonic_t *t, int mask) { t->choke = (uint8_t)mask; }
 
+void tonic_kill_all(tonic_t *t)                          /* wip859: the same fade as a choke (3 ms), for every voice that sounds */
+{
+    int w, n = (int)(t->sr * 3u / 1000u);
+    for (w = 0; w < TN_VOICES; w++)
+        if (t->active[w] && t->kill[w] == 0)
+            t->kill[w] = (int16_t)(n < 1 ? 1 : n);
+}
+
 /* wip619: SIDECHAIN = a COMPRESSOR with an external sidechain (his Ableton settings): the input voice's sound (after its cuts, its choke fade and its level) is measured as
  * RMS (5 ms average of the power), in dB; the gain computer has a fixed ratio 4:1 and a soft knee of 6 dB round the THRESHOLD; the gain reduction is smoothed
  * with attack 1 ms and release 30 ms; no look-ahead, no makeup. A ducked voice is multiplied by that gain: its whole sound, so its reverb and delay sends too.

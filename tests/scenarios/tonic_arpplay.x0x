@@ -11,6 +11,7 @@ expect seqnote 7
 tap PLAY
 # no note: the voice's own pitch (0)
 notepoke 0 0 0 0
+wait 600   # wip859: two PLAY taps closer than 0.5 s are the emergency stop, so a stop and a start wait
 tap PLAY
 wait 2200
 expect seqnote 0
@@ -18,6 +19,7 @@ tap PLAY
 # a recorded note plays back: ARP, REC + PLAY, key raw 19 (+12), then the pattern comes round again at +12
 tap ARP
 tap REC
+wait 600   # wip859: two PLAY taps closer than 0.5 s are the emergency stop, so a stop and a start wait
 tap PLAY
 tapkey 19
 tap REC

@@ -1,0 +1,54 @@
+# wip851 (1.9.6): A / B MORPH, sound A and sound B. The sound pages show ONE of them (selector), edits touch only that one, the slider blends.
+# knob 3 of voice 0: sound A = pot 20 = 10320, sound B = pot 100 = 51602 (16 bit); the engine plays the blend (mob), the screen the selected sound.
+wait 300
+tnput 0 3 20
+tnput 7 3 20
+expect mosel 0
+mosel 1
+tnput 0 3 100
+tnput 7 3 100
+expect sound0.0.3 100
+expect sound0.7.3 100
+expect mob0.3 51602   # wip875: the track plays the sound of its button at the left end
+expect moth0.3 10320
+mosel 0
+expect sound0.0.3 20
+expect mob0.3 10320
+expect moth0.3 51602
+key b9 down
+turn SELECT 43 80
+expect mopos 127
+expect sound0.0.3 20
+expect mob0.3 51602
+turn SELECT -43 80
+turn SELECT 8 80
+expect mopos 64
+expect mob0.3 31123
+key b9 up
+wait 300
+# the selector in the middle of the slider: the screen changes, the engine does not
+mosel 1
+expect sound0.0.3 100
+expect mob0.3 30799   # wip875: B shown = the left end: B ---- A
+expect moth0.3 10320
+# an edit on B leaves A exactly as it was
+tnput 0 3 120
+expect moth0.3 10320
+mosel 0
+expect sound0.0.3 20
+# an edit on A leaves B alone
+tnput 0 3 40
+mosel 1
+expect sound0.0.3 120
+mosel 0
+# both sounds and the slider survive a power cycle after a SAVE (the shown sound lives in the sound object: saved with the project)
+savenow
+wait 300
+reboot
+wait 300
+expect mopos 64
+expect mosel 0
+expect sound0.0.3 40
+mosel 1
+expect sound0.0.3 120
+mosel 0

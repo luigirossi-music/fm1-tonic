@@ -7,9 +7,9 @@
 # Keep the " | " (a space, a bar, a space) between the title and the text.
 
 Knob zoom: yes / 30 % / no | the ZOOM KNOB setting gets a middle choice: 30 % makes the knob you turn only a little bigger instead of filling the screen.
-Chorus in .mtpreset | presets you load from Patternarium / Microtonic keep their chorus send (today the converter does not read it).
 Wi-Fi / Bluetooth (in research) | the team is exploring wireless connections. Nothing is confirmed yet.
 Old skins will be removed | the old skins (GREEN, AMBER, CYAN, RED, MONO, TONIC) are no longer in the THEME row and will be deleted from the firmware: they are too different from the GRIGIOTONIC skin and will not be maintained.
-A / B Sound Morph | every track can keep two sounds, A and B, and one slider morphs smoothly between them. Hold FUNC and turn knob 3 to move the slider; you choose which sound (A or B) you are editing.
-Clear all patterns: 1 second | FUNC + PLAY held for 1 second (it is 3 seconds today) asks CLEAR ALL PATTERNS?, and after it is done the sequencer goes to pattern 1 instead of staying on the current pattern.
 Song mode in the FM1 Tonic look | the song mode screens get the same look as the rest of the firmware.
+A / B identical: ALTER B? | when you move the A / B slider and A and B are still the same sound, the FM-1 asks ALTER B? (OCT+ yes, OCT- no) so that B is not a copy of A by mistake.
+Better engine calibration | the sound engine gets a finer calibration so FM1 Tonic and Microtonic sound closer to each other. Make a patch on the FM1 and bring it into Microtonic, or take a preset from Patternarium (.mtpreset), change it on the FM1 and carry it back. You edit your sounds on the FM1 knowing they will sound the same in Microtonic.
+PO-32 data send via audio | send patterns and sounds to a Pocket Operator PO-32 by audio, the same way Microtonic does it.

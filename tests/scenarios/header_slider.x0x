@@ -1,0 +1,27 @@
+# wip893: the header of every page except PERFORM and ARP = the A / B slider + the battery; the chips only while FUNC is held
+wait 300
+tap SEQ
+wait 300
+shot hdr_seq_slider.png
+key b10 down
+wait 200
+shot hdr_seq_func.png
+key b10 up
+wait 200
+tap ENV
+wait 300
+shot hdr_osc_slider.png
+key b10 down
+wait 200
+shot hdr_osc_func.png
+key b10 up
+wait 200
+tap FX
+wait 300
+tap FX
+wait 300
+shot hdr_perf_unchanged.png
+tap SEQ
+tap ARP
+wait 300
+shot hdr_arp_unchanged.png

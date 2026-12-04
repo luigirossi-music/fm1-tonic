@@ -28,6 +28,7 @@ key w4 down
 tapkey b9
 key w4 up
 expect vfill0.0.4 0
+wait 600   # wip859: two PLAY taps closer than 0.5 s are the emergency stop, so a stop and a start wait
 tap PLAY
 wait 3000
 tap PLAY

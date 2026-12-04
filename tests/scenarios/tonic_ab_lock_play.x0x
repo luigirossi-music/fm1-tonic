@@ -1,0 +1,60 @@
+# wip888 (1.9.6) piece L2: a LOCKED track ignores the slider (plays and edits its own point A = 1 or B = 2); free tracks keep following it.
+wait 300
+# track 1 and track 2 (indexes 0 and 1): knob 3, point 1 = 0, point 2 = 127 (pots)
+tnput 0 3 0
+tnput 1 3 0
+moset 0 3 0
+moset 1 3 0
+mopos 0
+mopos 127
+tnput 0 3 127
+tnput 1 3 127
+mopos 64
+expect mopg0.3 64
+expect mopg1.3 64
+# 1) track 1 locked A: at the slider 64 and at 127 it still plays point 1 (pot 0); track 2 (free) follows the slider
+plock 0 0 1
+wait 50
+expect mopg0.3 0
+expect mob0.3 0
+expect mopg1.3 64
+mopos 127
+expect mopg0.3 0
+expect mopg1.3 127
+# 2) locked B: at the slider 0 it still plays point 2 (pot 127); the free track is at 0
+plock 0 0 2
+mopos 0
+expect mopg0.3 127
+expect mob0.3 65535
+expect mopg1.3 0
+# 3) the lock of ANOTHER pattern (not the one that plays) changes nothing here
+plock 0 0 0
+plock 1 1 1
+mopos 64
+expect mopg0.3 64
+expect mopg1.3 64
+plock 1 1 0
+# 4) EDIT a locked track: the edit goes to the locked point whatever the slider says, no point moves, the age stays
+mopos 0
+tnput 0 3 127
+expect moage_0 0
+mopos 64
+plock 0 0 1
+tnput 0 3 50
+expect mopg0.3 50
+expect mop1_0 0
+expect mop2_0 127
+expect moage_0 0
+expect moth0.3 65535
+plock 0 0 2
+tnput 0 3 10
+expect mopg0.3 10
+expect mop1_0 0
+expect mop2_0 127
+expect moage_0 0
+# 5) opened again: the track follows the slider between its own points (A 50, B 10)
+plock 0 0 0
+mopos 0
+expect mopg0.3 50
+mopos 127
+expect mopg0.3 10

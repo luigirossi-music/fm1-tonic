@@ -360,6 +360,7 @@ static int ann_wire_send(const uint8_t *p, uint32_t n)
     return 0;
 }
 static int preset_rc = -99;
+static int presetrt_len;
 #include "../firmware/src/app/project.c"
 #include "../firmware/src/app/ui.c"
 
@@ -975,8 +976,8 @@ static int expect(const char *what, const char *val)
         got = proj.sound.tn16[v_ & 7][i_ % TN_NPARAMS];
     } else if (!strcmp(what, "songask"))               /* the ENTER SONG MODE question: 1 = open */
         got = (ui.overlay == O_ASK && ui.ask_act == ACT_SONGMODE) ? 1 : (ui.overlay == O_ASK && ui.ask_act == ACT_SONGEXIT) ? 2 : (ui.overlay == O_ASK && ui.ask_act == ACT_SONGKILL) ? 3 : 0;
-    else if (!strcmp(what, "clearask"))             /* FUNC + PLAY's question: 1 = CLEAR PATTERN?, 2 = CLEAR TRACK PATTERN?, 0 = none */
-        got = (ui.overlay == O_ASK && ui.ask_act == ACT_CLEAR_TNPAT) ? 1 : (ui.overlay == O_ASK && ui.ask_act == ACT_CLEAR_TNTRK) ? 2 : 0;
+    else if (!strcmp(what, "clearask"))             /* FUNC + PLAY's question: 1 = CLEAR PATTERN?, 2 = CLEAR TRACK PATTERN?, 3 = CLEAR ALL PATTERNS? (wip860), 0 = none */
+        got = (ui.overlay == O_ASK && ui.ask_act == ACT_CLEAR_TNPAT) ? 1 : (ui.overlay == O_ASK && ui.ask_act == ACT_CLEAR_TNTRK) ? 2 : (ui.overlay == O_ASK && ui.ask_act == ACT_CLEAR_ALL) ? 3 : 0;
     else if (!strcmp(what, "pasteask"))             /* wip416: FUNC + FILL on the pattern: PASTE PATTERN? 1 = open */
         got = (ui.overlay == O_ASK && ui.ask_act == ACT_PASTE_TNPAT) ? 1 : 0;
     else if (!strcmp(what, "autoask"))               /* wip367: FUNC + EDIT's question DELETE AUTOMATION?: 1 = open */
@@ -1116,6 +1117,8 @@ static int expect(const char *what, const char *val)
         return 0;
     } else if (!strcmp(what, "preset_rc"))
         got = preset_rc;
+    else if (!strcmp(what, "presetrt_len"))
+        got = presetrt_len;
     else if (!strncmp(what, "vacc", 4)) {          /* vaccP.V.S: pattern P, Tonic track V (0-7), step S: its own accent */
         int p, v, s;
         sscanf(what, "vacc%d.%d.%d", &p, &v, &s);
@@ -1146,6 +1149,36 @@ static int expect(const char *what, const char *val)
         int p;
         sscanf(what, "plen%d", &p);
         got = proj.pat[p].drum[0].len;
+    } else if (!strncmp(what, "mob", 3)) {         /* wip851 mobV.I: what the engine plays for Tonic voice V knob I (the blend of sound A and sound B, 16 bit) */
+        int v, i;
+        sscanf(what, "mob%d.%d", &v, &i);
+        got = mo_blend(v, i);
+    } else if (!strncmp(what, "moth", 4)) {        /* wip851 mothV.I: the sound NOT shown, 16 bit */
+        int v, i;
+        sscanf(what, "moth%d.%d", &v, &i);
+        got = proj.set.mo_other[v][i];
+    } else if (!strncmp(what, "mop1_", 5)) {       /* wip883 mop1_V: point 1 of track V */
+        int v;
+        sscanf(what, "mop1_%d", &v);
+        got = mo_pt1(v);
+    } else if (!strncmp(what, "mop2_", 5)) {       /* wip883 mop2_V: point 2 of track V */
+        int v;
+        sscanf(what, "mop2_%d", &v);
+        got = mo_pt2(v);
+    } else if (!strncmp(what, "plock", 5)) {        /* wip887 plockP.V: the A / B lock of Tonic track V in pattern P (0 open, 1 A, 2 B) */
+        int pp, v;
+        sscanf(what, "plock%d.%d", &pp, &v);
+        got = pat_lock_get(&proj.pat[pp], v);
+    } else if (!strncmp(what, "mopg", 4)) {         /* wip885 mopgV.I: what the KNOB shows for Tonic voice V knob I (pref_get: the pot of what plays at the slider position) */
+        int v, i;
+        sscanf(what, "mopg%d.%d", &v, &i);
+        got = pref_get(PR(R_ENG, T_909, v, i));
+    } else if (!strcmp(what, "mopos")) {
+        got = proj.set.mo_pos;
+    } else if (!strncmp(what, "moage_", 6)) {       /* wip884 moage_V: 1 = point 2 was edited last on track V */
+        int v;
+        sscanf(what, "moage_%d", &v);
+        got = (proj.set.mo_sel >> v) & 1u;
     } else if (!strncmp(what, "tn16_", 5)) {       /* tn16_V.I: a Tonic value at full precision */
         int v, i;
         sscanf(what, "tn16_%d.%d", &v, &i);
@@ -1324,6 +1357,60 @@ int main(int argc, char **argv)
             palette_set((uint32_t)proj.set.palette, (uint32_t)atoi(a));
             ui_redraw();
             run_ms(50);
+        } else if (!strcmp(cmd, "perfsq")) {            /* perfsq N: GLO > PERFORM LOOK (0 NUMBER, 1 SQUARES), wip844 */
+            proj.set.perf_num = (uint8_t)!atoi(a);
+            ui_redraw();
+            run_ms(50);
+        } else if (!strcmp(cmd, "tnput")) {             /* wip851: tnput V I POT: a Tonic knob through tn_put (as ALTER / RANDOM / a paste do): the shown sound (A or B) changes, the engine plays the blend */
+            int v = atoi(a), i = atoi(b), pot = atoi(c);
+            if (v < 0 || v >= TN_VOICES || i < 0 || i >= TN_NPARAMS) {
+                printf("line %d: no tnput %d %d\n", lineno, v, i);
+                return 2;
+            }
+            tn_put(v, i, (uint8_t)pot, tonic_pot_to_val(i, (uint8_t)pot));
+            run_ms(1);
+        } else if (!strcmp(cmd, "plock")) {              /* wip887: plock P V STATE: set the lock of track V in pattern P (0 open, 1 A, 2 B) (the UI control comes in a later piece) */
+            int pp = atoi(a), v = atoi(b), st = atoi(c);
+            if (pp < 0 || pp >= NPAT || v < 0 || v > 7) {
+                printf("line %d: no lock %d %d\n", lineno, pp, v);
+                return 2;
+            }
+            pat_lock_set(&proj.pat[pp], v, st);
+            mark_dirty();                                 /* as an edit would: the autosave takes it */
+            run_ms(1);
+        } else if (!strcmp(cmd, "moturn")) {              /* wip885: moturn V I D: a knob turn of D pot steps on Tonic voice V knob I (new = what the knob shows + D, through pref_set) */
+            int v = atoi(a), i = atoi(b), d = atoi(c);
+            pref_t r = PR(R_ENG, T_909, v, i);
+            int nv = pref_get(r) + d;
+            pref_set(r, nv < 0 ? 0 : nv > 127 ? 127 : nv);
+            run_ms(1);
+        } else if (!strcmp(cmd, "mopos")) {              /* wip884: mopos N: the slider position 0..127 (no knob turn needed) */
+            mo_ensure();
+            proj.set.mo_pos = (uint8_t)(atoi(a) < 0 ? 0 : atoi(a) > 127 ? 127 : atoi(a));
+            mo_push_all();
+            run_ms(1);
+        } else if (!strcmp(cmd, "moset")) {              /* wip883: moset V I VAL16: the value of point 2 (mo_other) of a knob, then the engine is refreshed */
+            int v = atoi(a), i = atoi(b);
+            if (v < 0 || v >= TN_VOICES || i < 0 || i >= TN_NPARAMS) {
+                printf("line %d: no moset %d %d\n", lineno, v, i);
+                return 2;
+            }
+            mo_ensure();
+            proj.set.mo_other[v][i] = (uint16_t)atoi(c);
+            mo_push(v, i);
+            run_ms(1);
+        } else if (!strcmp(cmd, "mopts")) {              /* wip883: mopts V P1 P2: the two points of a track (P1 <= P2), then the engine is refreshed */
+            int v = atoi(a), q1 = atoi(b), q2 = atoi(c), i;
+            if (v < 0 || v >= TN_VOICES || q1 < 0 || q2 > 127 || q1 > q2) {
+                printf("line %d: no mopts %d %d %d\n", lineno, v, q1, q2);
+                return 2;
+            }
+            mo_ensure();
+            proj.set.mo_p1[v] = (uint8_t)q1;
+            proj.set.mo_q2[v] = (uint8_t)(127 - q2);
+            for (i = 0; i < TN_NPARAMS; i++)
+                mo_push(v, i);
+            run_ms(1);
         } else if (!strcmp(cmd, "param")) {             /* param T V I VALUE: a sound pot, as a knob would set it */
             int t = atoi(a), v = atoi(b), i = atoi(c), val = atoi(line_d);
             if (t < 0 || t >= NTARGETS || v < 0 || v >= NVOICES_MAX || i < 0 || i >= NPARAMS_MAX) {
@@ -1346,6 +1433,13 @@ int main(int argc, char **argv)
                 return 2;
             }
             preset_rc = app_load_preset(pbuf, (uint32_t)pn);
+            run_ms(50);
+        } else if (!strcmp(cmd, "presetrt")) {          /* wip886: presetrt: SAVE AS packs the working project (TFX6), the points are cleared, then the pack is loaded back as a preset (preset_rc 0 = ok, presetrt_len = its length) */
+            static uint8_t rtb[4096];
+            presetrt_len = (int)project_preset_pack(rtb, sizeof rtb, "RT", 1200, 0);
+            memset(proj.set.mo_p1, 0, sizeof proj.set.mo_p1);
+            memset(proj.set.mo_q2, 0, sizeof proj.set.mo_q2);
+            preset_rc = presetrt_len ? app_load_preset(rtb, (uint32_t)presetrt_len) : -50;
             run_ms(50);
         } else if (!strcmp(cmd, "master"))
             master = (uint32_t)atoi(a);

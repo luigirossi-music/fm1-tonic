@@ -1,0 +1,27 @@
+# wip852 (1.9.6): A / B MORPH, the KNOB path. A knob turned by hand (EDIT page, K3 = Tonic knob 11 of voice 3) edits the SHOWN sound only;
+# the engine keeps playing the BLEND (slider at B: the engine stays on sound B, it does not jump to the shown sound).
+wait 300
+tapkey b3
+tnput 3 11 20
+mosel 1
+tnput 3 11 100
+mosel 0
+tap EDIT
+key b9 down
+turn SELECT 43 80
+key b9 up
+wait 300
+expect mopos 127
+expect sound0.3.11 20
+expect mob3.11 51602
+expect moth3.11 51602
+turn K3 5 80
+expect sound0.3.11 25
+expect mob3.11 51602
+expect moth3.11 51602
+# slider back to A: the engine plays the knob's new value (sound A, 25)
+key b9 down
+turn SELECT -43 80
+key b9 up
+wait 300
+expect mopos 0

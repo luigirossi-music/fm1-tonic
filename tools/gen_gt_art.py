@@ -305,7 +305,7 @@ FACES = [          # name, file, em in screen pixels (the sizes of the mockup)
     ("DIALV", "Poppins-Medium.ttf", 10.5),
     ("DIALR", "Poppins-Regular.ttf", 10.0),
     ("KNOBS", "Poppins-Medium.ttf", round(14.6 * 27.0 / 56.0, 2)),     # wip564: the label of the small pan knobs (14.6 scaled with the knob)
-    ("PNUM", "Poppins-Medium.ttf", 48.0, "0123456789"),               # wip568: the big pattern number in the PERFORM circle (digits only: the other glyphs are empty, adv 0)
+    ("PNUM", "Poppins-Medium.ttf", 48.0, "P0123456789"),               # wip568: the big pattern number in the PERFORM circle (digits only: the other glyphs are empty, adv 0)
     ("SCNUM", "Poppins-Medium.ttf", 22.0, "0123456789"),             # wip730: the big INPUT number inside the sidechain knob
     ("ZVAL", "Poppins-Medium.ttf", 34.0, "0123456789+-.%/ ABCDEFGHIJKLMNOPQRSTUVWXYZ"),         # wip576: the big value of the knob zoom (digits, signs, capitals)
 ]

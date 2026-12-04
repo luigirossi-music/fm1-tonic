@@ -99,6 +99,8 @@ static uint8_t io_buf[PLAT_STORE_MAX] __attribute__((aligned(4)));
 /* what each object last held on the flash (a hash of its payload), so a save writes only the
  * objects that changed: an autosave usually erases one or two sectors, not six */
 static uint32_t stored_hash[OBJ_NOBJ];
+_Static_assert(TN_VOICES == 8 && TN_NPARAMS == 21, "settings_t mo_other[8][21] (wip850)");
+_Static_assert(sizeof(settings_t) + 4u <= PLAT_STORE_MAX, "settings_t must fit one flash object");
 static uint8_t stored_known[OBJ_NOBJ];
 static uint32_t hash_of(const uint8_t *p, uint32_t n)        /* FNV-1a */
 {
@@ -267,13 +269,32 @@ int project_preset_unpack(const uint8_t *b, uint32_t n)
     uint32_t npat, i, k;
     int v, j;
     const uint8_t *fxb = 0;
-    int fx2 = 0, fx3 = 0, fx4 = 0;
+    int fx2 = 0, fx3 = 0, fx4 = 0, fx5 = 0, fx6 = 0;
     if (n < TNP_SIZE(1) || b[0] != 'T' || b[1] != 'N' || b[2] != 'P' || b[3] != '1')
         return -1;
     npat = b[9];
     if (npat < 1 || npat > TNP_NPAT_MAX || n < TNP_SIZE(npat))
         return -2;
-    if (rd16(b + 4) == TNP_SIZE(npat) + TNP_FX4_LEN) {  /* wip736: with the chorus too */
+    if (rd16(b + 4) == TNP_SIZE(npat) + TNP_FX6_LEN) {  /* wip886: with the two points too */
+        const uint8_t *f = b + TNP_SIZE(npat);
+        if (n < TNP_SIZE(npat) + TNP_FX6_LEN || f[0] != 'T' || f[1] != 'F' || f[2] != 'X' || f[3] != '6')
+            return -2;
+        fxb = f;
+        fx2 = 1;
+        fx3 = 1;
+        fx4 = 1;
+        fx5 = 1;
+        fx6 = 1;
+    } else if (rd16(b + 4) == TNP_SIZE(npat) + TNP_FX5_LEN) {  /* wip856: with sound B too */
+        const uint8_t *f = b + TNP_SIZE(npat);
+        if (n < TNP_SIZE(npat) + TNP_FX5_LEN || f[0] != 'T' || f[1] != 'F' || f[2] != 'X' || f[3] != '5')
+            return -2;
+        fxb = f;
+        fx2 = 1;
+        fx3 = 1;
+        fx4 = 1;
+        fx5 = 1;
+    } else if (rd16(b + 4) == TNP_SIZE(npat) + TNP_FX4_LEN) {  /* wip736: with the chorus too */
         const uint8_t *f = b + TNP_SIZE(npat);
         if (n < TNP_SIZE(npat) + TNP_FX4_LEN || f[0] != 'T' || f[1] != 'F' || f[2] != 'X' || f[3] != '4')
             return -2;
@@ -378,6 +399,29 @@ int project_preset_unpack(const uint8_t *b, uint32_t n)
     if (fx4)
         for (v = 0; v < TN_VOICES && v < 8; v++)         /* wip739: bytes 113..120 */
             proj.sound.v[T_909][CHO_ROW][v] = fxb[113 + v] > 127 ? 127 : fxb[113 + v];
+    proj.set.mo_mark = 0;                               /* wip856: no sound B in the file = B is made from A (ui.c mo_ensure) */
+    proj.set.mo_sel = 0;
+    proj.set.mo_pos = 0;
+    memset(proj.set.mo_p1, 0, sizeof proj.set.mo_p1);   /* wip883: points 0 and 127 (saved in piece 2c) */
+    memset(proj.set.mo_q2, 0, sizeof proj.set.mo_q2);
+    if (fx5) {                                          /* TFX5: sound B (pots), the selector, the slider */
+        for (v = 0; v < TN_VOICES; v++)
+            for (j = 0; j < TN_NPARAMS; j++) {
+                int pot = fxb[123 + v * TN_NPARAMS + j];
+                proj.set.mo_other[v][j] = tonic_pot_to_val(j, pot > 127 ? 127 : pot);
+            }
+        proj.set.mo_sel = fxb[121];                      /* wip875: one bit per track (older files: 0 / 1 = track 1 only) */
+        proj.set.mo_pos = fxb[122] > 127 ? 127 : fxb[122];
+        proj.set.mo_mark = X0X_MO_MARK;
+    }
+    if (fx6)                                            /* TFX6 (wip886): the two points of every track (a bad pair: back to 0 and 127) */
+        for (v = 0; v < TN_VOICES && v < 8; v++) {
+            int q1 = fxb[291 + v] & 127, q2 = fxb[299 + v] & 127;
+            if (q1 <= 127 - q2) {
+                proj.set.mo_p1[v] = (uint8_t)q1;
+                proj.set.mo_q2[v] = (uint8_t)q2;
+            }
+        }
     proj.set.cho_send = fx4 ? (uint8_t)(fxb[112] > 127 ? 127 : fxb[112]) : 0;   /* wip736: the preset's chorus send (older presets: none) */
     return 0;
 }
@@ -387,7 +431,7 @@ int project_preset_unpack(const uint8_t *b, uint32_t n)
 static void wr16(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 uint32_t project_preset_pack(uint8_t *out, uint32_t max, const char *name, unsigned bpm_x10, unsigned mutes)
 {
-    uint32_t base = TNP_SIZE(TNP_NPAT_SAVE), total = base + TNP_FX4_LEN, i, k;
+    uint32_t base = TNP_SIZE(TNP_NPAT_SAVE), total = base + TNP_FX6_LEN, i, k;
     int v, j;
     if (max < total)
         return 0;
@@ -428,7 +472,7 @@ uint32_t project_preset_pack(uint8_t *out, uint32_t max, const char *name, unsig
     }
     {                                                  /* wip227: the compressor, reverb and delay as they are now */
         uint8_t *f = out + base;
-        f[0] = 'T'; f[1] = 'F'; f[2] = 'X'; f[3] = '4';   /* wip242: TFX2 = TFX1 + the tracks' own sends; wip289: TFX3 = TFX2 + the shelving cuts; wip736: TFX4 = TFX3 + the chorus */
+        f[0] = 'T'; f[1] = 'F'; f[2] = 'X'; f[3] = '6';   /* wip886: TFX6 = TFX5 + the two points; wip242: TFX2 = TFX1 + the tracks' own sends; wip289: TFX3 = TFX2 + the shelving cuts; wip736: TFX4 = TFX3 + the chorus */
         for (j = 0; j < NPARAMS_MAX; j++) {
             f[4 + j] = proj.sound.v[T_FX][0][j];
             f[28 + j] = proj.sound.v[T_FX][1][j];
@@ -447,6 +491,18 @@ uint32_t project_preset_pack(uint8_t *out, uint32_t max, const char *name, unsig
         f[112] = proj.set.cho_send;                      /* wip736: the master chorus send */
         for (v = 0; v < TN_VOICES && v < 8; v++)
             f[113 + v] = proj.sound.v[T_909][CHO_ROW][v];   /* wip739: the 8 tracks' own chorus sends */
+        {                                                /* wip856: TFX5: sound B (as pots), selector, slider; no B yet (mark): B = the shown sound */
+            int has = proj.set.mo_mark == X0X_MO_MARK;
+            f[121] = has ? proj.set.mo_sel : 0;
+            f[122] = has ? proj.set.mo_pos : 0;
+            for (v = 0; v < TN_VOICES; v++)
+                for (j = 0; j < TN_NPARAMS; j++)
+                    f[123 + v * TN_NPARAMS + j] = has ? (uint8_t)tonic_val_to_pot(j, proj.set.mo_other[v][j]) : proj.sound.v[T_909][v][j];
+            for (v = 0; v < TN_VOICES && v < 8; v++) {     /* wip886: TFX6: the two points (no B yet: 0 and 127) */
+                f[291 + v] = has ? (uint8_t)(proj.set.mo_p1[v] & 127u) : 0;
+                f[299 + v] = has ? (uint8_t)(proj.set.mo_q2[v] & 127u) : 0;
+            }
+        }
     }
     return total;
 }
@@ -722,6 +778,7 @@ void project_flash_changed(void)
 }
 
 /* each object is read straight into its place in proj: a load copies only a valid payload */
+static void mo_snap_take(void);                    /* wip857 (below, with the saves) */
 int project_load(void)
 {
     int bad = 0, i, sound_ok, n;
@@ -737,6 +794,18 @@ int project_load(void)
     sound_ok = load_obj(OBJ_SOUND, &proj.sound, sizeof proj.sound) == 0;
     if (!sound_ok)
         bad = 1;
+    if (proj.set.mo_mark != X0X_MO_MARK) {            /* wip850: an older project (or a new one): no B yet = B is a copy of A, slider 0, selector A */
+        int mv, mi;
+        for (mv = 0; mv < TN_VOICES; mv++)
+            for (mi = 0; mi < TN_NPARAMS; mi++)
+                proj.set.mo_other[mv][mi] = proj.sound.tn16[mv][mi];
+        proj.set.mo_sel = 0;
+        proj.set.mo_pos = 0;
+        memset(proj.set.mo_p1, 0, sizeof proj.set.mo_p1);   /* wip883: points 0 and 127 (saved in piece 2c) */
+        memset(proj.set.mo_q2, 0, sizeof proj.set.mo_q2);
+        proj.set.mo_mark = X0X_MO_MARK;
+    }
+    mo_snap_take();                                   /* wip857: what the flash holds */
     if (sound_ok && proj.set.snd_rev < 3)             /* before the 909 BD's sends: its pan moves up two */
         sound_bd_sends(T_909, 8);                     /* (first: the pans' own fixes below see the new place) */
     if (sound_ok && proj.set.snd_rev < 4)             /* the 808 BD's, the same */
@@ -868,6 +937,15 @@ static void fx_swap(void)                                /* live <-> kept (twice
     }
 }
 
+/* wip857 (1.9.6 A / B MORPH): sound B, the slider and the selector (settings_t mo_*) are kept ONLY TOGETHER WITH THE SOUND they belong to. mo_snap = what the
+ * flash holds for them (taken when the sound is saved or loaded); a settings-only save (AUTOSAVE off) writes the settings with THESE, never the live ones, so a
+ * power cut can not leave 'selector B' with an older sound. */
+static void mo_snap_take(void) { }                 /* wip862: RAM was full (1.9.6): the snapshot (344 B) and the copy (408 B) are gone; the editor / crash save writes the live settings */
+static int save_settings_obj(void)                  /* the settings for a settings-only save (editor / crash path): the live ones */
+{
+    return save_obj(OBJ_SET, &proj.set, sizeof proj.set);
+}
+
 static int project_save_x(int manual);
 
 /* 0 = saved and verified; -7 = the patterns, song and motion do not fit (nothing was written).
@@ -899,15 +977,16 @@ static int project_save_x(int manual)
         fx_swap();                                     /* the live values back */
     if (rc)
         return -2;
+    mo_snap_take();                                    /* wip857: the flash now holds this sound AND its B / slider / selector */
     return save_stream();
 }
 
-int project_save_settings(void) { return save_obj(OBJ_SET, &proj.set, sizeof proj.set); }
+int project_save_settings(void) { return save_settings_obj(); }
 
 /* wip321: the settings alone, with the live MIDI / clock / tempo values put into proj.set first, as a full save does (0 = saved; nothing is written if the flash holds the same) */
 int project_autosave_settings(void)
 {
-    int p;
+    int p, rc;
     for (p = 0; p < NTRACKS; p++)
         proj.set.midi_ch[p] = (uint8_t)(seq.ch[p] == SEQ_CH_OFF ? 17 : seq.ch[p] + 1);
     proj.set.bpm_x10 = (uint16_t)(seq.bpm * 10.0f + 0.5f);
@@ -915,5 +994,14 @@ int project_autosave_settings(void)
     proj.set.choke = seq.choke;                        /* wip335 */
     proj.set.clk_out = seq.send_clock;
     proj.set.notes_out = seq.send_notes;
-    return save_obj(OBJ_SET, &proj.set, sizeof proj.set);
+    if (save_obj(OBJ_SET, &proj.set, sizeof proj.set))   /* wip858: the settings AND the sound (A, B, slider, selector, all live); the patterns stay for SAVE */
+        return -1;
+    engine_sound_reconcile(&proj.sound);
+    fx_swap();                                         /* as the autosave: the flash keeps its compressor / reverb / delay */
+    rc = save_obj(OBJ_SOUND, &proj.sound, sizeof proj.sound);
+    fx_swap();
+    if (rc)
+        return -2;
+    mo_snap_take();                                    /* the flash now holds this sound AND its B / slider / selector */
+    return 0;
 }

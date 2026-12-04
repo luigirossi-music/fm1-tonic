@@ -1,0 +1,25 @@
+# wip883 (1.9.6): every track has 2 edit points (p1 lower, p2 higher), defaults 0 and 127; the blend between them is the same as before.
+wait 300
+expect mop1_0 0
+expect mop2_0 127
+expect mop1_7 0
+expect mop2_7 127
+# a knob with value 0 at point 1 and 1000 at point 2 (osc freq is a 16 bit one: any number will do)
+tnput 0 3 0
+expect tn16_0.3 0
+moset 0 3 1000
+# slider at 0: point 1 value; track 1 points moved to 32 .. 96 and the slider moved with SELECT
+expect mob0.3 0
+mopts 0 32 96
+expect mop1_0 32
+expect mop2_0 96
+expect mob0.3 0
+# the other tracks keep 0 .. 127
+expect mop1_1 0
+expect mop2_1 127
+# slider to 64 = the middle of 32 .. 96: half way between 0 and 1000
+key b9 down
+turn SELECT 8 80
+key b9 up
+expect mopos 64
+expect mob0.3 500

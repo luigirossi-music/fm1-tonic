@@ -1,0 +1,29 @@
+# wip860: FUNC + PLAY held 1 s (was 3 s) asks CLEAR ALL PATTERNS?, and after YES the pattern selection is back on P1.
+wait 300
+key b10 down
+tapkey w4
+key b10 up
+wait 300
+expect ppat0 5
+tapkey b0
+# FUNC + PLAY held 0.5 s: only CLEAR PATTERN? (no 'all' yet)
+key b10 down
+press PLAY
+wait 500
+expect clearask 1
+release PLAY
+key b10 up
+tap OCT-
+wait 200
+# held 1.2 s: it turns into CLEAR ALL PATTERNS?
+key b10 down
+press PLAY
+wait 1200
+release PLAY
+key b10 up
+wait 100
+expect clearask 3
+tap OCT+
+wait 300
+expect hit0.4.0 0
+expect ppat0 1

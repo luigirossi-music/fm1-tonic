@@ -92,7 +92,7 @@ static float mix_pl[NPARTS] = {1, 1, 1}, mix_pr[NPARTS] = {1, 1, 1};
 /* ------------------------------------------------------- command queue --- */
 /* uint32 commands, single producer (main loop) / single consumer (audio ISR):
  * type:4 | a:8 | b:8 | c:12 */
-enum { C_PARAM_T0 = 0, C_DRUM = 8, C_BRK, C_NOP, C_TNLO, C_TNHI, C_TNNOTE, C_TNCHOKE, C_TNSC };   /* C_TNNOTE (wip251): a = voice, b = semitones + 64, c = velocity x 4095; C_TNCHOKE (wip328): a = the choke group's mask */
+enum { C_PARAM_T0 = 0, C_DRUM = 8, C_BRK, C_NOP, C_TNLO, C_TNHI, C_TNNOTE, C_TNCHOKE, C_TNSC };   /* wip859: the type is 4 bits (0..15): C_NOP (10, unused since the breaks went) is the 'all voices off' command */   /* C_TNNOTE (wip251): a = voice, b = semitones + 64, c = velocity x 4095; C_TNCHOKE (wip328): a = the choke group's mask */
 /* a 16-bit Tonic value needs 16 bits, a command has 12: C_TNLO carries the low 12 (kept aside), C_TNHI the top 4 and applies */
 #define CQ 1024u
 static uint32_t cq[CQ];
@@ -403,6 +403,7 @@ void engine_tonic_note(int voice, int semis, float vel)
 static int8_t tn_last_semis;                          /* (host tests: the pitch offset of the last C_TNNOTE) */
 int engine_last_note(void) { return tn_last_semis; }   /* host tests */
 void engine_tonic_choke(int mask) { cq_put(C_TNCHOKE, (uint32_t)(mask & 0xFF), 0, 0); }   /* wip328 */
+void engine_voices_off(void) { cq_put(C_NOP, 0, 0, 0); }   /* wip859: every Tonic voice fades out (double PLAY) */
 void engine_tonic_sidechain(int input, int intensity, int mask) { cq_put(C_TNSC, (uint32_t)(input & 7), (uint32_t)(intensity < 0 ? 0 : intensity > 127 ? 127 : intensity), (uint32_t)(mask & 0xFF)); }   /* wip348 */
 int engine_tonic_duck(void) { return tonic_duck_peak(&tn); }   /* wip352 */
 int engine_tonic_sc_level(void) { return tonic_sc_level(&tn); }   /* wip731: the SIDECHAIN page's input meter */
@@ -608,6 +609,8 @@ static void drain(void)
             s_drum(0, 0, (int)a, (float)v / 4095.0f);
             tn_note_semis = 0;
         }
+        else if (type == C_NOP)                           /* wip859: every voice off */
+            tonic_kill_all(&tn);
         else if (type == C_TNCHOKE)                       /* wip328: the CHOKE group of the Tonic voices */
             tonic_set_choke(&tn, (int)a);
         else if (type == C_TNSC)                          /* wip348: the SIDECHAIN: a = the input voice, b = the intensity, v = the ducked mask */

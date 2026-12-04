@@ -1,0 +1,19 @@
+# wip885 (1.9.6) piece 3a: THE READ SIDE. A Tonic knob (not LEVEL) shows what PLAYS at the slider position (mopgV.I = pref_get), not point 1.
+wait 300
+tnput 0 3 0
+moset 0 3 0
+mopos 0
+mopos 127
+tnput 0 3 127
+mopos 0
+# point 1 = 0, point 2 = 127 (pots)
+expect mopg0.3 0
+mopos 127
+expect mopg0.3 127
+mopos 64
+expect mopg0.3 64
+# a knob turn at the slider position 64 ACCUMULATES from what plays (64 -> 65 -> 66), it does not restart from point 1
+moturn 0 3 1
+expect mopg0.3 65
+moturn 0 3 1
+expect mopg0.3 66

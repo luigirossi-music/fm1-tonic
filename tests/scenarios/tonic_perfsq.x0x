@@ -1,0 +1,18 @@
+# wip844 (1.9.6): PERFORM LOOK = SQUARES: P1 in a light blue square in the middle; with the next pattern cued the square slides left and a purple P6 blinks on the right.
+wait 300
+perfsq 1
+tap HOME
+wait 200
+tap HOME
+wait 400
+shot perfsq_a.png
+tap PLAY
+wait 600
+tapkey w5
+wait 400
+shot perfsq_next_1.png
+wait 250
+shot perfsq_next_2.png
+perfsq 0
+wait 200
+shot perfsq_number.png

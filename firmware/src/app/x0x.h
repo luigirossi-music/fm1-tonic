@@ -30,6 +30,7 @@
                                           * 7: the master FILTER has a TYPE (HPF / BP / LPF) and 0 = closed: the old 64 = off is reset;
                                           * 8 (wip227): the compressor is reset to THRESHOLD 0.0 dB, MAKEUP 0.0 dB once (clean-up) */
 
+#define X0X_MO_MARK 0x4D4F4231u              /* "MOB1" */
 typedef struct {
     uint32_t magic, format;
     uint8_t palette, keyled, clk_out, notes_out;   /* keyled: 0 off, 1 keys and the buttons' glow, 2 keys only */
@@ -59,6 +60,16 @@ typedef struct {
     uint8_t swing_pp;                    /* wip700: GLO > SWING: 0 = GLOBAL (default, also older projects: one swing for every pattern), 1 = PER PATTERN */
     uint8_t cho_send;                    /* wip736: the master CHORUS send (SENDS K3), 0-127 (0 = off, also older projects): kept by the autosave and the presets (TFX4) */
     uint8_t lite;                        /* wip818 (1.9.4): GLO > SCREEN COLOUR for GRIGIOTONIC and NEROTONIC: 0 = not set (an older project: the colour is read from the old THEME value, see ui_init), else colour + 1 (1 ROSSO, 2 ARANCIO, 3 GIALLO, 4 VERDE, 5 BLU = the default blue, 6 VIOLA) */
+    uint8_t perf_num;                    /* wip844 / wip871 (1.9.6): GLO > PERFORM LOOK, STORED INVERTED: 0 = SQUARES (the default, also older projects: pattern pads), 1 = NUMBER (the big pattern number) */
+    /* wip850 (1.9.6) A / B MORPH, the saved tail. mo_mark sits on a 4-byte boundary at the old end, so an older payload (shorter) leaves ALL of
+     * it zero: mo_mark != X0X_MO_MARK = 'no B yet' (B = A, slider 0, selector A, set after the sound is loaded in project.c). NEVER grow sound_t. */
+    uint32_t mo_mark;                    /* X0X_MO_MARK when the fields below were saved */
+    uint8_t mo_sel;                      /* wip875: ONE BIT PER TRACK (bit v): the sound the sound pages show and edit for track v, 0 = A, 1 = B; the track plays that sound at the LEFT end of the A / B slider (B: the slider is reversed for it) */
+    uint8_t mo_pos;                      /* the morph slider 0..127 (0 = A, 127 = B), saved exactly where it was left */
+    uint8_t mo_rsv[2];
+    uint16_t mo_other[8][21];            /* the sound (A or B) that is NOT shown (TN_VOICES x TN_NPARAMS exact 16-bit values) */
+    uint8_t mo_p1[8];                    /* wip883 (1.9.6): per track, POINT 1 = the lower slider position (nearest A), 0..127, default 0. Its values = the SHOWN sound (proj.sound) */
+    uint8_t mo_q2[8];                    /* wip883: per track, POINT 2 = the higher slider position (nearest B) STORED INVERTED (127 - p2), so a zero payload (older files) = p2 127. Its values = mo_other. Always p1 <= p2 */
 } settings_t;
 
 /* the song and the motion lanes: one blob, split across OBJ_SONG and OBJ_MOTION */

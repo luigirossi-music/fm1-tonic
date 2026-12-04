@@ -445,6 +445,7 @@ Every combination of buttons and keys, grouped by the button you hold first. Bla
 - **Steps.** Select a track, press a white key to put a step on, press it again to take it off. **Accent** (loud) and **fill** (the track plays four times over that step): hold the white key and press ACCENT and / or FILL (again = flag off), or hold ACCENT / FILL first and press white keys.
 - **Patterns.** {r:FUNC + white key} changes the pattern. {r:FUNC + ACCENT} copies, {r:FUNC + FILL} pastes (hold FILL and press a white key to paste into that slot), {r:FUNC + PLAY} clears. Pasting the pattern asks **PASTE PATTERN?** (OCT+ = yes, OCT- = no) and clearing asks CLEAR PATTERN?. With a black key 1 to 8 held as well, they copy, paste and clear that track only; pasting a track's sound or a page, pasting with FILL and a white key, and the copy-paste mode paste at once, with no question.
 - **Copy-paste on the fly.** After {r:FUNC + ACCENT} the whole screen says **PRESS PATTERN TO PASTE** and **PRESS SEQ TO EXIT** in big blue letters. Every pattern key blinks (a pattern with notes blinks bright, an EMPTY pattern blinks dimmer, the copied one stays lit) and the **SEQ** button blinks too. Press a pattern key and the copy lands there, that pattern becomes the current one, and the mode ends. To paste in many places, **tap FUNC alone** before choosing: the mode stays and the current pattern does not change. To leave the mode press **SEQ**: it opens the **sequencer page**, not the pattern page (the next SEQ press is normal again). Any other button leaves it too, and so does {r:FUNC + ACCENT} again (the screen says COPY MODE OFF). Hold {r:FUNC + ACCENT} and press a white key = that pattern is the copy. Not available on PERFORM and the pattern page, where FUNC is MUTE mode.
+- **A / B sound morph.** One slider blends all tracks between their sound A and sound B (SELECT on PERFORM and the pattern page, ACCENT + SELECT elsewhere); each track can be locked to A or B on the NOISE FILTER page, knob 4. See *A / B sound morph and lock*.
 - **Mute and solo.** {r:FUNC + black key 1 to 8} mutes (again = unmute). {o:FILL + black key 1 to 8} solos that track (another key moves the solo, the same key ends it). Solos are not saved and end when a preset loads. Not on ARP.
 - **P-locks and chance.** Hold a white key and turn a knob on a voice page: that step gets its own value, every other step keeps the sound. While playing, you hear it next time the step comes round. To remove one: hold the step, hold SAVE, turn the same knob. A track holds 3 locked knobs per pattern (the screen says MAX 3 PER TRACK, MOTION FULL when no room is left). Hold a step and turn SELECT: its chance, down from 100 % in 5 % steps, then 1:2, 2:2, 1:3 ... 8:8. While you turn, the chance fills the whole screen (TRIG % and the step), big, so you can read it at once.
 - **Chains.** A pattern can be flagged to run into the next one when it ends (after pattern 8 comes 1). A flag only counts on a pattern with notes. A preset with chains loads playing through them (SONG ON); SEQ's pattern page knob 1 turns it off and the pattern loops.
@@ -478,6 +479,18 @@ A **pattern** is one loop of the sequencer: up to 64 steps for each of the 8 tra
 | {r:FUNC + PLAY} | clear (OCT+ = yes) |
 | {r:FUNC + black key 1-8} held + ACCENT / FILL / PLAY | that track: copy sound / paste / clear pattern |
 | White key (PERFORM, pattern page) | next pattern |
+
+### A / B sound morph and lock
+
+Every track keeps **two sounds, A and B**, and one slider morphs all eight tracks between them: at the left end you hear A, at the right end you hear B, and in between a smooth blend.
+
+**The slider.** On the PERFORM page and on the pattern page (SEQ, 2nd press) turn the SELECT knob. On every other page hold ACCENT and turn SELECT. The PERFORM page also shows it as the SOUND MORPH slider under the pattern number. On the other pages the top line shows the slider and the battery; hold FUNC to see the pattern, the bank and the track.
+
+**Make your B sound.** Put the slider at the right end and edit. If the slider is on one of the two sounds, you change that sound. Anywhere else, the older of the two sounds moves to where the slider is, and the other knobs of the track keep what you hear, so nothing jumps. LEVEL, PAN and the SENDS are not morphed, and a setting you choose (a wave shape, for example) switches at the half.
+
+**Lock a track.** On the NOISE FILTER page (LFO button) knob 4 is the lock of the selected track: turn right for OPEN, then A, then B (turn left to go back; ENV held + turn = OPEN). A locked track ignores the slider and plays its own A or its own B, and what you edit goes to that sound only. The other tracks keep following the slider. The lock is saved with each pattern, so changing pattern brings the locks of the new pattern at once. Clearing a pattern clears its locks.
+
+**Saving.** Both sounds are saved with the project, the autosave, the backups and every SAVE AS preset. The locks are not part of a SAVE AS preset. Older projects and presets load as they were.
 
 ### Record and sequencer mode
 

@@ -1,0 +1,28 @@
+# wip858 (1.9.6): AUTOSAVE OFF still keeps the SOUND, sound B, the slider and the selector by itself (settings-only autosave); only the patterns wait for SAVE.
+# (wip857 kept them only with the last SAVE; he wants to lose nothing when he switches off.)
+autosave 0
+wait 300
+tnput 0 3 20
+mosel 1
+tnput 0 3 100
+mosel 0
+savenow
+wait 300
+# after the SAVE: more changes, NO save: slider away, a change on A, selector on B
+tnput 1 3 55
+key b9 down
+turn SELECT 8 80
+key b9 up
+mosel 1
+wait 8000
+expect mopos 64
+expect mosel 1
+reboot
+wait 300
+# nothing is lost: the sound, B, the slider and the selector come back as they were
+expect mosel 1
+expect mopos 64
+expect sound0.0.3 100
+mosel 0
+expect sound0.0.3 20
+expect sound0.1.3 55

@@ -15,6 +15,7 @@ tap PLAY
 tap REC
 expect hit0.0.0 1
 expect latehas0.0.0 1
+wait 600   # wip859: a stop and a start closer than 0.5 s are the double-PLAY emergency stop
 # quantized, over the same step: the offset goes (the hit is on the beat)
 key b10 down
 tap REC

@@ -1,0 +1,36 @@
+# wip889 (1.9.6) piece L3: the A / B LOCK control = LFO page, K4 (OPEN > A > B). Acts on the selected track, in the pattern that plays.
+wait 300
+tap LFO
+expect view 13
+expect plock0.0 0
+shot lock_open.png
+turn K4 1 80
+expect plock0.0 1
+shot lock_a.png
+turn K4 1 80
+expect plock0.0 2
+shot lock_b.png
+turn K4 5 80
+expect plock0.0 2
+turn K4 -1 80
+expect plock0.0 1
+turn K4 -3 80
+expect plock0.0 0
+expect plock0.1 0
+# the lock plays: track 1 locked A ignores the slider
+tnput 0 3 0
+moset 0 3 0
+mopos 0
+mopos 127
+tnput 0 3 127
+mopos 64
+expect mopg0.3 64
+turn K4 1 80
+wait 50
+expect mopg0.3 0
+turn K4 1 80
+wait 50
+expect mopg0.3 127
+turn K4 -2 80
+wait 50
+expect mopg0.3 64
