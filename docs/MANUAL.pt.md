@@ -129,12 +129,12 @@ Exceções: em PERFORM, MUTE / SOLO, na página de patterns e no mixer GLO as te
 
 | Página | Teclas | O que faz |
 |---|---|---|
-| Páginas de som: MIX 1, SEL, ENV, LFO, EDIT, VEL | Tecla branca mantida + knob 1 a 4 | **P-lock**: esse step recebe um valor próprio do knob. Tecla branca mantida + SAVE + o mesmo knob o remove. Uma faixa guarda 3 knobs com p-lock por pattern. |
+| Páginas de som: MIXER, SEL, ENV, LFO, EDIT, VELOCITY | Tecla branca mantida + knob 1 a 4 | **P-lock**: esse step recebe um valor próprio do knob. Tecla branca mantida + SAVE + o mesmo knob o remove. Uma faixa guarda 3 knobs com p-lock por pattern. |
 | Todas as páginas, exceto PERFORM, o mixer GLO, HOME, SONG, COMP e as listas | Tecla branca mantida + SELECT | A **chance** desse step: de 5 a 100 %, depois 1:2, 2:2, 1:3 ... 8:8. |
 | ENV | OCT- / OCT+ | A frequência do oscilador uma oitava abaixo / acima. |
 | EDIT | {r:FUNC + knob 2}, {r:FUNC, toque em EDIT}, EDIT ou LFO mantido + {r:FUNC + ACCENT / FILL / PLAY} | Entra no / sai do grupo choke; DELETE AUTOMATION?; copia / cola / zera esta página da faixa. |
 | SEQ | Knobs, SELECT, ALGORITHM, {o:FILL + SEQ} | Veja a tabela de SEQ no capítulo 3. |
-| GLO > VEL | {r:FUNC + knob 4} | Um novo som aleatório para a faixa selecionada. |
+| GLO > VELOCITY | {r:FUNC + knob 4} | Um novo som aleatório para a faixa selecionada. |
 | SEL | {r:FUNC + knob 4} | Um som aleatório novo para TODAS as faixas. |
 | GLOBAL (GLO > GLOBAL) | Knob 4 (ou HOME mantido + SELECT) | O tempo (andamento). |
 
@@ -227,11 +227,11 @@ Uma página com valores de **faixa** (knobs 1 a 4 das páginas de som) pertence 
 
 ### FX
 
-Toque = MIX 1 → SENDS → MIX 1. Mantido (meio segundo) = REVERB. A partir da página de outro botão, FX volta à última página de FX que você deixou.
+Toque = MIXER → SENDS → MIXER. Mantido (meio segundo) = REVERB. A partir da página de outro botão, FX volta à última página de FX que você deixou.
 
 | Página | Knob 1 · 2 · 3 · 4 | Também nesta página |
 |---|---|---|
-| **MIX 1** (1º toque) | Mix OSC / NOISE · EQ FREQ (20 Hz-20 kHz) · DIST · EQ GAIN (64 = flat) | Tecla branca mantida + knob: p-lock. SAVE + knob: esquece esse lock ou movimento. |
+| **MIXER** (1º toque) | Mix OSC / NOISE · EQ FREQ (20 Hz-20 kHz) · DIST · EQ GAIN (64 = flat) | Tecla branca mantida + knob: p-lock. SAVE + knob: esquece esse lock ou movimento. |
 | **SENDS** | REVERB SEND · DELAY SEND · CHORUS SEND · SIDECHAIN THRESHOLD (em dB, como o de um compressor: todo à direita = 0.0 dB = o sidechain não faz nada, para a esquerda desce até -59 dB, e o último passo à esquerda é -INF; girá-lo abre a tela SIDECHAIN) | ALGORITHM à direita: também a tela SIDECHAIN (abaixo), onde você escolhe a entrada. Os sends funcionam seja o que for que PERFORM D/W e ALL FX digam. O send do chorus mostra losangos azuis que saem de trás do losango do meio conforme você o aumenta. |
 | **SIDECHAIN** (SENDS, ALGORITHM à direita) | THRESHOLD · INPUT (faixa de 1 a 8) | Teclas pretas de 1 a 8: azul = abaixada pelo sidechain, cinza = não, roxo = a entrada. A entrada não pode ser abaixada. Nada é abaixado até você escolher. A barra azul ao lado do threshold é o nível ao vivo da faixa de entrada (uma marquinha segura o pico); a barra roxa à direita mostra quanto o sidechain abaixa agora. ALGORITHM à esquerda ou HOME: volta. |
 | **REVERB** (FX mantido) | DECAY · TONE | ALGORITHM à direita: REVERB 2. |
@@ -243,11 +243,11 @@ O sidechain é um compressor com uma entrada lateral: escuta a faixa de entrada 
 
 ### HOME
 
-Toque = MIX 2 → PERFORM → MIX 2. Mantido = DELAY.
+Toque = MIXER 2 → PERFORM → MIXER 2. Mantido = DELAY.
 
 | Página | Knob 1 · 2 · 3 · 4 | Também nesta página |
 |---|---|---|
-| **MIX 2** | LEVEL · PAN · LOW CUT (20-663 Hz, nunca desligado) · HIGH CUT (20 kHz até 1 kHz) | Os dois cuts ficam acinzentados em classic. |
+| **MIXER 2** | LEVEL · PAN · LOW CUT (20-663 Hz, nunca desligado) · HIGH CUT (20 kHz até 1 kHz) | Os dois cuts ficam acinzentados em classic. |
 | **PERFORM** (2º toque) | REVERB D/W · DELAY D/W (0-100 %, 0 ao ligar) · MASTER LOW CUT (20-663 Hz) · ALL FX (direita ligado, esquerda desligado) | O número grande é o pattern que está tocando. Quando há um pattern em fila, uma caixa roxa com PATTERN n (o que vem) pisca acima dele. SELECT: as próximas páginas de FX (para nas pontas). ALGORITHM à direita: MUTE / SOLO. Teclas pretas de 1 a 8: mute. Teclas brancas de 1 a 16: próximo pattern (no modo song não fazem nada: quem manda é a song, e a caixa roxa mostra o próximo compasso da song). {r:FUNC toque}: modo MUTE, ou tira o mute de todas. {o:FILL toque}: modo SOLO, ou limpa todos os solos. Sem p-locks. |
 | **MUTE / SOLO** (PERFORM, ALGORITHM à direita) | igual a PERFORM | Oito caixas no lugar do número: azul = a faixa toca. As teclas pretas de 1 a 8 dão mute (modo MUTE) ou adicionam / retiram um solo (modo SOLO, vários ao mesmo tempo). ALGORITHM à esquerda: volta. |
 
@@ -269,11 +269,11 @@ DELETE AUTOMATION remove os p-locks e o movimento gravado da faixa selecionada n
 
 ### GLO
 
-Toque = VEL → MIXER → COMP → GLOBAL → SETTINGS → VEL (MEMORY: ALGORITHM right on GLOBAL).
+Toque = VELOCITY → MIXER → COMP → GLOBAL → SETTINGS → VELOCITY (MEMORY: ALGORITHM right on GLOBAL).
 
 | Página | Knob 1 · 2 · 3 · 4 | Também nesta página |
 |---|---|---|
-| **VEL** | OSC · NOISE · PITCH MOD (quanto a velocity move cada um) · RANDOM ALL | {r:FILL + knob 4}: um som aleatório novo para as 8 faixas, tão seguro quanto o aleatório de uma faixa (o nível e o pan ficam, a distorção nunca chega ao máximo). O knob 4 sozinho só mostra um lembrete. Sem desfazer. Página de faixa: os p-locks funcionam. |
+| **VELOCITY** | OSC · NOISE · PITCH MOD (quanto a velocity move cada um) · RANDOM ALL | {r:FILL + knob 4}: um som aleatório novo para as 8 faixas, tão seguro quanto o aleatório de uma faixa (o nível e o pan ficam, a distorção nunca chega ao máximo). O knob 4 sozinho só mostra um lembrete. Sem desfazer. Página de faixa: os p-locks funcionam. |
 | **MIXER** | LEVEL das quatro faixas mostradas | Oito sliders altos; SELECT alterna as faixas 1 a 4 / 5 a 8 e, como diz a dica azul na tela, alterna level / pan (centro do pan = vermelho). Um toque acende o seu slider. As teclas são as de PERFORM: {r:FUNC toque}: modo MUTE, ou tirar todos os mutes; {o:FILL toque}: modo SOLO, ou apagar todos os solos; as teclas pretas de 1 a 8 põem essa faixa em mute (modo MUTE) ou em solo (modo SOLO), e uma faixa que o solo silencia fica cinza; teclas brancas de 1 a 16: próximo pattern (não no modo song). Um ponto vermelho sob um slider = abaixada pelo sidechain, roxo = entrada do sidechain. |
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Compressor master, ratio 4:1, uma agulha mostra a redução de ganho. Padrão: nada comprimido (0.0 dB / 0.0 dB). Guardado só por SAVE. |
 | **GLOBAL** (GLO, after COMP) | QUANTIZATION (1/8 ... 1/32) · TEMPO · FILL RATE (2x, 4x, 8x) | ALGORITHM para a direita: a página MEMORY. GLO de novo: a lista SETTINGS. O TEMPO é o número grande da página. O botão 4 não é usado. SWING não está mais nesta página: está em SEQ (botão 4), um único valor para todos os patterns (a menos que o ajuste SWING seja PER PATTERN). |
@@ -361,7 +361,7 @@ Todas as combinações de botões e teclas, agrupadas pelo botão que você mant
 | {r:FUNC + REC} | Alterna QUANTIZED REC / UNQUANTIZED REC. Durante a reprodução também liga a gravação. | Todas as páginas |
 | {r:FUNC + OCT- / OCT+} | Nada. | |
 | {r:FUNC + knob 2 (gire para a direita / esquerda)} | A faixa selecionada entra / sai do grupo choke. | Só EDIT, página NOISE ENVELOPE |
-| {r:FUNC + knob 4} | Um som aleatório novo para a faixa selecionada. | Só GLO > VEL |
+| {r:FUNC + knob 4} | Um som aleatório novo para a faixa selecionada. | Só GLO > VELOCITY |
 | {r:FUNC + knob 4} | Um som aleatório novo para TODAS as faixas. | Só SEL (PITCH MOD) |
 
 **FILL mantido (tecla preta 10)**
@@ -423,7 +423,7 @@ Todas as combinações de botões e teclas, agrupadas pelo botão que você mant
 
 | Teclas | O que faz | Onde |
 |---|---|---|
-| Tecla branca mantida + knob de 1 a 4 | **P-lock**: esse step recebe o seu próprio valor do knob (3 knobs com lock por faixa e pattern). | Páginas de som: MIX 1, SEL, ENV, LFO, EDIT, VEL |
+| Tecla branca mantida + knob de 1 a 4 | **P-lock**: esse step recebe o seu próprio valor do knob (3 knobs com lock por faixa e pattern). | Páginas de som: MIXER, SEL, ENV, LFO, EDIT, VELOCITY |
 | Tecla branca mantida + SELECT | A chance desse step: de 5 a 100 %, depois 1:2, 2:2, 1:3 ... 8:8. | Todas as páginas, menos PERFORM, HOME, SONG, COMP e as listas |
 | Tecla branca mantida + ACCENT / FILL | Flag de accent / fill. | Veja ACCENT e FILL acima |
 
@@ -653,7 +653,7 @@ O noise é ruído branco passando por um filtro e um envelope. O oscillator e o 
 
 ### Velocity: accents que mudam o som
 
-O sequencer toca um step normal com cerca de um terço da velocity máxima e um step com accent com a máxima. Os três knobs VELOCITY (GLO · VEL, knobs 1 a 3) dizem quanto uma parte a segue.
+O sequencer toca um step normal com cerca de um terço da velocity máxima e um step com accent com a máxima. Os três knobs VELOCITY (GLO · VELOCITY, knobs 1 a 3) dizem quanto uma parte a segue.
 
 | Ajuste | Onde | O que faz |
 |---|---|---|
@@ -699,38 +699,38 @@ São pontos de partida: mude um valor de cada vez e ouça.
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 20 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +37.04 sm | RATE 39 ms | - |
-| **ENV** | WAVE SINE | FREQUENCY 56 Hz | ATTACK 0 | DECAY 72 |
-| **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 20 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE DECAY | AMOUNT +37.04 sm | RATE 39 ms | - |
+| **ENV** (OSCILLATOR) | WAVE SINE | FREQUENCY 56 Hz | ATTACK 0 | DECAY 72 |
+| **LFO** (NOISE FILTER) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **EDIT** (NOISE ENVELOPE) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
-AMOUNT é a profundidade da queda e RATE a sua velocidade. Para um clique, ponha MIX 40 no FX, depois LFO: MODE HIGH PASS, FREQUENCY 2.9 kHz, e EDIT: DECAY 15. Para um estrondo mais longo, aumente ENV DECAY.
+AMOUNT é a profundidade da queda e RATE a sua velocidade. Para um clique, ponha MIX 40 no FX (MIXER), depois LFO: MODE HIGH PASS, FREQUENCY 2.9 kHz, e EDIT: DECAY 15. Para um estrondo mais longo, aumente ENV DECAY.
 
 #### Snare
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 15 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +12.85 sm | RATE 20 ms | - |
-| **ENV** | WAVE TRI | FREQUENCY 196 Hz | ATTACK 0 | DECAY 46 |
-| **LFO** | MODE HIGH PASS | FREQUENCY 2.0 kHz | Q 22 | - |
-| **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 55 |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 15 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE DECAY | AMOUNT +12.85 sm | RATE 20 ms | - |
+| **ENV** (OSCILLATOR) | WAVE TRI | FREQUENCY 196 Hz | ATTACK 0 | DECAY 46 |
+| **LFO** (NOISE FILTER) | MODE HIGH PASS | FREQUENCY 2.0 kHz | Q 22 | - |
+| **EDIT** (NOISE ENVELOPE) | MODE EXP | deixe | ATTACK 0 | DECAY 55 |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
-Mais estalo: aumente o MIX. Mais corpo: abaixe o MIX. Para ghost notes suaves, ponha GLO NOISE em 30: os steps normais tocam o noise mais baixo e os accents o tocam pleno.
+Mais estalo: aumente o MIX. Mais corpo: abaixe o MIX. Para ghost notes suaves, ponha GLO (VELOCITY) NOISE em 30: os steps normais tocam o noise mais baixo e os accents o tocam pleno.
 
 #### Hi-hat fechado
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
-| **ENV** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
-| **LFO** | MODE HIGH PASS | FREQUENCY 7.1 kHz | Q 22 | - |
-| **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 25 |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
+| **ENV** (OSCILLATOR) | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
+| **LFO** (NOISE FILTER) | MODE HIGH PASS | FREQUENCY 7.1 kHz | Q 22 | - |
+| **EDIT** (NOISE ENVELOPE) | MODE EXP | deixe | ATTACK 0 | DECAY 25 |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
 OSC/NOISE MIX 00.00/100.00 significa só noise. Abaixe a frequência do LFO para um hat mais escuro.
 
@@ -742,25 +742,25 @@ Igual ao hi-hat fechado, com **EDIT DECAY 68**. Ponha os dois hats em um **grupo
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
-| **ENV** | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
-| **LFO** | MODE BAND PASS | FREQUENCY 1.1 kHz | Q 40 | - |
-| **EDIT** | MODE CLAP | deixe | ATTACK 0 | DECAY 60 |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 00.00/100.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
+| **ENV** (OSCILLATOR) | não se ouve (OSC/NOISE MIX 00.00/100.00), deixe | | | |
+| **LFO** (NOISE FILTER) | MODE BAND PASS | FREQUENCY 1.1 kHz | Q 40 | - |
+| **EDIT** (NOISE ENVELOPE) | MODE CLAP | deixe | ATTACK 0 | DECAY 60 |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
-Com esses valores você obtém 3 a 4 rajadas rápidas em cerca de um décimo de segundo. EDIT DECAY mais baixo = um zumbido mais apertado, mais alto = palmas mais lentas e separadas e uma cauda mais longa (75 a 85). Um pouco de reverb send (FX, 2º toque) o transforma em uma palma de sala.
+Com esses valores você obtém 3 a 4 rajadas rápidas em cerca de um décimo de segundo. EDIT DECAY mais baixo = um zumbido mais apertado, mais alto = palmas mais lentas e separadas e uma cauda mais longa (75 a 85). Um pouco de reverb send (FX, 2º toque: SENDS) o transforma em uma palma de sala.
 
 #### Tom
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +17.39 sm | RATE 30 ms | - |
-| **ENV** | WAVE SINE | FREQUENCY 120 Hz | ATTACK 0 | DECAY 65 |
-| **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE DECAY | AMOUNT +17.39 sm | RATE 30 ms | - |
+| **ENV** (OSCILLATOR) | WAVE SINE | FREQUENCY 120 Hz | ATTACK 0 | DECAY 65 |
+| **LFO** (NOISE FILTER) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **EDIT** (NOISE ENVELOPE) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
 Use o mesmo som em outras faixas com uma FREQUENCY diferente (80 Hz para um surdo, 200 Hz para um tom agudo).
 
@@ -768,25 +768,25 @@ Use o mesmo som em outras faixas com uma FREQUENCY diferente (80 Hz para um surd
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +47.62 sm | RATE 291 ms | - |
-| **ENV** | WAVE SAW | FREQUENCY 1.0 kHz | ATTACK 6 | DECAY 50 |
-| **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE DECAY | AMOUNT +47.62 sm | RATE 291 ms | - |
+| **ENV** (OSCILLATOR) | WAVE SAW | FREQUENCY 1.0 kHz | ATTACK 6 | DECAY 50 |
+| **LFO** (NOISE FILTER) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **EDIT** (NOISE ENVELOPE) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
-O tom cai 4 oitavas em cerca de 0,1 s e todo o zap termina em cerca de 0,15 s (com DECAY 75 dura cerca de 0,6 s). Mande-o para o delay (FX, 2º toque) para um laser clássico.
+O tom cai 4 oitavas em cerca de 0,1 s e todo o zap termina em cerca de 0,15 s (com DECAY 75 dura cerca de 0,6 s). Mande-o para o delay (FX, 2º toque: SENDS) para um laser clássico.
 
 #### Rimshot
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 30 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +11.34 sm | RATE 17 ms | - |
-| **ENV** | WAVE TRI | FREQUENCY 552 Hz | ATTACK 0 | DECAY 25 |
-| **LFO** | MODE BAND PASS | FREQUENCY 1.8 kHz | Q 40 | - |
-| **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 22 |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 49.61/50.39 | EQ FREQ 20 Hz | DIST 30 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE DECAY | AMOUNT +11.34 sm | RATE 17 ms | - |
+| **ENV** (OSCILLATOR) | WAVE TRI | FREQUENCY 552 Hz | ATTACK 0 | DECAY 25 |
+| **LFO** (NOISE FILTER) | MODE BAND PASS | FREQUENCY 1.8 kHz | Q 40 | - |
+| **EDIT** (NOISE ENVELOPE) | MODE EXP | deixe | ATTACK 0 | DECAY 22 |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
 Um clique curto e seco (cerca de 45 ms). Aumente DIST para um rim mais duro; mova o MIX para a esquerda para mais tom.
 
@@ -794,12 +794,12 @@ Um clique curto e seco (cerca de 45 ms). Aumente DIST para um rim mais duro; mov
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 35 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +6.80 sm | RATE 19 ms | - |
-| **ENV** | WAVE SINE | FREQUENCY 41 Hz | ATTACK 20 | DECAY 80 |
-| **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 35 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE DECAY | AMOUNT +6.80 sm | RATE 19 ms | - |
+| **ENV** (OSCILLATOR) | WAVE SINE | FREQUENCY 41 Hz | ATTACK 20 | DECAY 80 |
+| **LFO** (NOISE FILTER) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **EDIT** (NOISE ENVELOPE) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
 Uma nota grave de cerca de 0,9 s com uma pequena queda de tom no início e um pouco de DIST para que se ouça em caixas pequenas. Mude FREQUENCY (30 a 60 Hz) para outra nota, ou encurte o DECAY para um kick longo.
 
@@ -807,12 +807,12 @@ Uma nota grave de cerca de 0,9 s com uma pequena queda de tom no início e um po
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 82.68/17.32 | EQ FREQ 20 Hz | DIST 10 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +5.29 sm | RATE 19 ms | - |
-| **ENV** | WAVE SINE | FREQUENCY 303 Hz | ATTACK 0 | DECAY 54 |
-| **LFO** | MODE BAND PASS | FREQUENCY 1.6 kHz | Q 30 | - |
-| **EDIT** | MODE EXP | deixe | ATTACK 0 | DECAY 20 |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 82.68/17.32 | EQ FREQ 20 Hz | DIST 10 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE DECAY | AMOUNT +5.29 sm | RATE 19 ms | - |
+| **ENV** (OSCILLATOR) | WAVE SINE | FREQUENCY 303 Hz | ATTACK 0 | DECAY 54 |
+| **LFO** (NOISE FILTER) | MODE BAND PASS | FREQUENCY 1.6 kHz | Q 30 | - |
+| **EDIT** (NOISE ENVELOPE) | MODE EXP | deixe | ATTACK 0 | DECAY 20 |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
 Um tom redondo com um tapa de noise bem curto (cerca de 0,2 s no total). Aumente FREQUENCY (por exemplo 400 Hz) em outra faixa para uma conga aguda.
 
@@ -820,12 +820,12 @@ Um tom redondo com um tapa de noise bem curto (cerca de 0,2 s no total). Aumente
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE RANDOM | AMOUNT +24.94 sm | RATE 901 Hz | - |
-| **ENV** | WAVE SINE | FREQUENCY 583 Hz | ATTACK 0 | DECAY 50 |
-| **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **GLO** | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 0 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE RANDOM | AMOUNT +24.94 sm | RATE 901 Hz | - |
+| **ENV** (OSCILLATOR) | WAVE SINE | FREQUENCY 583 Hz | ATTACK 0 | DECAY 50 |
+| **LFO** (NOISE FILTER) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **EDIT** (NOISE ENVELOPE) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **GLO** (VELOCITY) | OSC 0 | NOISE 0 | PITCH MOD 0 | deixe |
 
 Um tom seco e agudo de cerca de 0,15 s, com uma pequena oscilação aleatória do tom (AMOUNT +24.94 sm, RATE 901 Hz). Mude a FREQUENCY (por exemplo de 400 Hz a 1 kHz) para outra afinação.
 
@@ -833,27 +833,27 @@ Um tom seco e agudo de cerca de 0,15 s, com uma pequena oscilação aleatória d
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 70 | EQ GAIN 64 |
-| **SEL** | deixe | | | |
-| **ENV** | WAVE TRI | FREQUENCY 725 Hz | ATTACK 0 | DECAY 70 |
-| **LFO** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **EDIT** | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
-| **GLO** | OSC 60 | NOISE 0 | PITCH MOD 65 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 100.00/00.00 | EQ FREQ 20 Hz | DIST 70 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | deixe | | | |
+| **ENV** (OSCILLATOR) | WAVE TRI | FREQUENCY 725 Hz | ATTACK 0 | DECAY 70 |
+| **LFO** (NOISE FILTER) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **EDIT** (NOISE ENVELOPE) | não se ouve (OSC/NOISE MIX 100.00/00.00), deixe | | | |
+| **GLO** (VELOCITY) | OSC 60 | NOISE 0 | PITCH MOD 65 | deixe |
 
-Quase um piano elétrico, quase um synth: uma nota triangle distorcida de cerca de 0,7 s. O tom próprio da faixa é 725 Hz; toque-o na página ARP e use OCT- / OCT+ para outras oitavas. Com GLO OSC 60 e PITCH MOD 65, os steps normais soam mais baixos que os accents.
+Quase um piano elétrico, quase um synth: uma nota triangle distorcida de cerca de 0,7 s. O tom próprio da faixa é 725 Hz; toque-o na página ARP e use OCT- / OCT+ para outras oitavas. Com GLO (VELOCITY) OSC 60 e PITCH MOD 65, os steps normais soam mais baixos que os accents.
 
 #### Japan suspense
 
 | Botão | Knob 1 | Knob 2 | Knob 3 | Knob 4 |
 |---|---|---|---|---|
-| **FX** | OSC/NOISE MIX 53.55/46.45 | EQ FREQ 92 Hz | DIST 0 | EQ GAIN 64 |
-| **SEL** | SHAPE DECAY | AMOUNT +30.99 sm | RATE 23 ms | - |
-| **ENV** | WAVE SAW | FREQUENCY 1.4 kHz | ATTACK 44 | DECAY 79 |
-| **LFO** | MODE HIGH PASS | FREQUENCY 901 Hz | Q 68 | - |
-| **EDIT** | MODE CLAP | deixe | ATTACK 44 | DECAY 112 |
-| **GLO** | OSC 82 | NOISE 32 | PITCH MOD 0 | deixe |
+| **FX** (MIXER) | OSC/NOISE MIX 53.55/46.45 | EQ FREQ 92 Hz | DIST 0 | EQ GAIN 64 |
+| **SEL** (PITCH MOD) | SHAPE DECAY | AMOUNT +30.99 sm | RATE 23 ms | - |
+| **ENV** (OSCILLATOR) | WAVE SAW | FREQUENCY 1.4 kHz | ATTACK 44 | DECAY 79 |
+| **LFO** (NOISE FILTER) | MODE HIGH PASS | FREQUENCY 901 Hz | Q 68 | - |
+| **EDIT** (NOISE ENVELOPE) | MODE CLAP | deixe | ATTACK 44 | DECAY 112 |
+| **GLO** (VELOCITY) | OSC 82 | NOISE 32 | PITCH MOD 0 | deixe |
 
-Um som de suspense de cerca de 2,7 s: uma nota saw que desce de cima, misturada com noise pulsante filtrado com passa-alta (EDIT MODE CLAP). Com GLO OSC 82 os accents soam muito mais forte que os steps normais.
+Um som de suspense de cerca de 2,7 s: uma nota saw que desce de cima, misturada com noise pulsante filtrado com passa-alta (EDIT MODE CLAP). Com GLO (VELOCITY) OSC 82 os accents soam muito mais forte que os steps normais.
 
 **Dicas.** Para ouvir uma parte sozinha, gire o MIX todo para a esquerda (100.00/00.00, só oscillator) ou todo para a direita (00.00/100.00, só noise). Para que os accents mudem o som e não só o volume, aumente os knobs GLO. Para testar um valor em um step só, mantenha o step e gire o knob (p-lock, capítulo 4). Um som de que você gosta é guardado pelo SAVE (capítulo 5).
 
