@@ -1,0 +1,10 @@
+# FM1 Tonic: handoff 903 (5 Dec 2026) - FIRMWARE 1.9.7, JOB 8 DONE: ARP KEYBOARD NOTE ON / NOTE OFF (true note length while playing; not tried on the FM-1, not published). NUMBERING RULE: next is 904. EVERY ANSWER WITH CODE: DELIVER BOTH FILES (HANDOFF_nnn.md + fm1-tonic-wipnnn.zip). Upload this file + fm1-tonic-wip903.zip (everything in 902 and before still holds).
+HIS REQUEST (5 Dec): 'note on and off, true length of notes in keyboard mode (to fix) if possible'.
+DONE 903:
+ - dsp/tonic.c / .h: tonic_release(t, v): the voice fades out linearly in 25 ms (reuses the choke fade: new tonic_t.kill_n[v] = the fade's own length, 3 ms for choke / double PLAY, 25 ms here; the fade gain is kill / kill_n). Ignored when the voice is silent or already fading.
+ - app/engine.c / .h: engine_tonic_off(v) = C_NOP with a = 1, b = voice (a = 0 stays 'all voices off').
+ - app/ui.c arp_key(): key down = as before (+ arp_vk[k] = voice + 1, and the other keys that held that voice forget it); key UP = engine_tonic_off(its voice) if it is still the last note of that voice. Works on every key incl. FUNC / ACCENT / FILL positions (all piano keys there).
+ - Limits (say so to him): the sounds have no sustain: a held key cannot ring longer than the sound's own decay; the length is NOT recorded (REC + PLAY still stores hit + note, the step plays the sound's own length: a stored note length needs a new data field, ask him); leaving the ARP page with a key held leaves that note to decay by itself; a key let go also cuts a sequencer hit of the same track still ringing.
+ - Test: tests/scenarios/arp_noteoff.x0x with wavs: 60 ms tap = silent from 100 ms (rms 0), 900 ms hold = the natural decay (632, 227, 29 ... per 100 ms). All ARP, choke, copy-paste scenarios and tonic_choke / tonic_note unit tests pass.
+ - docs/NEW.md 1.9.7: eighth item. Not in the manual yet.
+STILL OPEN: manual in 6 languages (bar, speed, diamond, ALTR, ALTER audition, track copy, white keys text is done, note off), checks (JieLi RAM: bash ~/tonic_site.sh), publish 1.9.7: bash ~/tonic.sh ~/Desktop/fm1-tonic-wip903.zip ; bash ~/tonic_site.sh ; bash ~/fm1-x0x-main/github_publish.sh "1.9.7"

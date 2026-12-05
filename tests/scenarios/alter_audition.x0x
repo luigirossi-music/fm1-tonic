@@ -1,0 +1,12 @@
+# wip900: ALTER of ONE track (SEL page, track key held + K4), sequencer stopped = the altered sound is heard
+wait 300
+tap SEL
+wait 300
+key b2 down
+wait 1500
+wav alter_audition.wav
+turn K4 1
+wait 1200
+wavstop
+key b2 up
+wait 100

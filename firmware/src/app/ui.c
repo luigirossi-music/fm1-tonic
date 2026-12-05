@@ -66,6 +66,7 @@ typedef struct {
     uint8_t ch_n, ch_pat[CH_MAX];      /* CHAIN screen: the patterns chosen so far (0-15) */
     uint8_t songmode;                  /* Tonic: SONG MODE on (FUNC + SEQ, confirmed): PLAY plays the song; not saved */
     int8_t clip;                       /* Tonic: the pattern FUNC + ACCENT copied (0-31), -1 = none yet; not saved */
+    uint8_t cptk;                      /* wip901: 0 = clip is a whole pattern; n = only track n (1-8) of that pattern was copied (FUNC + ACCENT + track key + white key) */
     uint8_t ca_hold;                   /* wip632: FUNC + PLAY just asked CLEAR PATTERN?: still held after 1 s it becomes CLEAR ALL PATTERNS? */
     uint8_t mute_pend;                 /* Tonic: FUNC + black key 1-8 held (bit = track): the mute happens when it is let go, */
                                        /* unless the key was used with PLAY / ACCENT / FILL meanwhile */
@@ -1576,14 +1577,77 @@ static void tn_copy(void)
 {
     char t[16];
     ui.clip = (int8_t)seq.ppat[PART_909];
+    ui.cptk = 0;
     put_s(put_i(put_s(t, "P"), ui.clip + 1), " COPIED");
+    say(t, 0);
+}
+
+/* wip901: ONE track of pattern src (trigs, accents, fills, late offsets, note, motion / chance lanes) onto the same track of pattern dst;
+ * the other tracks of dst and the bar's groove stay. 0 = done, -1 = lanes did not fit */
+static int copy_track_pat(int dst, int src, int v)
+{
+    dpart_t *d = &proj.pat[dst].drum[PART_909];
+    const dpart_t *a = &proj.pat[src].drum[PART_909];
+    int w, s, k, rc = 0;
+    if (dst == src || v < 0 || v >= TN_VOICES)
+        return 0;
+    for (w = 0; w < NSW; w++) {
+        d->hit[v][w] = a->hit[v][w];
+        d->vacc[v][w] = a->vacc[v][w];
+        d->vfill[v][w] = a->vfill[v][w];
+    }
+    for (s = 0; s < NSTEPS; s++) {
+        int o = seq_late_get(&seq, src, v, s);
+        seq_late_set(&seq, dst, v, s, 0);
+        if (o != 0)
+            seq_late_set(&seq, dst, v, s, o);
+    }
+    if (dst < NPAT_NOTE && v < NTRK_NOTE)
+        for (s = 0; s < NSTEPS; s++)
+            proj.note[dst][v][s] = src < NPAT_NOTE ? proj.note[src][v][s] : 0;
+    for (k = 0; k < NLANE; k++) {                     /* the track's lanes in dst go, the ones of src come */
+        lane_t *l = &proj.arr.lane[k];
+        if (l->used && l->pat == dst && l->part == PART_909 && l->v == v) {
+            motion_clear(proj.arr.lane, k);
+            if (l->t < NTARGETS)
+                engine_set(l->t, l->v, l->i, proj.sound.v[l->t][l->v][l->i]);
+        }
+    }
+    for (k = 0; k < NLANE; k++) {
+        const lane_t *l = &proj.arr.lane[k];
+        int n, i;
+        if (!l->used || l->pat != src || l->part != PART_909 || l->v != v)
+            continue;
+        if ((n = motion_alloc(proj.arr.lane, dst, PART_909, l->t, l->v, l->i)) < 0) {
+            rc = -1;
+            break;
+        }
+        for (i = 0; i < NSTEPS; i++)
+            proj.arr.lane[n].val[i] = l->val[i];
+    }
+    return rc;
+}
+
+/* wip901: FUNC + ACCENT held + a track key (black 1-8) + a white key: that track of that pattern is the copy; the COPY-PASTE MODE
+ * starts as for a pattern (white keys blink, PRESS PATTERN TO PASTE) and a white key pastes the track only */
+static void tn_trk_pat_copy(int wp, int v)
+{
+    char t[20], *q;
+    ui.clip = (int8_t)wp;
+    ui.cptk = (uint8_t)(v + 1);
+    ui.cpsrc = (int8_t)(wp - ui.pbank * 16);
+    ui.cpdone = 0;
+    ui.cpm = (uint8_t)((ui.cpm & ~4u) | 3u);
+    q = put_i(put_s(t, "T"), v + 1);
+    q = put_i(put_s(q, " P"), wp + 1);
+    put_s(q, " COPIED");
     say(t, 0);
 }
 
 static void tn_paste(int dst)
 {
     int src = ui.clip, rc;
-    char t[28], *q;
+    char t[32], *q;
     if (src < 0) {
         warn("NOTHING COPIED YET", 0);
         return;
@@ -1594,6 +1658,18 @@ static void tn_paste(int dst)
     ui.blink_until = plat_ms() + TN_BLINK_MS;
     if (src == dst) {
         say("THAT IS THE COPY", 0);
+        return;
+    }
+    if (ui.cptk) {                                    /* wip901: one track only */
+        rc = copy_track_pat(dst, src, ui.cptk - 1);
+        mark_dirty();
+        q = put_i(put_s(t, "T"), ui.cptk);
+        q = put_i(put_s(q, " P"), src + 1);
+        put_i(put_s(q, " PASTED TO P"), dst + 1);
+        if (rc)
+            warn("MOTION FULL: NOT ALL PASTED", 0);
+        else
+            say(t, 0);
         return;
     }
     rc = copy_part(dst, src, PART_909);
@@ -1610,7 +1686,7 @@ static void tn_paste(int dst)
  * pattern: no question, tn_paste says so as before. Tracks, pages and the white-key / COPY-PASTE MODE pastes are not asked. */
 static void tn_paste_ask(int dst)
 {
-    if (ui.clip < 0 || ui.clip == dst || dst < 0 || dst >= NPAT) {
+    if (ui.clip < 0 || ui.clip == dst || dst < 0 || dst >= NPAT || ui.cptk) {   /* (wip901: a track is not asked) */
         tn_paste(dst);
         return;
     }
@@ -1725,11 +1801,15 @@ static uint16_t tn_exact(int v, int i)               /* the exact value of knob 
 
 /* wip851 (1.9.6) A / B MORPH: every track keeps TWO sounds, A and B. The sound pages SHOW and EDIT one of them (proj.set.mo_sel: 0 = A, 1 = B):
  * that sound lives in proj.sound (v / tn16), the OTHER one in proj.set.mo_other, and both are saved with the settings (x0x.h tail, wip850).
- * ONE slider (proj.set.mo_pos 0..127, FUNC held + turn K3, any page) morphs the whole kit from A (0) to B (127): the ENGINE plays the BLEND
+ * ONE slider (proj.set.mo_pos 0..127, ACCENT + SELECT, any page; SELECT alone on PERFORM) morphs the whole kit from A (0) to B (127): the ENGINE plays the BLEND
  * (mo_push), the screen keeps showing the selected sound. Not blended: LEVEL (the shown one plays), the pan and the sends (not in the 21);
  * the settings that are a CHOICE (max < 8: wave, modes) jump from A to B at the half of the slider. 0 = A exactly, 127 = B exactly. */
 static int32_t accel(int role, int32_t s, int range);   /* (defined below) */
 static uint32_t mo_until;                             /* the whole-screen slider is shown until then (ms) */
+static uint8_t mo_play;                               /* wip908: the position the ENGINE plays while it glides to proj.set.mo_pos (the PERFORM slider moves in big steps, the sound follows smoothly) */
+static uint8_t mo_gl;                                 /* wip908: 1 = the engine is gliding (mo_blend uses mo_play instead of mo_pos) */
+static uint8_t mo_prev;                               /* wip925: the slider place the engine was last pushed at (the glide pushes only the knobs whose blend differs between it and mo_play; replaces a 336-byte cache: the JieLi RAM overflowed by 212 bytes) */
+static int16_t mo_bpos = -1;                          /* wip925: >= 0 = mo_blend uses this place (for the comparison in mo_push_diff) */
 static void mo_fresh(void)                            /* a new sound (preset, reset): B = a copy of A, slider 0, selector A */
 {
     int v, i;
@@ -1742,6 +1822,7 @@ static void mo_fresh(void)                            /* a new sound (preset, re
     memset(proj.set.mo_q2, 0, sizeof proj.set.mo_q2);
     proj.set.mo_mark = X0X_MO_MARK;
     mo_until = 0;
+    mo_gl = 0;
 }
 static void mo_ensure(void)                           /* a project that never stored sound B: B = A */
 {
@@ -1753,7 +1834,7 @@ static int mo_pt2(int v) { return v >= 0 && v < 8 ? 127 - (int)(proj.set.mo_q2[v
 static uint16_t mo_blend(int v, int i)                /* what the engine plays for knob i of voice v */
 {
     const x0x_param_t *d = tonic_param(v, i);
-    int32_t sh = tn_exact(v, i), ot = proj.set.mo_other[v][i], a, b, pos = proj.set.mo_pos, p1 = mo_pt1(v), p2 = mo_pt2(v);
+    int32_t sh = tn_exact(v, i), ot = proj.set.mo_other[v][i], a, b, pos = mo_bpos >= 0 ? mo_bpos : mo_gl ? mo_play : proj.set.mo_pos, p1 = mo_pt1(v), p2 = mo_pt2(v);
     int lk;
     if (!d || i == TNP_LEVEL || proj.set.mo_mark != X0X_MO_MARK)
         return (uint16_t)sh;                          /* LEVEL plays as shown; no sound B yet: the shown sound */
@@ -1772,8 +1853,10 @@ static uint16_t mo_blend(int v, int i)                /* what the engine plays f
 }
 static void mo_push(int v, int i)
 {
-    if (i < TN_NPARAMS)
-        engine_tonic_set16(v, i, mo_blend(v, i));
+    if (i < TN_NPARAMS) {
+        uint16_t b = mo_blend(v, i);
+        engine_tonic_set16(v, i, b);
+    }
 }
 static void mo_push_all(void)
 {
@@ -1809,6 +1892,10 @@ static void mo_write(int v, int i, uint8_t pot, uint16_t val)
         return;
     }
     mo_ensure();
+    if (mo_gl) {                                       /* wip908: an edit lands on the slider's real place: the glide ends first */
+        mo_gl = 0;
+        mo_push_all();
+    }
     lk = pat_lock_get(pat_of(PART_909), v);
     if (lk) {                                          /* wip888 (L2): a LOCKED track: the edit goes to the locked point (A = point 1, B = point 2), whatever the slider says; */
         if (lk == PAT_LOCK_B)                          /* no point moves, nothing swaps, the age (which point is the older) is not touched */
@@ -1878,18 +1965,85 @@ static void mo_write(int v, int i, uint8_t pot, uint16_t val)
     ui.set_dirty = 1;                                  /* the points and point 2 live in the settings */
 }
 static int mo_perf_page(void);
-static void morph_turn_r(int role, int32_t e);
-static void morph_turn_r(int role, int32_t e)
+static void morph_turn_r(int role, int32_t e, int coarse);
+static void mo_push_diff(void)                        /* wip908: the glide's push: only the knobs whose blend changed (a CC flood or a quick turn must not fill the engine queue) */
 {
-    int np, st;
+    int v, i;
+    for (v = 0; v < TN_VOICES; v++)
+        for (i = 0; i < TN_NPARAMS; i++) {
+            uint16_t was, now;
+            mo_bpos = mo_prev;
+            was = mo_blend(v, i);
+            mo_bpos = -1;
+            now = mo_blend(v, i);
+            if (was != now)
+                mo_push(v, i);
+        }
+    mo_prev = mo_play;
+}
+static void mo_glide_start(int old_pos)               /* wip908: the engine keeps playing where it was and glides to the new proj.set.mo_pos (ui_frame -> mo_glide_run) */
+{
+    if (!mo_gl) {
+        mo_play = (uint8_t)old_pos;
+        mo_prev = (uint8_t)old_pos;
+    }
+    mo_gl = 1;
+}
+static void mo_glide_run(void)                        /* wip908: every frame (~60 / s): half of the way (at least 1) toward the slider: a 4-value step is heard in 3 frames, the whole slider in about 7; zipper noise of a 7-bit CC is smoothed too */
+{
+    int d, st;
+    if (!mo_gl)
+        return;
+    d = (int)proj.set.mo_pos - (int)mo_play;
+    if (!d) {
+        mo_gl = 0;
+        mo_push_all();                                 /* the last push is the exact blend of the slider */
+        return;
+    }
+    st = ((d < 0 ? -d : d) + 1) / 2;
+    mo_play = (uint8_t)((int)mo_play + (d < 0 ? -st : st));
+    mo_push_diff();
+}
+/* wip908: MIDI CC 115 = the A / B slider (0 = A, 127 = B), ONE slider for the whole kit, so on any track / channel the CC mode accepts. The sound glides to it (no zipper); the screen does not zoom. */
+static void mo_set_cc(int val)
+{
+    int old;
     mo_ensure();
-    st = 8 * (int)accel(role, e, 127);            /* wip877: 8 steps per click (was 3: about 16 clicks for the whole slider), the quick-turn boost on top, one turn event never moves more than 48 */
-    st = st < -48 ? -48 : st > 48 ? 48 : st;
-    np = (int)proj.set.mo_pos + st;
-    np = np < 0 ? 0 : np > 127 ? 127 : np;
-    if (np != (int)proj.set.mo_pos) {
+    val = val < 0 ? 0 : val > 127 ? 127 : val;
+    old = (int)proj.set.mo_pos;
+    if (val == old)
+        return;                                        /* an unchanged value marks nothing */
+    proj.set.mo_pos = (uint8_t)val;
+    mo_glide_start(old);
+    ui.set_dirty = 1;
+    mark_dirty();
+}
+static void morph_turn_r(int role, int32_t e, int coarse)
+{
+    int np, st, old;
+    mo_ensure();
+    old = (int)proj.set.mo_pos;
+    if (coarse) {                                 /* wip908: the PERFORM page and the pattern page (SELECT alone): BIG steps. A detent = 4 values (33 places, 0 4 8 ... 124 127), a quick turn 2 or 3 detents: the whole slider in about 32 slow clicks or 11 quick ones. The sound GLIDES between the places, so it is smooth and not stepped. ACCENT + SELECT stays fine (1 a click). */
+        int n = e > 0 ? old / 4 : (old + 3) / 4;  /* between two places (a CC or the fine turn left it there): the next place in the direction of the turn */
+        n += (int)accel(role, e, 32);
+        n = n < 0 ? 0 : n > 32 ? 32 : n;
+        np = n * 4 > 127 ? 127 : n * 4;
+    } else {
+        st = (int)accel(role, e, 127);            /* wip897 (1.9.7): SPEED-SENSITIVE like a synth: a slow turn = 1 value a click (fine), a quick turn goes faster (accel(): up to 8 a click) and a very quick one twice that (16): the whole slider in about 8 clicks. (wip877 had a fixed 8 a click.) One turn event never moves more than 48. */
+        if (e && (st < 0 ? -st : st) >= 5 * (e < 0 ? -e : e))
+            st *= 2;
+        st = st < -48 ? -48 : st > 48 ? 48 : st;
+        np = old + st;
+        np = np < 0 ? 0 : np > 127 ? 127 : np;
+    }
+    if (np != old) {
         proj.set.mo_pos = (uint8_t)np;
-        mo_push_all();
+        if (coarse) {
+            mo_glide_start(old);
+        } else {
+            mo_gl = 0;
+            mo_push_all();
+        }
         ui.set_dirty = 1;
         mark_dirty();
     }
@@ -3571,7 +3725,7 @@ static void tn_randomize(int all)
 /* wip836 ALTER: a SUBTLE variation of the sound. wip890: SEL page, a track key held + turn knob 4 = that ONE track; GLO page (VEL), track key 8 held + turn knob 4 = ALL tracks (v0 = -1).
  * Every sound setting moves a little (up to about 6 % of its range, up or down) from where it is: the patches stay recognisable.
  * Not touched: LEVEL, the pan and the sends (not in this loop), the settings that are a CHOICE (wave, filter / mod mode: max < 8).
- * Distortion never goes above what it was or the RANDOM ceiling (and the louder the level, the lower that ceiling, as in RANDOM). No audition. */
+ * Distortion never goes above what it was or the RANDOM ceiling (and the louder the level, the lower that ceiling, as in RANDOM). wip900: one track, sequencer stopped = it sounds, like the single RANDOM; ALTER ALL = no audition. */
 static void tn_alter(int v0)                      /* v0 = a track 0-7, or -1 = ALL the tracks (wip890) */
 {
     int i, v;
@@ -3616,6 +3770,8 @@ static void tn_alter(int v0)                      /* v0 = a track 0-7, or -1 = A
         rnd_all_until = now + 900u;                   /* the blue button blinks */
     else
         rnd_until = now + 900u;
+    if (v0 >= 0 && !seq.playing)                      /* wip900: ONE track altered AUDITIONS like the single RANDOM (stopped: hear it; playing: the pattern plays it); ALTER ALL stays silent like RANDOM ALL */
+        engine_drum(PART_909, v0, 0.75f);
 }
 
 /* wip236 LIVE RECORDING on every page but PERFORM (and the pattern page, whose black keys are mutes): a black key 1-8 picks
@@ -3763,12 +3919,28 @@ static int held_track(void)                          /* the Tonic: a black key 1
  * move the whole keyboard by octaves (arp_oct, -3..+3). The hit is the voice's own sound, its OscFreq moved for this hit only
  * (engine_tonic_note): nothing stored changes. A key played here is not recorded yet (step 2). */
 #define ARP_C_KEY 7
+static uint8_t arp_vk[32];                                      /* wip903: key k is holding a note on voice arp_vk[k] - 1 (0 = none), and it is still the last note of that voice */
 static void arp_key(int k, int down)
 {
     int v = ui.sel[PART_909];
-    if (!down || v < 0 || v >= TN_VOICES)
+    if (!down) {                                                /* wip903: NOTE OFF: the key is let go: its voice fades out (unless a later key took the voice over) */
+        if (k >= 0 && k < 32 && arp_vk[k]) {
+            int pv = arp_vk[k] - 1;
+            arp_vk[k] = 0;
+            engine_tonic_off(pv);
+        }
+        return;
+    }
+    if (v < 0 || v >= TN_VOICES)
         return;
     int semis = k - ARP_C_KEY + 12 * ui.arp_oct;                /* -43 .. +55: inside the note's -64..63 */
+    if (k >= 0 && k < 32) {
+        int q;
+        for (q = 0; q < 32; q++)                                /* a voice plays one note: the keys that held it before no longer end it */
+            if (arp_vk[q] == v + 1)
+                arp_vk[q] = 0;
+        arp_vk[k] = (uint8_t)(v + 1);
+    }
     engine_tonic_note(v, semis, 0.75f);
     if (ui.rec && seq.playing && seq.ppat[PART_909] < NPAT_NOTE && v < NTRK_NOTE) {   /* wip252 (2b): REC + PLAY records the hit and its note */
         int s = rec_step(TRK_DRUM + PART_909);
@@ -3920,11 +4092,22 @@ static void key_event(int k, int down)
             chk_voice(bl);
         return;
     }
+    if (tonic_part() && ui.overlay != O_ASK && !perf_testing() && (ui.cpm & 2u) && bl >= 0 && bl < NDRUM_TONIC) {   /* wip901: FUNC + ACCENT held: a track key only chooses the track (no sound, no mute) */
+        ui.mute_pend = 0;
+        return;
+    }
+    if (down && w >= 0 && tonic_part() && ui.overlay != O_ASK && !perf_testing() && (ui.keys & (1u << BLACK_KEY[8])) &&
+        ((ui.cpm & 2u) || (ui.mod_held & 4u)) && held_track() >= 0) {   /* wip901: FUNC + ACCENT + a track key + a white key: that track of that pattern is the copy */
+        ui.mute_pend = 0;
+        tn_trk_pat_copy(wp, held_track());
+        return;
+    }
     if (ui.cpm && w >= 0 && tonic_part() && ui.overlay != O_ASK && (!(ui.mod_held & 4u) || (ui.cpm & 2u))) {   /* wip362: COPY-PASTE MODE: a white key never triggers or changes a pattern here (FUNC + white key, ACCENT let go: the old pattern change / FUNC + FILL paste work as before) */
         if (down) {
             if (ui.cpm & 2u) {                                         /* FUNC + ACCENT still held + white key: THAT pattern is the copy */
                 char t[16];
                 ui.clip = (int8_t)wp;
+                ui.cptk = 0;
                 ui.cpsrc = (int8_t)(wp - ui.pbank * 16);
                 ui.cpdone = 0;
                 put_s(put_i(put_s(t, "P"), wp + 1), " COPIED");
@@ -4814,12 +4997,12 @@ static void input(void)
             ui.pbank = (uint8_t)(e > 0);              /* wip685: FUNC + SELECT: the pattern bank, right = bank 2 (patterns 17-32), left = bank 1 (1-16), on SEQ, ARP, the song screen and HOME */
             say(ui.pbank ? "PATTERN BANK 2" : "PATTERN BANK 1", 0);
         } else if (tonic_part() && ui.overlay == O_NONE && !ui.help && ((ui.mod_held & 1u) || (ui.keys & (1u << BLACK_KEY[9])))) {   /* wip869: ACCENT held + SELECT = the A / B slider, every page (the header shows it meanwhile) */
-            morph_turn_r(EN_SELECT, e);
+            morph_turn_r(EN_SELECT, e, 0);
             mo_until = 0;                             /* wip871: the header slider is enough: no whole-screen slider / zoom, whatever GLO > ZOOM KNOB says */
         } else if (mo_perf_page() && ui.overlay == O_NONE && !ui.help) {   /* wip872: the PERFORM page: SELECT alone moves the SOUND MORPH slider (it used to change the page: REVERB / DELAY) */
-            morph_turn_r(EN_SELECT, e);
+            morph_turn_r(EN_SELECT, e, 1);
         } else if (ui.seqpat && ui.view == V_SEQ && ui.overlay == O_NONE && tonic_part() && !ui.help) {   /* wip868: the PATTERN page (SEQ twice): the SELECT knob moves the A / B slider (what it did there is gone; FUNC + SELECT = the bank stays) */
-            morph_turn_r(EN_SELECT, e);
+            morph_turn_r(EN_SELECT, e, 1);
         } else if (held_any_step() >= 0 && !(ui.btn & (1u << B_HOME))) {
             prob_turn(e);                             /* a step held: its chance */
         } else if (ui.btn & (1u << B_HOME)) {
@@ -5557,6 +5740,28 @@ static void draw_batt(void)
         cv_rect(214 + 7 * i, 4, 6, 11, i < n && !blink_off ? on : C_LINE);
 }
 static int rec_blink_on(void);                     /* wip690: defined below, the header's REC dot uses it too */
+/* wip896 (1.9.7): the header's A / B bar. It replaces the thin header slider: a FAT bar (12 px high) that always starts from the MIDDLE: the blue fill runs from the
+ * middle to the position (to the left = more A, to the right = more B), a white cap marks the position, a light line marks the middle, and a big A (left) and B (right)
+ * sit on the sides; the letter of the side that sounds is white (both white when the bar is in the middle, the other side dim). While the sequencer PLAYS the blue
+ * pulses with the tempo (bright on the beat, softer on the other steps, by eng_step like the play icon); stopped: steady. Same value, same keys as before: mo_pos. */
+static void hdr_ab_bar(int32_t xa, int32_t x0, int32_t x1, int32_t xb)
+{
+    const int32_t y0 = 4, h = 12, mid = (x0 + x1) / 2, W = x1 - x0;
+    int32_t tx = x0 + (int32_t)proj.set.mo_pos * W / 127, a = tx < mid ? tx : mid, b = tx < mid ? mid : tx;
+    uint16_t bc = proj.set.palette >= GRIGIO_PAL ? RGB(28, 140, 214) : part_col(), fc = bc;
+    int pos = (int)proj.set.mo_pos;
+    if (seq.playing) {
+        static const uint8_t PULSE[4] = {16, 12, 8, 10};   /* of 16: 16 = full colour on the beat */
+        fc = blend(C_LINE, bc, PULSE[eng_step[TRK_DRUM] & 3]);
+    }
+    cv_rect(x0, y0, W, h, C_LINE);                       /* the track */
+    cv_rect(a, y0, b - a, h, fc);                         /* the fill: from the middle to the position */
+    cv_rect(mid - 1, y0 - 2, 2, h + 4, C_DIM);            /* the middle */
+    if (tx != mid)
+        cv_rect(tx < mid ? tx : tx - 2, y0, 2, h, C_WHITE);   /* the cap: where the bar ends */
+    cv_text(xa, vc(&FONT_B, 0, HDR_H - 1), &FONT_B, "A", pos <= 64 ? C_WHITE : C_DIM);
+    text_r(xb, vc(&FONT_B, 0, HDR_H - 1), &FONT_B, "B", pos >= 63 ? C_WHITE : C_DIM);
+}
 static void draw_header(void)
 {
     char b[24];
@@ -5574,14 +5779,7 @@ static void draw_header(void)
         if (tonic_part() && !hdr_slider_pg && ((ui.mod_held & 1u) || (ui.keys & (1u << BLACK_KEY[9]))))
             mo_hdr_t = now + 500u;
         if (tonic_part() && !hdr_slider_pg && mo_hdr_t && (int32_t)(mo_hdr_t - now) > 0) {
-            int32_t tx = 28 + (int32_t)proj.set.mo_pos * 184 / 127, cy = HDR_H / 2 - 1;
-            uint16_t bc = proj.set.palette >= GRIGIO_PAL ? RGB(28, 140, 214) : part_col();
-            cv_rect(28, cy - 1, 184, 3, C_LINE);
-            cv_rect(tx < 120 ? tx : 120, cy - 1, tx < 120 ? 120 - tx : tx - 120, 3, bc);
-            cv_rect(119, cy - 4, 2, 9, C_DIM);
-            cv_rect(tx - 3, cy - 5, 7, 11, bc);
-            cv_text(8, vc(&FONT_XS, 0, HDR_H - 1), &FONT_XS, "A", proj.set.mo_pos < 127 ? C_WHITE : C_DIM);
-            text_r(232, vc(&FONT_XS, 0, HDR_H - 1), &FONT_XS, "B", proj.set.mo_pos > 0 ? C_WHITE : C_DIM);
+            hdr_ab_bar(6, 26, 214, 234);   /* wip896: the fat bar from the middle (was the thin slider) */
             cv_commit(0, 0, 0);
             return;
         }
@@ -5595,14 +5793,7 @@ static void draw_header(void)
     }
     ui.msg_until = 0;
     if (hdr_slider_pg && !hdr_func) {   /* wip893: the permanent A / B slider (the blue bar runs from the middle to the thumb) and the battery */
-        int32_t tx = 16 + (int32_t)proj.set.mo_pos * 170 / 127, cy = HDR_H / 2 - 1;
-        uint16_t bc = proj.set.palette >= GRIGIO_PAL ? RGB(28, 140, 214) : part_col();
-        cv_rect(16, cy - 1, 170, 3, C_LINE);
-        cv_rect(tx < 101 ? tx : 101, cy - 1, tx < 101 ? 101 - tx : tx - 101, 3, bc);
-        cv_rect(100, cy - 4, 2, 9, C_DIM);
-        cv_rect(tx - 3, cy - 5, 7, 11, bc);
-        cv_text(4, vc(&FONT_XS, 0, HDR_H - 1), &FONT_XS, "A", proj.set.mo_pos < 127 ? C_WHITE : C_DIM);
-        text_r(204, vc(&FONT_XS, 0, HDR_H - 1), &FONT_XS, "B", proj.set.mo_pos > 0 ? C_WHITE : C_DIM);
+        hdr_ab_bar(4, 24, 192, 206);   /* wip896: the fat bar from the middle (was the thin slider) and the battery */
         draw_batt();
         cv_commit(0, 0, 0);
         return;
@@ -8416,29 +8607,56 @@ static void gt_page_glob(void)
     }
 }
 
-/* wip561: the RNDM button (the purple ring + purple inner button, white RNDM): the knob body sprite, then the ring and the inner disc by code; lit = 1 */
-static void gt_rndm(int32_t cx, int32_t cy, int lit, int purple)   /* wip562: purple = 0 BLUE (voice random, GLO velocity), 1 PURPLE (RANDOM ALL, SEL: future) */
+/* wip899: while a track key is held the RNDM button says ALTR, because that is what turning knob 4 does then (see the K4 code: SEL page = any of the black keys 1-8 = ALTER that track;
+ * GLO first page (VEL) = black key 8 = ALTER ALL). Only the label changes. */
+static int alt_held_sel(void)
 {
-    const float ra = 23.8f, aw = 4.0f, rin = 19.1f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
+    int k;
+    for (k = 0; k < NDRUM_TONIC; k++)
+        if (ui.keys & (1u << BLACK_KEY[k]))
+            return 1;
+    return 0;
+}
+static int alt_held_vel(void) { return (ui.keys & (1u << BLACK_KEY[7])) != 0; }
+/* wip561: the RNDM button (the purple ring + purple inner button, white RNDM): the knob body sprite, then the ring and the inner disc by code; lit = 1 */
+static void gt_rndm(int32_t cx, int32_t cy, int lit, int purple, int diamond, int alt)   /* wip562: purple = 0 BLUE (voice random, GLO velocity), 1 PURPLE (RANDOM ALL, SEL: future) */
+{
+    const float ra = diamond ? 17.3f : 23.8f, aw = 4.0f, rin = diamond ? 14.0f : 19.1f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
     int32_t x, y;
-    gt_blit_k(cx - 36, cy - 36, gts_knob_i, gts_knob_p, gts_knob_a);
-    for (y = -28; y <= 28; y++)
-        for (x = -28; x <= 28; x++) {
-            float d = fm_sqrtf((float)(x * x + y * y)), a, g;
+    if (!diamond)
+        gt_blit_k(cx - 36, cy - 36, gts_knob_i, gts_knob_p, gts_knob_a);
+    else {   /* wip898: RANDOM ALL = a DIAMOND: a square turned 45 degrees (tips 28 px from the centre), a soft shadow under it, a light body */
+        for (y = -32; y <= 32; y++)
+            for (x = -32; x <= 32; x++) {
+                int32_t ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
+                float d = (float)(ax + ay) * 0.70711f, d2 = (float)(ax + (y - 3 < 0 ? -(y - 3) : y - 3)) * 0.70711f, a;
+                a = fm_clampf(20.0f - d2 + 0.5f, 0.0f, 1.0f);            /* the shadow: the same diamond 3 px lower */
+                if (a > 0.0f)
+                    px_blend(cx + x, cy + y, GT_SH, (uint32_t)(a * 3.0f + 0.5f));
+                a = fm_clampf(20.0f - d + 0.5f, 0.0f, 1.0f);             /* the light body */
+                if (a > 0.0f)
+                    px_blend(cx + x, cy + y, RGB(235, 240, 240), (uint32_t)(a * 16.0f + 0.5f));
+            }
+    }
+    for (y = -34; y <= 34; y++)
+        for (x = -34; x <= 34; x++) {
+            float d = diamond ? (float)((x < 0 ? -x : x) + (y < 0 ? -y : y)) * 0.70711f : fm_sqrtf((float)(x * x + y * y)), a, g;
+            if (!diamond && (x < -28 || x > 28 || y < -28 || y > 28))
+                continue;
             a = fm_clampf(ra + aw * 0.5f + 0.5f - d, 0.0f, 1.0f) * fm_clampf(d - (ra - aw * 0.5f) + 0.5f, 0.0f, 1.0f);
             if (a > 0.0f)
                 px_blend(cx + x, cy + y, purple ? GT_PURPLE : GT_B1, (uint32_t)(a * 16.0f + 0.5f));
             a = fm_clampf(rin - d + 0.5f, 0.0f, 1.0f);
             if (a <= 0.0f)
                 continue;
-            g = (float)(y + 19) / 38.0f;                                          /* light purple at the top, darker below */
+            g = diamond ? (float)(y + 14) / 28.0f : (float)(y + 19) / 38.0f;      /* light purple at the top, darker below */
             g = fm_clampf(g, 0.0f, 1.0f);
             px_blend(cx + x, cy + y, purple ? RGB((int)(190.0f - 48.0f * g), (int)(136.0f - 52.0f * g), (int)(238.0f - 32.0f * g))
                                         : RGB((int)(120.0f - 70.0f * g), (int)(205.0f - 60.0f * g), (int)(248.0f - 28.0f * g)), (uint32_t)(a * (lit ? 16.0f : 9.0f) + 0.5f));
         }
     /* wip830: NEROTONIC: the dark map turns grey ink the other way (a white letter came out mid grey, a black one white) and leaves a colour that is not grey
      * as it is: so a cream white = WHITE letters, a dark blue-black = BLACK letters (wip833: white on the single RANDOM = the purple SEL button, black on RANDOM ALL = the blue VEL button) */
-    gt_text(&GTF_KNOB4, fcx, fcy + 0.3f - 0.5f, "RNDM", nero_on ? (purple ? RGB(0, 0, 40) : RGB(255, 255, 225)) : RGB(255, 255, 255), 1);
+    gt_text(&GTF_KNOB4, fcx, fcy + 0.3f - 0.5f, alt ? "ALTR" : "RNDM", nero_on ? (purple ? RGB(0, 0, 40) : RGB(255, 255, 225)) : RGB(255, 255, 255), 1);
 }
 /* wip561: the VELOCITY page (GLO 1st press): title, three sliders (OSC, NOISE, PITCH MOD: they follow knobs 1 to 3), knobs OSC NSE MOD from the left,
  * the 4th place = the RNDM button (FUNC + K4 randomizes the sound, as before) */
@@ -8461,7 +8679,7 @@ static void gt_page_vel(void)
         gt_slider20(15 + i * 38, d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, b1, b2, b3, ui.touched == i);
         gt_knob(31 + i * 59 + (i + 1) / 3, 159, LAB[i], d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, ui.touched == i);
     }
-    gt_rndm(31 + 3 * 59 + 1, 159, (int32_t)(rnd_all_until - plat_ms()) <= 0 || (ui.frame & 4u), 0);   /* wip832: the blue button on the VEL page = RANDOM ALL now */
+    gt_rndm(31 + 3 * 59 + 1, 159, (int32_t)(rnd_all_until - plat_ms()) <= 0 || (ui.frame & 4u), 0, 1, alt_held_vel());   /* wip832: the blue button on the VEL page = RANDOM ALL now (wip898: a DIAMOND) */
 }
 
 /* wip552: an anti-aliased polyline (width w): the coverage of each pixel = the best of its segments, ONE blend per pixel (small icons only: 36 x 30 px at most) */
@@ -8641,7 +8859,7 @@ static void gt_page_pmod(void)
         if (d)
             gt_knob(31 + i * 59 + (i + 1) / 3, 159, LAB[i], d->max ? (float)pref_shown(r) / (float)d->max : 0.0f, ui.touched == i);
     }
-    gt_rndm(31 + 3 * 59 + 1, 159, (int32_t)(rnd_until - plat_ms()) <= 0 || (ui.frame & 4u), 1);   /* wip832: the purple button on the SEL page = RANDOM (one voice) now */
+    gt_rndm(31 + 3 * 59 + 1, 159, (int32_t)(rnd_until - plat_ms()) <= 0 || (ui.frame & 4u), 1, 0, alt_held_sel());   /* wip832: the purple button on the SEL page = RANDOM (one voice) now */
 }
 
 /* the three pictures of the NOISE FILTER buttons (low pass, band pass, high pass), the mockup's numbers, centre cx, cy */
@@ -9213,17 +9431,40 @@ static void psq_box(int x, int y, int w, int h, const int *top, const int *bot, 
     put_i(q, pat + 1);
     psq_box_txt(x, y, w, h, top, bot, rim, t);
 }
+/* wip919: ONLY the blue pad's way is smoother (was 14 px a frame in a straight line, per CALL: the pattern page draws twice a frame, so it ran at the frame rate and looked robotic).
+ * Now it glides like a critically damped spring (fast at first, a soft landing, NO bounce), in real milliseconds (plat_ms, steps of 5 ms) and once a frame (ui.frame), so it
+ * looks the same at any frame rate. Everything else is as before: the purple pad does not move, it appears blinking at its place when the blue pad has arrived. */
+static float psq_x = 66.0f, psq_v;                    /* the current pad's left edge (66 = the middle, 6 = all the way left) and its speed (px / s) */
+static uint32_t psq_t, psq_fr = 0xFFFFFFFFu;
+static int psq_cur(int tgt)
+{
+    uint32_t now = plat_ms();
+    int ms, n;
+    float t = (float)tgt, d;
+    if (psq_fr != ui.frame) {                          /* the second draw of the same frame (the pattern page has two bands) does not move it again */
+        psq_fr = ui.frame;
+        ms = (int)(now - psq_t);
+        psq_t = now;
+        if (ms < 0 || ms > 60)
+            ms = 60;                                   /* a page that was not on screen: one short step, not a jump */
+        for (n = (ms + 4) / 5; n > 0; n--) {
+            psq_v += (16.0f * 16.0f * (t - psq_x) - 2.0f * 16.0f * psq_v) * 0.005f;   /* w0 16, zeta 1: no bounce */
+            psq_x += psq_v * 0.005f;
+        }
+        d = psq_x - t;
+        if (d < 0.6f && d > -0.6f && psq_v < 6.0f && psq_v > -6.0f) {
+            psq_x = t;                                 /* arrived: exactly on its place */
+            psq_v = 0.0f;
+        }
+    }
+    return (int)(psq_x + 1000.5f) - 1000;
+}
 static void draw_patsq_at(int y, int h)               /* wip866: the pads at height y / h (the PERFORM page: 6 / 62; the PATTERN page: taller) */
 {
     static const int BT[3] = {132, 214, 250}, BB[3] = {66, 176, 238}, BR[3] = {30, 120, 190};      /* the light blue: top, bottom, rim */
     static const int PUT[3] = {196, 150, 242}, PUB[3] = {148, 90, 210}, PUR[3] = {100, 56, 160};      /* the firmware purple */
-    static int px = 66;                                   /* the current pad's left edge: 66 = the middle, 6 = all the way left (then both pads fill the width: 6 + 108 + 12 + 108 + 6) */
     const int w = 108;
-    int cur = seq.ppat[PART_909], cue = pat_next(), pend = cue >= 0 && cue != cur, tgt = pend ? 6 : 66;
-    if (px < tgt)
-        px = px + 14 > tgt ? tgt : px + 14;
-    else if (px > tgt)
-        px = px - 14 < tgt ? tgt : px - 14;
+    int cur = seq.ppat[PART_909], cue = pat_next(), pend = cue >= 0 && cue != cur, px = psq_cur(pend ? 6 : 66);
     psq_box(px, y, w, h, BT, BB, BR, cur);
     if (pend && px == 6 && (plat_ms() % 500u) < 250u)
         psq_box(126, y, w, h, PUT, PUB, PUR, cue);
@@ -9926,17 +10167,22 @@ static void draw_quarters(void)
             }
             if (ui.view == V_VEL && i == 3) {                 /* wip832: K4 = RANDOM ALL: the blue RND icon (blinks while it works) */
                 int busy = (int32_t)(rnd_all_until - plat_ms()) > 0;
-                disc((float)cx + 0.5f, 38.5f, 34.0f, (!busy || (ui.frame & 4u)) ? C_SLBLUE : dim(C_SLBLUE, 4));   /* wip330: the blue disc with RNDM written inside (blinks while it works) */
-                text_c(cx, vc(&FONT_M, 38 - 10, 20), &FONT_M, "RNDM", C_BLACK);   /* wip333: black letters */
-                text_c(cx, vc(&FONT_S, 75, 11), &FONT_S, "RANDOM ALL", busy ? C_WHITE : C_GRAY);
+                {   /* wip898: a DIAMOND (a square turned 45 degrees, tips 32 px from the centre), blue, RNDM inside (blinks while it works) */
+                    uint16_t dc = (!busy || (ui.frame & 4u)) ? C_SLBLUE : dim(C_SLBLUE, 4);
+                    int32_t ry;
+                    for (ry = -32; ry <= 32; ry++)
+                        cv_rect(cx - (32 - (ry < 0 ? -ry : ry)), 38 + ry, 2 * (32 - (ry < 0 ? -ry : ry)) + 1, 1, dc);
+                }
+                text_c(cx, vc(&FONT_M, 38 - 10, 20), &FONT_M, alt_held_vel() ? "ALTR" : "RNDM", C_BLACK);   /* wip333: black letters (wip899: ALTR while track key 8 is held) */
+                text_c(cx, vc(&FONT_S, 75, 11), &FONT_S, alt_held_vel() ? "ALTER ALL" : "RANDOM ALL", busy ? C_WHITE : C_GRAY);
                 cell_value(cx, vc(&FONT_B, 88, 14), "TURN", "", busy ? C_WHITE : C_HI);
                 continue;
             }
             if (ui.view == V_PMOD && i == 3) {                /* wip832: K4 = RANDOM (one voice): the purple disc (blinks while it works) */
                 int busy = (int32_t)(rnd_until - plat_ms()) > 0;
                 disc((float)cx + 0.5f, 38.5f, 34.0f, (!busy || (ui.frame & 4u)) ? GT_PURPLE : dim(GT_PURPLE, 4));
-                text_c(cx, vc(&FONT_M, 38 - 10, 20), &FONT_M, "RNDM", C_BLACK);
-                text_c(cx, vc(&FONT_S, 75, 11), &FONT_S, "RANDOM", busy ? C_WHITE : C_GRAY);
+                text_c(cx, vc(&FONT_M, 38 - 10, 20), &FONT_M, alt_held_sel() ? "ALTR" : "RNDM", C_BLACK);   /* wip899 */
+                text_c(cx, vc(&FONT_S, 75, 11), &FONT_S, alt_held_sel() ? "ALTER" : "RANDOM", busy ? C_WHITE : C_GRAY);
                 cell_value(cx, vc(&FONT_B, 88, 14), "TURN", "", busy ? C_WHITE : C_HI);
                 continue;
             }
@@ -10770,6 +11016,7 @@ void ui_init(void)
     ui.brk_held = -1;
     ui.hold_step = -1;
     ui.clip = -1;
+    ui.cptk = 0;
     ui.tc_src = -1;
     ui.pc_view = -1;
     ui.pst_trk = 0;
@@ -11198,7 +11445,7 @@ static void mo_btn(int32_t cx, int32_t cy, const char *ch, int on)
 }
 /* wip843: the SOUND MORPH slider ON the PERFORM page (under the pattern number, above the knob row; nothing else is moved): the 20 high groove of the GLOBAL page, the thin line, the
  * slim blue bar from the middle, the squeezed 15 high thumb, and under it a small round A (left), SOUND MORPH (middle), a small round B (right). A is lit at the left end and in
- * between, B at the right end and in between. FUNC + K3 moves it (the same slider as the full screen one on the other pages). */
+ * between, B at the right end and in between. SELECT moves it (wip896: FUNC + K3 was never used; the same slider as the header bar on the other pages). */
 static void mo_small_btn(int32_t cx, int32_t cy, const char *ch, int on)
 {
     gt_disc((float)cx + 0.5f, (float)cy + 1.2f, 9.0f, GT_SH, 3);
@@ -11260,7 +11507,7 @@ static void fs_body(int kind)
         mo_slider(96, (float)proj.set.mo_pos / 127.0f);
         mo_btn(32, 162, "A", proj.set.mo_pos < 127);               /* wip842: AT the left end only A is lit, AT the right end only B, in between BOTH (both sounds are playing) */
         mo_btn(208, 162, "B", proj.set.mo_pos > 0);
-        text_c(120, vc(&FONT_S, 212, 24), &FONT_S, "FUNC + KNOB 3", C_GRAY);
+        text_c(120, vc(&FONT_S, 212, 24), &FONT_S, "ACCENT + SELECT", C_GRAY);
         return;
     }
     if (kind == 3) {                                  /* wip423: two big instructions, one above the other */
@@ -11391,8 +11638,12 @@ static void midi_queue_run(void)                       /* wip384 (S1): the queue
                 tr = ch - base;
             else if ((mode & 1) && seq.ch[0] == ch)
                 tr = ui.sel[PART_909];
-            if (tr >= 0 && tr < 8)
-                cc_apply(tr, (int)d1, (int)d2);
+            if (tr >= 0 && tr < 8) {
+                if (d1 == 115 && tonic_part())         /* wip908: CC 115 = the A / B slider (global: the track does not matter) */
+                    mo_set_cc((int)d2);
+                else
+                    cc_apply(tr, (int)d1, (int)d2);
+            }
         }
     }
 }
@@ -11403,6 +11654,7 @@ void ui_frame(void)
     midi_queue_run();                                  /* wip385: first, so the remote keys are in this frame's input() */
     batt_update();                                     /* wip605 */
     input();
+    mo_glide_run();                                    /* wip908: the sound glides to the A / B slider */
     note_groups();                                     /* wip696 */
     {                                                  /* wip888 (L2): the pattern that plays changed its locks (a pattern change, a new lock): the engine plays the new blend at once */
         static uint16_t lk_last = 0xFFFFu;

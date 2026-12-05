@@ -1,0 +1,29 @@
+# wip896 (1.9.7): the header A / B bar: fat bar from the middle, A and B on the sides, pulse with the tempo while playing
+wait 300
+tap SEQ
+wait 300
+shot hbar_a.png
+key b9 down
+wait 50
+turn SELECT 10
+wait 100
+key b9 up
+wait 800
+shot hbar_mid.png
+key b9 down
+wait 50
+turn SELECT 8
+wait 100
+key b9 up
+wait 800
+shot hbar_b_part.png
+tap PLAY
+wait 250
+shot hbar_play_1.png
+wait 130
+shot hbar_play_2.png
+wait 130
+shot hbar_play_3.png
+tap ENV
+wait 300
+shot hbar_osc_play.png

@@ -10,6 +10,8 @@ Inspiré de Microtonic VST de Sonic Charge, FM1 TONIC est un synthétiseur de ba
 - Level et pan par track, et reverb send et delay send par track (plus low cut et high cut dans l'engine Enhanced).
 - Engine Enhanced ou Classic (Classic = uniquement les réglages de base du son, sans les extras du FM1 TONIC).
 - Randomizer de track : un nouveau son aléatoire pour la track sélectionnée, ou pour les 8 tracks à la fois (RANDOM ALL VOICES).
+- ALTER : une petite modification d'un son, pour une track ou pour les 8 à la fois (RANDOM change tout, ALTER seulement un peu).
+- Morph de son A / B : chaque track garde deux sons, A et B, et un seul curseur fond les huit tracks entre les deux ; chaque track peut être verrouillée sur A ou sur B.
 - Choke groups (par exemple charleston fermée et ouverte).
 - Compresseur sidechain : une track (l'entrée, par exemple le kick) baisse les tracks que vous choisissez, avec un threshold de 0 dB jusqu'à -INF.
 
@@ -21,16 +23,17 @@ Inspiré de Microtonic VST de Sonic Charge, FM1 TONIC est un synthétiseur de ba
 - Parameter lock (limité : 3 knobs par track dans chaque pattern).
 - Record automation (limité : 3 knobs par track).
 - Enregistrement en direct, quantized ou unquantized. Swing, quantization et tempo.
-- Clavier (ARP) : jouez une track comme un clavier et enregistrez les notes dans les steps (un piano roll).
-- Copier-coller d'un pattern, d'une track, et d'un pattern à la volée pendant que le morceau joue.
+- Clavier (ARP) : jouez une track comme un clavier, avec une vraie durée de note (le son s'éteint quand vous lâchez la touche), et enregistrez les notes dans les steps (un piano roll).
+- Copier-coller d'un pattern, du son d'une track, des steps d'une track dans un pattern, et d'un pattern à la volée pendant que le morceau joue.
 - Mute et solo (sur PERFORM et sur le mixer GLO ; le mode reste actif quand on quitte la page).
+- Deux appuis rapides sur PLAY arrêtent tous les sons qui résonnent encore.
 - Undo et redo.
 
 **Mixage et performance**
 
 - Mixer master : level et pan de chaque track (le point rouge marque le centre).
 - Compresseur master.
-- Page Performance : 2 effets master (reverb et delay), un low cut et ALL FX OFF.
+- Page Performance : 2 effets master (reverb et delay), un low cut et ALL FX OFF, avec le pattern qui joue sur un pad surélevé et le pattern suivant sur un pad violet qui clignote (GLO > PERFORM LOOK).
 - Page Memory : le taux de remplissage de la mémoire du projet.
 - Indicateur de batterie (trois niveaux, en haut à droite) et un avertissement LOW BATTERY en plein écran.
 
@@ -60,9 +63,9 @@ Inspiré de Microtonic VST de Sonic Charge, FM1 TONIC est un synthétiseur de ba
 
 - **Knobs.** MASTER est le volume. SELECT change de page (dans une liste : haut et bas ; sur SEQ et ARP : la track). PRESETS choisit l'un des 30 emplacements. KNOB 1 à 4 règlent les quatre valeurs de la page affichée à l'écran (celui que l'on tourne s'affiche plus grand). ALGORITHM passe à une seconde page, selon la page (sur SEQ et ARP il change la page de steps ; les tableaux de pages l'indiquent). Un petit triangle bleu dans un coin inférieur de l'écran signale qu'une seconde page se trouve derrière ALGORITHM : triangle à droite = tournez ALGORITHM vers la droite, triangle à gauche = tournez-le vers la gauche pour revenir.
 - **Touches noires.** 1 à 8 sont TRACK 1 à 8, 9 est ACCENT, 10 est FILL, 11 est FUNC.
-- **Touches blanches 1 à 16** sont les 16 steps de la track sélectionnée. Un pattern peut avoir jusqu'à 64 steps, affichés 16 par 16 (voir SEQ).
+- **Touches blanches 1 à 16** sont les 16 steps de la track sélectionnée. Un pattern peut avoir jusqu'à 64 steps, affichés 16 par 16 (voir SEQ). Les touches sont blanches, et la ligne bleue à l'intérieur de chaque touche est sa lumière : c'est la seule partie qui s'allume ou clignote (un trig, le step en cours, la LED 4/4).
 - **OCT- / OCT+** montent ou descendent d'une octave la hauteur de la track sélectionnée (sur ARP : l'octave du clavier). Dans une question, OCT+ = YES, OCT- = NO. Sur l'écran SONG : OCT- supprime la ligne, OCT+ ajoute une ligne.
-- **La barre du haut** est la même sur toutes les pages. À gauche trois chips : [P1] le pattern qui joue (en song mode S et le numéro de la mesure ; un pattern qui attend de démarrer clignote dedans, par exemple P1>2), [PATTERN BANK 1 / 2] et [TRACK n] la track sélectionnée. Dans la banque 2 les chips sont rouges. Un bouton que vous appuyez affiche son message sur les chips un instant. À droite : le tempo, le symbole play, un point rouge REC pendant l'enregistrement (il clignote comme le bouton REC) et la batterie. Le nom de la page n'est pas écrit dans la barre.
+- **La barre du haut (le header).** Sur la plupart des pages elle est calme : à gauche la **barre A / B** et à droite la **batterie**. La barre A / B est une barre épaisse qui part toujours du milieu : le remplissage bleu va vers la gauche (plus de son A) ou vers la droite (plus de son B), un repère montre où il s'arrête, et un grand A et un grand B se tiennent de chaque côté (le côté qui sonne est la lettre claire). Pendant que le séquenceur joue, la barre pulse avec le tempo. **Maintenez FUNC** pour voir les trois chips : [P1] le pattern qui joue (en song mode S et le numéro de la mesure ; un pattern qui attend de démarrer clignote dedans, par exemple P1>2), [PATTERN BANK 1 / 2] et [TRACK n] la track sélectionnée (dans la banque 2 les chips sont rouges), avec le tempo, le symbole play et un point rouge REC pendant l'enregistrement (il clignote comme le bouton REC). Les pages PERFORM et ARP gardent leur header complet en permanence. Un bouton que vous appuyez affiche son message sur le header un instant. Le nom de la page n'est pas écrit dans la barre.
 
 ### Sommaire
 
@@ -75,6 +78,8 @@ Inspiré de Microtonic VST de Sonic Charge, FM1 TONIC est un synthétiseur de ba
 4. Jouer {#s4}
   - Les patterns
   - Aide-mémoire des patterns
+  - Mode d'enregistrement et séquenceur
+  - Song mode
   - Aide-mémoire du mode song
 5. Presets et sauvegarde {#s5}
   - Sauvegarder
@@ -136,9 +141,9 @@ Exceptions : sur PERFORM, MUTE / SOLO, la page des patterns et le mixer GLO, les
 | ENV | OCT- / OCT+ | La fréquence de l'oscillator une octave plus bas / plus haut. |
 | EDIT | {r:FUNC + knob 2}, {r:FUNC, appui sur EDIT}, EDIT ou LFO maintenu + {r:FUNC + ACCENT / FILL / PLAY} | Entre dans / sort du choke group ; DELETE AUTOMATION? ; copie / colle / réinitialise cette page de la track. |
 | SEQ | Knobs, SELECT, ALGORITHM, {o:FILL + SEQ} | Voir le tableau SEQ au chapitre 3. |
-| GLO > VELOCITY | {r:FUNC + knob 4} | Un nouveau son aléatoire pour la track sélectionnée. |
-| SEL | {r:FUNC + knob 4} | Un nouveau son aléatoire pour TOUTES les tracks. |
-| GLOBAL (GLO > GLOBAL) | Knob 4 (ou HOME maintenu + SELECT) | Le tempo. |
+| GLO > VELOCITY | {o:FILL + knob 4} ; touche noire 8 maintenue + knob 4 | Un nouveau son aléatoire pour TOUTES les tracks ; ALTER de toutes les tracks (une petite modification). |
+| SEL | {r:FUNC + knob 4} ; une touche de track (noire 1 à 8) maintenue + knob 4 | Un nouveau son aléatoire pour la track sélectionnée ; ALTER de cette track (une petite modification). |
+| GLOBAL (GLO > GLOBAL) | Knob 1 (ou HOME maintenu + SELECT) | Le tempo. |
 
 ### Liste complète des fonctions
 
@@ -155,6 +160,8 @@ Tout ce que FM1 Tonic sait faire, au même endroit. Le chapitre 3 explique comme
 - Par track : niveau, pan, low cut et high cut.
 - Engine Enhanced ou Classic (Classic = seulement les réglages de base du son).
 - Un son aléatoire pour une track ou pour les 8 à la fois ; l'aléatoire n'atteint jamais la distorsion maximale.
+- ALTER : une petite modification d'un son (environ 6 % de chaque plage ; level, pan, sends et choix ne sont pas touchés), pour une track ou pour les 8 à la fois.
+- Morph de son A / B : deux sons pour chaque track et un seul curseur qui fond les huit tracks entre les deux (le curseur est la barre A / B du header) ; une track peut être verrouillée sur A ou sur B.
 - Groupes de choke (une charleston fermée coupe une ouverte).
 - 13 Recettes de sons comme points de départ : kick, snare, closed hat, open hat, clap, tom, zap, rimshot, sub bass, conga, clave, synth keys, japan suspense.
 
@@ -170,7 +177,8 @@ Tout ce que FM1 Tonic sait faire, au même endroit. Le chapitre 3 explique comme
 
 **Performance**
 
-- Page PERFORM : dry / wet de reverb et delay, low cut master et ALL FX activé / désactivé, avec le pattern en cours affiché en grand.
+- Page PERFORM : dry / wet de reverb et delay, low cut master et ALL FX activé / désactivé, le curseur SOUND MORPH, et le pattern en cours affiché sur un pad surélevé (ou comme un grand numéro : GLO > PERFORM LOOK).
+- Deux appuis rapides sur PLAY éteignent en fondu tous les sons qui résonnent encore.
 - Choisissez le pattern suivant avec les touches blanches pendant que le morceau joue.
 - Mute et solo (plusieurs solos à la fois) sur PERFORM et sur le mixer ; le mode reste actif quand vous quittez la page.
 - Copier et coller un pattern à la volée pendant qu'il joue.
@@ -188,8 +196,8 @@ Tout ce que FM1 Tonic sait faire, au même endroit. Le chapitre 3 explique comme
 - Accent (global +1 à +10 et par track), fill avec retrig (2x, 4x, 8x) et trig % (probabilité) sur chaque pas.
 - Parameter lock et automation enregistrée, limités à 3 knobs par track dans chaque pattern.
 - Enregistrement en direct, quantifié ou non quantifié ; quantification, swing (global ou par pattern) et tempo.
-- Keyboard piano roll : jouez une track comme un clavier et enregistrez les notes dans les pas, affichées comme un piano roll.
-- Copier, coller et effacer un pattern ou une track ; annuler et rétablir.
+- Keyboard piano roll : jouez une track comme un clavier (une touche a une vraie durée de note : le son s'éteint quand vous la lâchez) et enregistrez les notes dans les pas, affichées comme un piano roll.
+- Copier, coller et effacer un pattern, le son d'une track ou les steps d'une track dans un pattern ; effacer tous les patterns ; annuler et rétablir.
 
 **Projets et presets**
 
@@ -202,6 +210,7 @@ Tout ce que FM1 Tonic sait faire, au même endroit. Le chapitre 3 explique comme
 
 - Thèmes de couleur, dont la skin Grigiotonic avec des knobs horizontaux et la skin sombre Nerotonic ; la couleur se choisit à part (SCREEN COLOUR : ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA) et vaut pour les deux.
 - Zoom knob : le grand cadran apparaît quand vous tournez un knob.
+- PERFORM LOOK : le pattern sur des pads surélevés (par défaut) ou le grand numéro.
 - Page Memory : à quel point la mémoire du projet est pleine.
 - Indicateur de batterie et avertissement LOW BATTERY.
 - LED 4/4, lumière des touches, volume de sortie NORMAL ou LOUD, audio USB.
@@ -209,7 +218,7 @@ Tout ce que FM1 Tonic sait faire, au même endroit. Le chapitre 3 explique comme
 **MIDI**
 
 - Canal MIDI, notes out et clock out.
-- Control changes : 27 paramètres de son (dont CC 114 = send du chorus), par track choisie ou par canal MIDI.
+- Control changes : 27 paramètres de son (dont CC 114 = send du chorus), par track choisie ou par canal MIDI, et CC 115 = le curseur A / B.
 - Panneau distant : jouez les touches du FM-1 depuis un clavier MIDI externe ou une groovebox.
 
 
@@ -250,10 +259,10 @@ Appui = MIXER 2 → PERFORM → MIXER 2. Maintien = DELAY.
 | Page | Knob 1 · 2 · 3 · 4 | Aussi sur cette page |
 |---|---|---|
 | **MIXER 2** | LEVEL · PAN · LOW CUT (20-663 Hz, jamais coupé) · HIGH CUT (de 20 kHz jusqu'à 1 kHz) | Les deux cuts sont grisés en classic. |
-| **PERFORM** (2e appui) | REVERB D/W · DELAY D/W (0-100 %, 0 à l'allumage) · MASTER LOW CUT (20-663 Hz) · ALL FX (à droite activé, à gauche désactivé) | Le grand nombre est le pattern en cours de lecture. Quand un pattern est en attente, une boîte violette qui dit PATTERN n (celui qui vient) clignote au-dessus. SELECT : pages FX suivantes (s'arrête aux extrémités). ALGORITHM à droite : MUTE / SOLO. Touches noires 1 à 8 : mute. Touches blanches 1 à 16 : pattern suivant (en mode song elles ne font rien : c'est la song qui décide, et la boîte violette montre la mesure suivante de la song). {r:FUNC tap} : mode MUTE, ou unmute de tout. {o:FILL tap} : mode SOLO, ou efface tous les solos. Pas de p-locks. |
+| **PERFORM** (2e appui) | REVERB D/W · DELAY D/W (0-100 %, 0 à l'allumage) · MASTER LOW CUT (20-663 Hz) · ALL FX (à droite activé, à gauche désactivé) | Le pattern en cours de lecture apparaît sur un pad bleu surélevé (P1). Quand un pattern est en attente, le pad glisse vers la gauche et un pad violet avec le pattern suivant clignote à droite (avec GLO > PERFORM LOOK = NUMBER on voit à la place le grand numéro, et une boîte violette qui dit PATTERN n). Le curseur SOUND MORPH est sous le pattern, au-dessus des knobs. SELECT : déplace le curseur SOUND MORPH (la barre A / B), il ne change pas de page. ALGORITHM à droite : MUTE / SOLO. Touches noires 1 à 8 : mute. Touches blanches 1 à 16 : pattern suivant (en mode song elles ne font rien : c'est la song qui décide, et la boîte violette montre la mesure suivante de la song). {r:FUNC tap} : mode MUTE, ou unmute de tout. {o:FILL tap} : mode SOLO, ou efface tous les solos. Pas de p-locks. |
 | **MUTE / SOLO** (PERFORM, ALGORITHM à droite) | comme PERFORM | Huit cases à la place du nombre : bleu = la track joue. Touches noires 1 à 8 : mute (mode MUTE) ou ajout / retrait d'un solo (mode SOLO, plusieurs à la fois). ALGORITHM à gauche : retour. |
 
-ALL FX désactivé coupe les deux sends D/W de PERFORM et le low cut master ; les sends propres des tracks continuent de fonctionner. Les mutes et les solos sont partagés par PERFORM et MUTE / SOLO ; les solos ne sont pas enregistrés et se terminent au chargement d'un preset. Le mode choisi (MUTE ou SOLO) reste quand on quitte la page et qu'on revient. Sur les touches noires une track en mute clignote et une track en solo clignote plus vite ; la touche blanche du pattern en cours clignote lentement ; les touches ne clignotent pas à chaque coup sur PERFORM, sur la page des patterns et sur le mixer GLO. Les pages d'effets sont globales (toutes les tracks les partagent) : SELECT parcourt PERFORM, REVERB, DELAY, REVERB 2, DELAY 2.
+ALL FX désactivé coupe les deux sends D/W de PERFORM et le low cut master ; les sends propres des tracks continuent de fonctionner. Les mutes et les solos sont partagés par PERFORM et MUTE / SOLO ; les solos ne sont pas enregistrés et se terminent au chargement d'un preset. Le mode choisi (MUTE ou SOLO) reste quand on quitte la page et qu'on revient. Sur les touches noires une track en mute clignote et une track en solo clignote plus vite ; la touche blanche du pattern en cours clignote lentement ; les touches ne clignotent pas à chaque coup sur PERFORM, sur la page des patterns et sur le mixer GLO. Les pages d'effets sont globales (toutes les tracks les partagent) : sur REVERB, DELAY, REVERB 2 et DELAY 2 SELECT parcourt les quatre ; sur PERFORM il déplace le curseur SOUND MORPH.
 
 ### SEL, ENV, LFO, EDIT (les pages de voix)
 
@@ -261,7 +270,7 @@ Ce sont quatre pages de track : les p-locks et la chance y fonctionnent.
 
 | Bouton | Knob 1 · 2 · 3 · 4 | Aussi sur cette page |
 |---|---|---|
-| **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = aucun) · RATE · RANDOM | FUNC + knob 4 (le bouton violet) : la track sélectionnée reçoit un nouveau son aléatoire (les 21 réglages de son seulement). Le knob 4 seul n'affiche qu'un rappel. |
+| **SEL** PITCH MOD | SHAPE (DECAY, SINE, RANDOM) · AMOUNT (64 = aucun) · RATE · RANDOM | FUNC + knob 4 (le bouton violet) : la track sélectionnée reçoit un nouveau son aléatoire (les 21 réglages de son seulement ; l'aléatoire n'atteint jamais la distorsion maximale, et plus le niveau de la track est au-dessus de son défaut plus ce plafond baisse (1 pour 1) ; à la main on peut toujours tourner jusqu'au bout). Le knob 4 seul n'affiche qu'un rappel. **ALTER** : maintenez une touche de track (touches noires 1 à 8) et tournez le knob 4 : une petite modification du son de cette track (environ 6 % de chaque plage ; level, pan, sends et choix restent). Tant que vous tenez la touche, le bouton violet dit ALTR au lieu de RNDM. Séquenceur arrêté, vous entendez le son altéré, comme avec l'aléatoire simple ; pendant que le pattern joue, vous l'entendez dans le pattern. |
 | **ENV** OSCILLATOR | WAVE (SINE, TRI, SAW) · FREQUENCY (20 Hz-20 kHz) · ATTACK · DECAY | OCT- / OCT+ déplacent la fréquence d'une octave. |
 | **LFO** NOISE FILTER | MODE (low pass, band pass, high pass) · FREQUENCY · Q · - | |
 | **EDIT** NOISE ENVELOPE | MODE (EXP, LIN, CLAP) · bouton CHOKE · ATTACK · DECAY | {r:FUNC + knob 2 à droite} : la track rejoint le choke group ; à gauche : elle le quitte. Le knob 2 seul n'affiche qu'un message. ALGORITHM à droite : l'écran CHOKE. {r:FUNC, tap sur EDIT} : DELETE AUTOMATION ? (OCT+ oui, OCT- non). |
@@ -275,12 +284,12 @@ Appui = VELOCITY → MIXER → COMP → GLOBAL → SETTINGS → VELOCITY (MEMORY
 
 | Page | Knob 1 · 2 · 3 · 4 | Aussi sur cette page |
 |---|---|---|
-| **VELOCITY** | OSC · NOISE · PITCH MOD (de combien la velocity déplace chacun) · RANDOM ALL | {r:FILL + knob 4} : un nouveau son aléatoire pour les 8 tracks, aussi sûr que l'aléatoire d'une track (le niveau et le pan restent, la distorsion n'atteint jamais le maximum). Le knob 4 seul n'affiche qu'un rappel. Pas d'annulation. Page de track : les p-locks fonctionnent. |
+| **VELOCITY** | OSC · NOISE · PITCH MOD (de combien la velocity déplace chacun) · RANDOM ALL | {r:FILL + knob 4} : un nouveau son aléatoire pour les 8 tracks, aussi sûr que l'aléatoire d'une track (le niveau et le pan restent, la distorsion n'atteint jamais le maximum). Le knob 4 seul n'affiche qu'un rappel. Pas d'annulation. Page de track : les p-locks fonctionnent. Le bouton RANDOM ALL est un losange (le RANDOM simple de SEL est rond), pour ne pas les confondre. **ALTER ALL** : maintenez la touche noire 8 (track 8) et tournez le knob 4 : une petite modification des 8 sons (le bouton dit ALTR, et rien ne joue). |
 | **MIXER** | LEVEL des quatre tracks affichées | Huit grands sliders ; SELECT passe des tracks 1 à 4 aux tracks 5 à 8 et, comme le dit l'indication bleue à l'écran, alterne level / pan (pan au centre = rouge). Un coup allume son slider. Les touches sont celles de PERFORM : {r:FUNC touche} : mode MUTE, ou tout démuter ; {o:FILL touche} : mode SOLO, ou effacer tous les solos ; les touches noires 1 à 8 mettent cette track en mute (mode MUTE) ou en solo (mode SOLO), et une track que le solo fait taire est grise ; touches blanches 1 à 16 : pattern suivant (pas en mode song). Un point rouge sous un slider = baissée par le sidechain, violet = input du sidechain. |
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Compresseur master, ratio 4:1, une aiguille montre la réduction de gain. Par défaut : rien n'est compressé (0.0 dB / 0.0 dB). Conservé uniquement par SAVE. |
-| **GLOBAL** (GLO, after COMP) | QUANTIZATION (1/8 ... 1/32) · TEMPO · FILL RATE (2x, 4x, 8x) | ALGORITHM à droite : la page MEMORY. GLO encore : la liste SETTINGS. Le TEMPO est le grand nombre de la page. Le bouton 4 n'est pas utilisé. SWING n'est plus sur cette page : il est sur SEQ (bouton 4), une seule valeur pour tous les patterns (sauf si le réglage SWING est PER PATTERN). |
+| **GLOBAL** (GLO, after COMP) | TEMPO · QUANTIZATION (1/8 ... 1/32) · FILL RATE (2x, 4x, 8x) | ALGORITHM à droite : la page MEMORY. GLO encore : la liste SETTINGS. Le TEMPO est le grand nombre sur un pad surélevé au milieu de la page. Le knob 4 n'est pas utilisé. SWING n'est plus sur cette page : il est sur SEQ (knob 4), une seule valeur pour tous les patterns (sauf si le réglage SWING est PER PATTERN). |
 | **MEMORY** (GLOBAL, ALGORITHM right) | - | Une batterie montre à quel point la mémoire du projet est pleine (patterns, song, motion, notes ARP). Violet à partir de 90 %, FULL à 100 % : une sauvegarde est alors refusée. ALGORITHM à gauche : retour à GLOBAL. GLO encore : la liste SETTINGS. |
-| **SETTINGS** | liste (SELECT déplace) | Lignes : clock out, notes out, canal MIDI Tonic, niveau de sortie, USB audio, key light, 4/4 LED, thème de couleur (GRIGIOTONIC ou NEROTONIC), screen colour, zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Les moins évidentes sont expliquées juste en dessous. Les changements sont conservés tout seuls environ une seconde et demie après que vous avez cessé de toucher (le sequencer doit être arrêté). |
+| **SETTINGS** | liste (SELECT déplace) | Lignes : clock out, notes out, canal MIDI Tonic, niveau de sortie, USB audio, key light, 4/4 LED, thème de couleur (GRIGIOTONIC ou NEROTONIC), screen colour, perform look (squares / number), zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. Les moins évidentes sont expliquées juste en dessous. Les changements sont conservés tout seuls environ une seconde et demie après que vous avez cessé de toucher (le sequencer doit être arrêté). |
 
 #### Aide-mémoire de l'aléatoire
 
@@ -288,6 +297,8 @@ Appui = VELOCITY → MIXER → COMP → GLOBAL → SETTINGS → VELOCITY (MEMORY
 |---|---|
 | {r:SEL}, puis {r:FUNC + knob 4} | son aléatoire, cette track |
 | {r:GLO}, puis {r:FILL + knob 4} | son aléatoire, les 8 tracks |
+| SEL, touche de track (noire 1-8) maintenue + knob 4 | ALTER : une petite modification, cette track |
+| GLO, touche noire 8 maintenue + knob 4 | ALTER : une petite modification, les 8 tracks |
 | knob 4 seul | juste un rappel |
 
 #### Réglages GLO : les moins évidents
@@ -300,6 +311,7 @@ Les réglages sont dans la liste GLO (SELECT monte et descend, ALGORITHM change 
 | **USB AUDIO** | **FOLLOWS KNOB** / FULL | FOLLOWS KNOB : l'ordinateur reçoit ce qu'entend le casque, après le knob MASTER. FULL : l'ordinateur reçoit toujours le niveau plein, et MASTER ne change que les sorties propres du FM-1 (haut-parleur, casque, line out). Utilisez FULL pour enregistrer à plein niveau tout en écoutant doucement. |
 | **GLOBAL ACCENT** | **+3**, de +1 à +10 | La force de l'accent de la ligne d'accent TOTAL (la track AC sur SEQ) : +10 = complet (chaque track qui joue sur ce pas va à la velocity maximale), +3 = trois dixièmes du renfort par rapport à un pas normal, +1 = un dixième. L'accent propre d'une track reste complet. Enregistré avec le projet. |
 | **4/4 LED** | OFF / **ON** | ON (le réglage d'usine) : les touches blanches 1, 5, 9 et 13 brillent faiblement pour marquer les quatre temps de la mesure (pas sur PERFORM). |
+| **PERFORM LOOK** | **SQUARES** / NUMBER | SQUARES (par défaut, aussi pour les anciens projets) : sur la page PERFORM et sur la page des patterns (SEQ, 2e appui) le pattern est un pad bleu surélevé (P1) ; quand vous mettez un autre pattern en attente le pad glisse vers la gauche et un pad violet avec le pattern suivant clignote à droite. NUMBER : le grand numéro du pattern et une boîte violette qui dit PATTERN n. |
 | **ZOOM KNOB** | **YES** / NO | YES : le knob que vous tournez est agrandi sur l'écran. NO : il est seulement mis en évidence, donc toute la page reste visible. L'écran SONG ne zoome jamais. |
 | **NAME PROJECTS** | **GENERATE** / MANUAL | GENERATE invente le nom d'un projet enregistré (ALGORITHM = un autre). MANUAL : l'écran de nom est un éditeur de lettres (voir chapitre 5). |
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (le réglage d'usine) : un seul swing pour tous les patterns ; tourner SWING sur SEQ ou sur GLOBAL le règle pour tous les patterns. PER PATTERN : chaque pattern garde son propre swing et le knob ne change que le pattern qui joue. En passant à GLOBAL, le swing du pattern qui joue est copié sur tous ; un ancien projet aux swings différents se charge avec le swing du pattern 1 pour tous. |
@@ -322,7 +334,7 @@ Les réglages sont dans la liste GLO (SELECT monte et descend, ALGORITHM change 
 |---|---|---|
 | **SEQ** (1er appui) | FIXED LEN (8, 16, 32, 64) · AUTOSCROLL · FREE LEN (1 à 64) · SWING | Touches blanches : les steps. SEQ et ARP montrent un grand chip TRACK avec la track sélectionnée (la page des patterns, SEQ 2e appui, n'en a pas) ; pendant l'enregistrement, un point rouge et REC s'y trouvent. ALGORITHM : les pages de steps (16 à la fois ; seulement avec AUTOSCROLL off, avec AUTOSCROLL on il ne fait rien ici) : la page (1-16, 17-32 ...) s'affiche en grand sur le troisième knob un instant, puis le knob redevient FREE LEN. La page ne reste jamais sur des steps qui n'existent pas : si la boucle devient plus courte que la page où vous étiez, elle revient à la dernière page que la longueur a. SELECT : la track (1 à 8, puis AC = l'accent global). Maintenir un step + ACCENT / FILL : flags (accent = bleu foncé, fill = jaune, les deux = vert). {r:FUNC + SEQ} : mode song on / off (confirmer avec OCT+). {o:FILL + SEQ} : l'écran SONG. |
 | **PATTERN** (SEQ, 2e appui) | SONG ON / OFF | Touches noires 1 à 8 : mute, touches blanches 1 à 16 : choisissent le pattern suivant (pas en mode song). Touche éteinte = pattern vide, faible lumière = a des notes, clignotement lent = l'actuel, clignotement rapide = le suivant (cued). {r:FUNC tap} et {o:FILL tap} comme sur PERFORM. SEQ encore : retour. |
-| **ARP** | FIXED LEN · AUTOSCROLL · PAGE (1-16, 17-32 ...) · OCTAVE (-3 à +3 ; aussi OCT- / OCT+) | L'écran SEQ, mais chaque touche (blanche et noire) joue la voix sélectionnée comme un clavier. Les touches de do (faibles) jouent le pitch propre de la voix à l'octave 0. SELECT : la voix (1 à 8). ALGORITHM : les pages de steps (AUTOSCROLL off), affichées sur le troisième knob. AUTOSCROLL est le même réglage que sur SEQ. Avec REC + PLAY chaque touche enregistre le coup et sa note (patterns 1 à 16). SEQ : retour. {r:FUNC + ARP} : supprime la song (DELETE SONG ?). Touche noire 11 maintenue + PLAY : efface le pattern (CLEAR PATTERN ?), PLAY ne démarre pas alors. |
+| **ARP** | FIXED LEN · AUTOSCROLL · PAGE (1-16, 17-32 ...) · OCTAVE (-3 à +3 ; aussi OCT- / OCT+) | L'écran SEQ, mais chaque touche (blanche et noire) joue la voix sélectionnée comme un clavier. Les touches de do (faibles) jouent le pitch propre de la voix à l'octave 0. SELECT : la voix (1 à 8). ALGORITHM : les pages de steps (AUTOSCROLL off), affichées sur le troisième knob. AUTOSCROLL est le même réglage que sur SEQ. **Note on / note off :** une touche a une vraie durée de note. Le son démarre quand vous appuyez sur la touche et s'éteint en 25 ms quand vous la lâchez, donc un appui court est une note courte et une touche tenue laisse le son résonner pendant son propre decay (les sons n'ont pas de sustain : une touche ne peut pas tenir un son plus longtemps que son decay). Une seconde touche sur la même track prend la track : lâcher la première touche ne coupe pas la nouvelle note. Quitter ARP avec une touche tenue laisse la note s'éteindre toute seule, et une touche lâchée coupe aussi un coup du séquenceur de la même track qui résonne encore. Avec REC + PLAY chaque touche enregistre le coup et sa note (patterns 1 à 16) ; la durée de la note n'est pas enregistrée, une note enregistrée joue avec la longueur propre du son. SEQ : retour. {r:FUNC + ARP} : supprime la song (DELETE SONG ?). |
 
 Allonger un pattern copie ce qui s'y trouve dans la nouvelle partie (de 8 à 16 copie les steps 1 à 8 dans 9 à 16) ; le raccourcir ne fait que le raccourcir.
 
@@ -330,13 +342,13 @@ Allonger un pattern copie ce qui s'y trouve dans la nouvelle partie (de 8 à 16 
 
 | Bouton | Ce qu'il fait |
 |---|---|
-| **PLAY** | Lecture et arrêt. {r:FUNC + PLAY} : efface le pattern (il demande). |
+| **PLAY** | Lecture et arrêt. **Deux appuis rapides** (en moins d'une demi-seconde) : tous les sons qui résonnent encore s'éteignent d'un coup, le séquenceur s'arrête et l'écran dit SOUNDS STOPPED (un appui simple démarre et arrête comme avant). {r:FUNC + PLAY} : efface le pattern (il demande) ; maintenu 1 seconde, CLEAR PATTERN ? devient CLEAR ALL PATTERNS ? (après YES le séquenceur va au pattern 1). |
 | **REC** | REC puis PLAY : enregistrement en direct. Chaque touche noire 1 à 8 écrit un trig de sa track au step le plus proche ; chaque knob de son que vous tournez est enregistré comme automation. Pas sur PERFORM ni sur la page pattern. {r:FUNC + REC} : QUANTIZED REC (par défaut) / UNQUANTIZED REC (le coup garde son timing exact, à l'intérieur du step) ; pendant la lecture, il active aussi l'enregistrement. |
 | **SAVE** | Voir chapitre 5. {r:FUNC + SAVE} : sauvegarde rapide. {r:FUNC + HOME} : renommer. |
 
 ### Combinaisons de boutons
 
-Toutes les combinaisons de boutons et de touches, groupées par le bouton que vous maintenez en premier. Touche noire 9 = ACCENT, 10 = FILL, 11 = FUNC. {r:Rouge} = FUNC maintenu, {o:orange} = FILL maintenu. La dernière colonne dit où cela marche : « Toutes les pages » = toutes les pages sauf ARP et les deux pages PERFORM.
+Toutes les combinaisons de boutons et de touches, groupées par le bouton que vous maintenez en premier. Touche noire 9 = ACCENT, 10 = FILL, 11 = FUNC. {r:Rouge} = FUNC maintenu, {o:orange} = FILL maintenu. La dernière colonne dit où cela marche. **« Toutes les pages » veut dire toutes les pages sauf ARP et les deux pages PERFORM** : sur ARP, FUNC, ACCENT et FILL sont des touches de clavier, et sur PERFORM FUNC et FILL sont les touches des modes MUTE et SOLO, donc leurs combinaisons n'y marchent pas. La seule exception est FUNC + PLAY (efface le pattern), qui marche aussi sur ARP avec la touche noire 11 maintenue. GLO + ACCENT / FILL et les combinaisons faites seulement de boutons et de knobs (HOME + SELECT, ENV + un knob ...) marchent.
 
 **FUNC maintenu (touche noire 11)**
 
@@ -347,8 +359,9 @@ Toutes les combinaisons de boutons et de touches, groupées par le bouton que vo
 | {r:FUNC + ACCENT} | Copie le pattern. L'écran affiche PRESS PATTERN TO PASTE / PRESS SEQ TO EXIT, chaque touche de pattern clignote (un pattern vide plus faiblement) et SEQ clignote : appuyez sur une touche de pattern et la copie y est collée, ce pattern devient le pattern courant. Tapez FUNC seul avant de choisir pour rester dans le mode et coller plusieurs fois. SEQ quitte le mode et ouvre la page du sequencer ; {r:FUNC + ACCENT} encore une fois ou tout autre bouton le quitte aussi. | Toutes les pages |
 | {r:FUNC + FILL} | Colle le pattern copié quand vous relâchez FILL. Demande PASTE PATTERN? (OCT+ = oui, OCT- = non). | Toutes les pages |
 | {r:FUNC + FILL maintenu + touche blanche} | Colle aussitôt le pattern copié dans cet emplacement (sans question). | Toutes les pages |
-| {r:FUNC + PLAY} | Efface le pattern (demande CLEAR PATTERN?). Ne lance pas la musique. | Toutes les pages, ARP aussi (là, maintenez la touche noire 11, une touche de piano sur ARP : PLAY ne lance / n'arrête rien tant qu'elle est maintenue) |
+| {r:FUNC + PLAY} | Efface le pattern (demande CLEAR PATTERN?). Ne lance pas la musique. Maintenu 1 seconde, il devient CLEAR ALL PATTERNS? (OCT+ = oui ; après YES le séquenceur va au pattern 1). | Toutes les pages, ARP aussi (là, maintenez la touche noire 11, une touche de piano sur ARP : PLAY ne lance / n'arrête rien tant qu'elle est maintenue) |
 | {r:FUNC + touche noire 1 à 8 maintenue, puis ACCENT} | Copie le son de cette track (pas ses steps). | Toutes les pages |
+| {r:FUNC + ACCENT} maintenu, une touche noire 1 à 8 maintenue, puis une touche blanche | Copie seulement cette track de ce pattern (l'écran dit, par exemple, T3 P5 COPIED) et lance le mode copier-coller : les touches blanches clignotent et l'écran dit PRESS PATTERN TO PASTE. Une touche blanche colle ensuite seulement cette track (steps, accents, fills, décalages en retard, notes, mouvement et chance) dans ce pattern ; les autres tracks du pattern restent. | Toutes les pages |
 | {r:FUNC + touche noire 1 à 8 maintenue, puis FILL} | Colle le son copié dans cette track (mute, volume et pan aussi ; la track n'est pas coupée pour autant). Pas de question. | Toutes les pages |
 | {r:FUNC + touche noire 1 à 8 maintenue, puis PLAY} | Efface le pattern de cette track (demande CLEAR TRACK PATTERN?). | Toutes les pages |
 | {r:FUNC + EDIT ou LFO maintenu, puis ACCENT} | Copie cette page de la track sélectionnée (seulement ses paramètres). | Pages qui ont des paramètres de track (pas GLO, HOME, SEQ) |
@@ -363,8 +376,7 @@ Toutes les combinaisons de boutons et de touches, groupées par le bouton que vo
 | {r:FUNC + REC} | Alterne QUANTIZED REC / UNQUANTIZED REC. Pendant la lecture, il active aussi l'enregistrement. | Toutes les pages |
 | {r:FUNC + OCT- / OCT+} | Rien. | |
 | {r:FUNC + knob 2 (tourné à droite / à gauche)} | La track sélectionnée rejoint / quitte le choke group. | Seulement EDIT, page NOISE ENVELOPE |
-| {r:FUNC + knob 4} | Un nouveau son aléatoire pour la track sélectionnée. | Seulement GLO > VELOCITY |
-| {r:FUNC + knob 4} | Un nouveau son aléatoire pour TOUTES les tracks. | Seulement SEL (PITCH MOD) |
+| {r:FUNC + knob 4} | Un nouveau son aléatoire pour la track sélectionnée. | Seulement SEL (PITCH MOD) |
 
 **FILL maintenu (touche noire 10)**
 
@@ -375,6 +387,7 @@ Toutes les combinaisons de boutons et de touches, groupées par le bouton que vo
 | {o:FILL}, appuyé puis relâché seul | Efface la mesure sous le curseur (sans question). | Seulement l'écran SONG |
 | {o:FILL} + une touche blanche maintenue (ou FILL d'abord, puis les touches blanches) | Ce step reçoit un fill (la track joue 2x, 4x ou 8x dessus) ; encore une fois = désactivé. | Pages où les touches blanches sont des steps |
 | {o:FILL} maintenu | Les trigs de la track sélectionnée qui portent un fill clignotent sur les touches blanches (les autres trigs restent allumés). | Pages où les touches blanches sont des steps |
+| {o:FILL + knob 4} | Un nouveau son aléatoire pour TOUTES les tracks. | Seulement GLO > VELOCITY |
 | {r:FUNC + FILL} | Coller. Voir la liste FUNC ci-dessus. | |
 
 **ACCENT maintenu (touche noire 9)**
@@ -429,11 +442,20 @@ Toutes les combinaisons de boutons et de touches, groupées par le bouton que vo
 | Touche blanche maintenue + SELECT | La chance de ce step : de 5 à 100 %, puis 1:2, 2:2, 1:3 ... 8:8. | Toutes les pages sauf PERFORM, le mixer GLO, HOME, SONG, COMP et les listes |
 | Touche blanche maintenue + ACCENT / FILL | Flag d'accent / de fill. | Voir ACCENT et FILL ci-dessus |
 
+**Une touche noire maintenue (touche de track 1 à 8)**
+
+| Touches | Ce qu'elles font | Où |
+|---|---|---|
+| Touche noire 1 à 8 maintenue + knob 4 | **ALTER** : une petite modification du son de cette track (le bouton dit ALTR au lieu de RNDM ; séquenceur arrêté, vous l'entendez). | Seulement SEL (PITCH MOD) |
+| Touche noire 8 maintenue + knob 4 | **ALTER ALL** : une petite modification des 8 sons (silencieuse). | Seulement GLO > VELOCITY |
+
 **Transport et divers**
 
 | Touches | Ce qu'elles font | Où |
 |---|---|---|
 | REC + PLAY, puis touches et knobs | Enregistrement en direct : les touches noires 1 à 8 écrivent des trigs, les knobs écrivent de l'automation. | Pas sur PERFORM ni sur la page pattern |
+| PLAY, deux fois vite | Tous les sons qui résonnent encore s'éteignent, le séquenceur s'arrête (SOUNDS STOPPED). | Toutes les pages |
+| ACCENT + SELECT (tourner) | Le curseur du morph de son A / B, par pas fins (1 valeur par cran, plus vite si tu tournes vite). Sur PERFORM et sur la page pattern SELECT seul le déplace par grands pas (4 valeurs par cran, jusqu'à 12 si tu tournes vite) et le son glisse entre eux. | Toutes les pages |
 | OCT- / OCT+ | La hauteur de la track sélectionnée une octave plus bas / plus haut. Dans une question : NO / YES. Sur ARP : l'octave du clavier. Sur l'écran SONG : OCT- supprime la ligne, OCT+ ajoute une ligne. | Toutes les pages |
 | Un bouton maintenu seul (environ une seconde) | Une carte dit ce que fait le bouton sur cette page, combinaisons comprises. | Tous les boutons sauf FX et HOME |
 
@@ -442,6 +464,9 @@ Toutes les combinaisons de boutons et de touches, groupées par le bouton que vo
 - **Steps.** Choisissez une track, appuyez sur une touche blanche pour poser un step, appuyez encore pour l'enlever. **Accent** (fort) et **fill** (la track joue quatre fois pendant ce step) : maintenez la touche blanche et appuyez sur ACCENT et / ou FILL (encore une fois = flag retiré), ou maintenez d'abord ACCENT / FILL et appuyez sur des touches blanches.
 - **Patterns.** {r:FUNC + touche blanche} change de pattern. {r:FUNC + ACCENT} copie, {r:FUNC + FILL} colle (maintenez FILL et appuyez sur une touche blanche pour coller à cet emplacement), {r:FUNC + PLAY} efface. Coller le pattern demande **PASTE PATTERN ?** (OCT+ = oui, OCT- = non) et effacer demande CLEAR PATTERN ?. Avec en plus une touche noire 1 à 8 maintenue, ils copient, collent et effacent cette track seulement ; coller le son d'une track ou une page, coller avec FILL et une touche blanche, et le mode copier-coller à la volée collent aussitôt, sans question.
 - **Copier-coller à la volée.** Après {r:FUNC + ACCENT}, tout l'écran dit **PRESS PATTERN TO PASTE** et **PRESS SEQ TO EXIT** en grandes lettres bleues. Toutes les touches de pattern clignotent (un pattern avec des notes clignote fort, un pattern VIDE clignote plus doucement, celui qui est copié reste allumé) et le bouton **SEQ** clignote aussi. Appuyez sur une touche de pattern et la copie s'y colle, ce pattern devient l'actuel et le mode se termine. Pour coller à plusieurs endroits, **touchez FUNC seul** avant de choisir : le mode reste et le pattern actuel ne change pas. Pour quitter le mode, appuyez sur **SEQ** : cela ouvre la **page du séquenceur**, pas la page pattern (l'appui suivant sur SEQ redevient normal). N'importe quel autre bouton quitte aussi, tout comme {r:FUNC + ACCENT} de nouveau (l'écran dit COPY MODE OFF). Maintenir {r:FUNC + ACCENT} et appuyer sur une touche blanche = ce pattern est la copie. Pas disponible sur PERFORM ni sur la page pattern, où FUNC est le mode MUTE.
+- **Morph de son A / B.** Un curseur fait passer toutes les tracks de leur son A à leur son B (SELECT sur PERFORM et sur la page des patterns, ACCENT + SELECT ailleurs) ; chaque track peut être verrouillée sur A ou sur B sur la page NOISE FILTER, knob 4. Voir *Morph de son A / B et verrouillage*.
+- **Arrêter les sons.** Appuyez deux fois vite sur PLAY (en moins d'une demi-seconde) et tous les sons qui résonnent encore s'éteignent d'un coup et le séquenceur s'arrête (SOUNDS STOPPED). Cela vous évite un son long et fort.
+- **Alter.** Une petite modification d'un son : sur SEL maintenez une touche de track (touches noires 1 à 8) et tournez le knob 4, ou sur GLO > VELOCITY maintenez la touche noire 8 et tournez le knob 4 pour altérer les huit tracks.
 - **Mute et solo.** {r:FUNC + touche noire 1 à 8} met en mute (encore = unmute). {o:FILL + touche noire 1 à 8} met cette track en solo (une autre touche déplace le solo, la même touche le termine). Les solos ne sont pas enregistrés et se terminent au chargement d'un preset. Pas sur ARP.
 - **P-locks et chance.** Maintenez une touche blanche et tournez un knob sur une page de voix : ce step reçoit sa propre valeur, tous les autres steps gardent le son. Pendant la lecture, vous l'entendez la prochaine fois que le step revient. Pour en retirer un : maintenez le step, maintenez SAVE, tournez le même knob. Une track garde 3 knobs verrouillés par pattern (l'écran dit MAX 3 PER TRACK, MOTION FULL quand il n'y a plus de place). Maintenez un step et tournez SELECT : sa chance, en descendant de 100 % par pas de 5 %, puis 1:2, 2:2, 1:3 ... 8:8. Pendant que vous tournez, la chance occupe tout l'écran (TRIG % et le step), en grand, pour la lire d'un coup d'œil.
 - **Chaînes.** Un pattern peut avoir le flag de passer au suivant quand il se termine (après le pattern 8 vient le 1). Un flag ne compte que sur un pattern qui a des notes. Un preset avec des chaînes se charge en jouant à travers elles (SONG ON) ; le knob 1 de la page pattern de SEQ l'éteint et le pattern boucle.
@@ -455,7 +480,9 @@ Un **pattern** est une boucle du séquenceur : jusqu'à 64 steps pour chacune de
 
 **Changer de pattern.** Pendant que la musique joue, le nouveau pattern démarre à la fin de la mesure, donc la musique ne se coupe jamais. Sur PERFORM et sur la page des patterns, les touches blanches choisissent le pattern suivant sans FUNC. En song mode c'est la song qui décide et ces touches ne font rien.
 
-**Copier, coller, effacer.** {r:FUNC + ACCENT} copie le pattern où vous êtes, {r:FUNC + FILL} colle la copie dedans (il demande d'abord), {r:FUNC + PLAY} l'efface (il demande d'abord). Avec une touche noire 1 à 8 maintenue en plus, les mêmes trois gestes valent pour cette track seulement.
+**Copier, coller, effacer.** {r:FUNC + ACCENT} copie le pattern où vous êtes, {r:FUNC + FILL} colle la copie dedans (il demande d'abord), {r:FUNC + PLAY} l'efface (il demande d'abord) ; maintenez {r:FUNC + PLAY} 1 seconde et il demande CLEAR ALL PATTERNS ? (après YES le séquenceur va au pattern 1). Avec une touche noire 1 à 8 maintenue en plus, les mêmes trois gestes valent pour cette track seulement.
+
+**Copier une track d'un pattern.** Maintenez {r:FUNC + ACCENT}, maintenez une touche de track (touches noires 1 à 8) et appuyez sur une touche blanche (un pattern) : cette track de ce pattern est copiée (l'écran dit, par exemple, T3 P5 COPIED) et le mode copier-coller démarre comme pour un pattern entier. Une touche blanche colle ensuite seulement cette track (steps, accents, fills, décalages en retard, notes, mouvement et chance) dans ce pattern ; les autres tracks du pattern restent.
 
 **Copier-coller à la volée.** {r:FUNC + ACCENT} lance aussi le mode copier-coller : toutes les touches de pattern clignotent et l'écran dit PRESS PATTERN TO PASTE. Appuyez sur une touche de pattern et la copie y arrive tout de suite, sans question. Pour coller dans plusieurs patterns, touchez FUNC seul avant de choisir ; SEQ quitte le mode. Cela marche pendant que la song joue.
 
@@ -473,8 +500,138 @@ Un **pattern** est une boucle du séquenceur : jusqu'à 64 steps pour chacune de
 | {r:FUNC + ACCENT}, toucher FUNC, touches de pattern | coller à plusieurs endroits (SEQ = quitter) |
 | {r:FUNC + ACCENT} maintenu + touche blanche | ce pattern est la copie |
 | {r:FUNC + PLAY} | effacer (OCT+ = oui) |
+| {r:FUNC + PLAY} maintenu 1 s | effacer TOUS les patterns (OCT+ = oui) |
+| {r:FUNC + ACCENT} maintenu + touche noire 1-8 maintenue + touche blanche | copie cette track de ce pattern (puis les touches blanches la collent) |
 | {r:FUNC + touche noire 1-8} maintenue + ACCENT / FILL / PLAY | cette track : copie le son / colle / efface le pattern |
 | Touche blanche (PERFORM, page des patterns) | pattern suivant |
+
+### Morph de son A / B et verrouillage
+
+Chaque track garde **deux sons, A et B**, et un seul curseur fait passer les huit tracks de l'un à l'autre : à l'extrémité gauche vous entendez A, à l'extrémité droite vous entendez B, et entre les deux un fondu doux.
+
+**Le curseur.** Sur la page PERFORM et sur la page des patterns (SEQ, 2e appui) tournez le knob SELECT. Sur toutes les autres pages maintenez ACCENT et tournez SELECT. La page PERFORM l'affiche aussi comme le curseur SOUND MORPH sous le numéro du pattern. Sur les autres pages la ligne du haut montre le curseur et la batterie ; maintenez FUNC pour voir le pattern, la banque et la track.
+
+**La barre A / B.** Dans le header le curseur est une barre épaisse qui part toujours du milieu : le remplissage bleu va du milieu vers la gauche (plus de A) ou vers la droite (plus de B), un repère montre où il s'arrête, et un grand A et un grand B se tiennent de chaque côté (le côté qui sonne est la lettre claire). Pendant que le séquenceur joue la barre pulse avec le tempo. Elle suit la vitesse à laquelle vous tournez : tourné lentement elle avance de 1 valeur par cran (réglage fin), tourné vite elle accélère, et vous traversez toute la barre en quelques crans.
+
+**Faites votre son B.** Mettez le curseur à l'extrémité droite et éditez. Si le curseur est sur l'un des deux sons, vous changez ce son. Ailleurs, le plus ancien des deux sons se déplace là où est le curseur, et les autres knobs de la track gardent ce que vous entendez, donc rien ne saute. LEVEL, PAN et les SENDS ne sont pas fondus, et un réglage à choix (une forme d'onde, par exemple) bascule à la moitié.
+
+**Verrouiller une track.** Sur la page NOISE FILTER (bouton LFO) le knob 4 est le verrou de la track sélectionnée : tournez à droite pour OPEN, puis A, puis B (tournez à gauche pour revenir ; ENV maintenu + tourner = OPEN). Une track verrouillée ignore le curseur et joue son propre A ou son propre B, et ce que vous éditez va à ce son seulement. Les autres tracks continuent de suivre le curseur. Le verrou est enregistré avec chaque pattern, donc changer de pattern amène aussitôt les verrous du nouveau pattern. Effacer un pattern efface ses verrous.
+
+**Sauvegarde.** Les deux sons sont enregistrés avec le projet, l'autosave, les backups et chaque preset SAVE AS. Les verrous ne font pas partie d'un preset SAVE AS. Les anciens projets et presets se chargent comme ils étaient.
+
+### Mode d'enregistrement et séquenceur
+
+Il y a deux façons de mettre des notes dans un pattern : la **saisie par steps** (vous posez les steps un par un, la musique peut être arrêtée ou en lecture) et l'**enregistrement en direct** (vous jouez les touches et tournez les knobs pendant que le pattern tourne). Cette partie est le step sequencer. L'enregistrement en direct suit plus bas.
+
+#### Le step sequencer
+
+Le séquenceur a 16 patterns par projet, plus une seconde banque de 16 (patterns 17 à 32, en bêta : {r:FUNC + SELECT} change de banque, la barre du haut dit PATTERN BANK 1 / 2 ; un projet enregistré ne garde encore que les patterns 1-16). Chaque pattern a 8 tracks, et chaque track a jusqu'à 64 steps. Les touches blanches 1 à 16 sont les 16 steps de la page que vous voyez ; les touches noires 1 à 8 sont les tracks.
+
+| Vous voulez | Vous faites |
+|---|---|
+| Choisir une track | Touche noire 1 à 8 (elle joue aussi la track). Sur la page SEQ SELECT choisit aussi la track (1 à 8, puis AC = l'accent global). Sur la page ARP SELECT choisit la voix. |
+| Poser ou enlever un step | Touche blanche. |
+| Rendre un step fort (**accent**) | Maintenez la touche blanche et appuyez sur ACCENT (encore = désactivé). Ou maintenez d'abord ACCENT, puis appuyez sur des touches blanches. Accent = bleu foncé. |
+| Faire d'un step un **fill** | Maintenez la touche blanche et appuyez sur FILL (encore = désactivé). Ou maintenez d'abord FILL, puis appuyez sur des touches blanches. Fill = jaune, accent et fill ensemble = vert (rouge en Grigiotonic). Un step avec fill joue plusieurs fois dans son step ; GLO > FILL RATE dit combien (2x, 4x ou 8x ; quatre fois si vous ne changez pas). |
+| Donner une **chance** à un step | Maintenez la touche blanche et tournez SELECT : de 100 % en descendant par pas de 5 %, puis 1:2, 2:2, 1:3 ... 8:8. |
+| Donner à un step sa propre valeur de son (**p-lock**) | Maintenez la touche blanche et tournez un knob sur une page de son. Voir Enregistrement en direct plus bas pour l'explication complète. |
+| Changer la longueur du pattern | Page SEQ, knob 1 = FIXED LEN (8, 16, 32 ou 64 steps), knob 3 = FREE LEN (toute longueur de 1 à 64). |
+| Voir les autres steps | ALGORITHM tourne les pages de steps (1-16, 17-32 ...). La page s'affiche en grand sur le troisième knob un instant. Avec AUTOSCROLL activé la page suit le step qui joue (ALGORITHM ne fait alors rien). Une page que le pattern n'a pas n'est jamais montrée. |
+| Faire swinguer le groove | Page SEQ, knob 4 = SWING (0 = droit, 100 = un gros shuffle). Le swing est global par défaut : une seule valeur pour tous les patterns (mettez le réglage GLO SWING sur PER PATTERN pour donner à chaque pattern le sien). GLOBAL > SWING est le même contrôle. |
+| Changer la longueur du step | GLO > QUANTIZATION : la grille du pattern, de 1/8 à 1/32. Une grille plus fine veut dire des steps plus courts. |
+| Changer de pattern | {r:FUNC + touche blanche 1 à 16} : pendant la lecture il change à la fin de la mesure. |
+| Copier, coller, effacer | {r:FUNC + ACCENT} copie, {r:FUNC + FILL} colle, {r:FUNC + PLAY} efface. Avec en plus une touche noire maintenue, cette track seulement. Voir le chapitre 4, Les patterns. |
+| Jouer une track comme un clavier | La page ARP : chaque touche joue la voix sélectionnée. Avec REC + PLAY les touches enregistrent le coup et sa note (voir Enregistrement en direct). |
+
+Sur les touches allumées : les touches blanches montrent les steps de la track sélectionnée et le step qui joue s'inverse ; les lumières sont expliquées à la fin du chapitre 4.
+
+#### Enregistrement en direct
+
+L'enregistrement en direct écrit ce que vous jouez pendant que le pattern tourne : les trigs des touches noires et les mouvements des knobs.
+
+1. Appuyez sur **REC**. L'écran dit RECORD ON: KEYS + KNOBS (REC encore : RECORD OFF).
+2. Appuyez sur **PLAY**. Rien n'est écrit tant que le séquenceur est arrêté. {r:FUNC + REC} pendant la lecture active l'enregistrement tout de suite.
+3. Jouez. Chaque touche noire 1 à 8 écrit un trig de sa track, et chaque knob de son que vous tournez est enregistré comme automation, dans le pattern qui joue. Cela marche sur toutes les pages sauf PERFORM et la page des patterns, où les touches noires sont des boutons de mute.
+
+L'enregistrement ne fait qu'ajouter : un trig que vous jouez est posé, mais aucun trig existant n'est enlevé. Pour enlever des steps, appuyez sur leurs touches blanches ; {r:FUNC + PLAY} efface le pattern.
+
+**Quantized et unquantized.** {r:FUNC + REC} passe de l'un à l'autre (l'écran dit QUANTIZED REC ou UNQUANTIZED REC).
+
+| | QUANTIZED REC (défaut) | UNQUANTIZED REC |
+|---|---|---|
+| Où va le trig | Sur le step le plus proche : si vous frappez à moins d'un demi-step avant le suivant, il va sur le step suivant. La longueur du step est GLO > QUANTIZATION. | Sur le step qui joue quand vous frappez. |
+| Timing | Exactement sur le step. | Le step reste sur la grille, mais il se souvient de combien de retard vous aviez dans le step, et le joue avec ce retard. Un coup en retard de moins d'environ 1,5 % d'un step reste sur la grille. Jusqu'à 96 coups de ce genre sont retenus. |
+| Lumière REC | Fixe à l'arrêt, clignotante au tempo pendant la lecture. | Deux clignotements rapides puis un lent, en boucle. |
+
+**Accents.** Maintenez ENV et frappez une touche noire : ce step est enregistré avec un accent. (La touche joue aussi fort.)
+
+**La page ARP.** Chaque touche joue la voix sélectionnée à une hauteur (les touches de do sont le pitch propre de la voix), et la note dure tant que vous tenez la touche (elle s'éteint en 25 ms quand vous la lâchez ; un son ne peut pas résonner plus longtemps que son propre decay). Avec REC + PLAY la touche enregistre le trig et sa note (NOTE +3 s'affiche à l'écran), mais pas la durée : le step joue avec la longueur propre du son. Les notes sont gardées pour les patterns 1 à 16, une note par track par step.
+
+**Automation : enregistrer un knob.** Tournez un knob de son d'une page de voix pendant que vous enregistrez et jouez :
+
+- Les steps sur lesquels vous le tournez reçoivent sa valeur. Une pause de jusqu'à 4 steps entre deux steps écrits est remplie par une ligne droite, donc un balayage lent n'a pas de trous. Les steps que vous n'avez pas touchés gardent ce qu'ils avaient.
+- Pendant que vous tournez, vous entendez le knob. Au tour suivant vous entendez les valeurs enregistrées ; le knob bouge entre les steps en douceur.
+- Si vous tournez le knob pendant la lecture mais sans enregistrer, votre valeur gagne pour un passage et l'enregistrement reste.
+- **Limite : 3 knobs par track dans chaque pattern.** L'écran dit MAX 3 PER TRACK quand vous en tournez un quatrième. MOTION FULL veut dire que tout le projet n'a plus de place pour davantage. La chance d'un step ne compte pas dans les 3.
+
+**Automation ou p-lock ?** C'est la même chose, gardée au même endroit, et ils partagent les mêmes 3 knobs par track et par pattern. Un **p-lock** est un seul step : maintenez une touche blanche et tournez un knob (en lecture ou à l'arrêt), et seul ce step reçoit la valeur. L'**automation** est un mouvement enregistré sur plusieurs steps.
+
+| Vous voulez | Vous faites |
+|---|---|
+| Enregistrement activé, puis jouer | REC, puis PLAY |
+| Enregistrement activé pendant la lecture | {r:FUNC + REC} |
+| Quantized / unquantized | {r:FUNC + REC} encore |
+| Enregistrer un trig | Touche noire 1 à 8 (ARP : n'importe quelle touche, avec sa note) |
+| Enregistrer un accent | Maintenez ENV, touche noire |
+| Enregistrer un knob | Tournez un knob de son |
+| P-lock d'un step | Maintenez la touche blanche, tournez un knob |
+| Oublier les mouvements enregistrés et les verrous d'un knob dans ce pattern | SAVE maintenu, tournez ce knob |
+| Retirer le verrou d'un knob sur un step | Maintenez le step, maintenez SAVE, tournez le même knob |
+| Supprimer les p-locks et les mouvements enregistrés de la track sélectionnée dans le pattern qui joue | {r:FUNC + EDIT}, touché seul (il demande) |
+| Mettre la chance d'un step | Maintenez la touche blanche, tournez SELECT |
+
+### Song mode
+
+Le song mode joue vos patterns dans un ordre choisi, une mesure après l'autre. Une song est une liste de **mesures** : chaque mesure dit quel pattern joue et combien de fois (x1 à x16, ou LOOP). Une song a jusqu'à 192 mesures et est enregistrée avec le projet (elle utilise la mémoire du projet, voir GLO > MEMORY).
+
+#### Entrer et quitter le song mode
+
+| Vous voulez | Vous faites |
+|---|---|
+| Entrer en song mode | **Arrêtez** d'abord la musique (sinon l'écran dit STOP FIRST). {r:FUNC + SEQ}, puis **OCT+** pour confirmer (OCT- ou HOME annule). |
+| ... quand la song a déjà des mesures | L'écran SONG s'ouvre et la song démarre à la mesure 1. |
+| ... quand il n'y a pas encore de song | L'**écran PATTERNS** s'ouvre : les touches blanches 1 à 16 ajoutent des patterns à la song, l'un après l'autre (le même pattern autant de fois que vous voulez). OCT- enlève le dernier (s'il n'en reste aucun : annule). **OCT+** fait la song : une mesure par pattern, et vous êtes sur l'écran SONG. Puis PLAY. |
+| Quitter le song mode | {r:FUNC + SEQ} encore, **OCT+** pour confirmer (EXIT SONG MODE ?). La musique s'arrête et vous revenez sur les patterns. |
+| Supprimer toute la song | {r:FUNC + ARP}, OCT+ = oui (DELETE SONG ?). Le song mode se termine. Sans song l'écran dit NO SONG YET. |
+
+#### L'écran SONG : éditer la song
+
+L'écran SONG montre cinq mesures à la fois, une ligne par mesure : le numéro de la mesure, le pattern (P1, P2 ...) et la répétition (x2 ... ou LOOP). La ligne après la dernière mesure dit END. Il a une seule page de knobs :
+
+| Knob | Ce qu'il fait |
+|---|---|
+| **1 BAR** | Déplace le curseur sur une mesure. |
+| **2 PATTERN** | Le pattern de la mesure sous le curseur (une mesure sur END devient une nouvelle mesure). |
+| **3 REPEAT** | Combien de fois la mesure joue : x1 à x16, puis **LOOP** : la mesure joue encore et encore jusqu'à l'arrêt, et la song ne passe jamais à la mesure suivante. |
+| **ALGORITHM** (tourner) | Déplace le curseur sur une mesure, comme le knob 1 (il s'arrête à la mesure 1 et à END, il ne fait pas le tour). |
+
+| Vous voulez | Vous faites |
+|---|---|
+| Écrire un pattern dans la mesure | Touche blanche 1 à 16 = pattern 1 à 16 dans chaque track de la mesure sous le curseur, et le curseur passe à la mesure suivante. Sur la ligne END elle ajoute une mesure. Vous pouvez donc écrire toute une song en appuyant sur des touches blanches. |
+| Supprimer une mesure | Appuyez sur **OCT-**, ou appuyez sur **FILL** et relâchez : la mesure sous le curseur est supprimée aussitôt (sans question). La dernière mesure supprimée = la song est supprimée et le song mode se termine. |
+| Ajouter une mesure | **OCT+** : une nouvelle ligne juste après le curseur, avec les mêmes patterns que la ligne qui la précède (une ligne LOOP est copiée comme une ligne simple), et le curseur se place dessus. Sur la ligne END elle ajoute une ligne à la fin. Une song pleine (192 mesures) dit SONG FULL. Sur cet écran OCT- / OCT+ ne changent pas l'octave. |
+| Voir quels patterns sont remplis | Les 16 touches blanches montrent les patterns : **allumée** = le pattern a des notes, **éteinte** = vide, et le pattern de la mesure sous le curseur **clignote**. |
+| Écouter un pattern | Les touches noires 1 à 8 jouent leur track (et enregistrent avec REC + PLAY, comme sur HOME). Elles n'éditent pas la song. |
+| Revenir à l'écran SONG depuis une autre page | {o:FILL + SEQ}. (Hors du song mode : NOT IN SONG MODE.) |
+| Changer de pattern pendant que la song joue | Impossible : en song mode c'est la song qui décide ({r:FUNC + touche blanche} ne fait rien, ni les touches blanches sur PERFORM, la page des patterns et le mixer GLO). Éditez plutôt la mesure. |
+
+#### Jouer la song
+
+- **PLAY** démarre à la mesure sous le curseur (à la mesure 1 si le curseur est sur END). Une mesure avec répétition joue autant de fois. Après la dernière mesure la song reprend à la mesure 1. Pendant la lecture, la barre du haut montre le numéro de la mesure.
+- **SONG ON / OFF.** Sur la page des patterns (SEQ, 2e appui) le knob 1 est SONG ON / OFF. OFF suspend l'avance : la mesure qui joue boucle. ON : la song avance.
+- **PERFORM en song mode** (HOME, 2e appui) : le grand numéro est le pattern qui joue maintenant, et une boîte violette qui clignote dit **PATTERN n** : le pattern que la song joue à la fin de cette mesure (la mesure suivante ; la même mesure encore avec une répétition, LOOP ou SONG OFF ; la mesure 1 après la dernière mesure). La boîte ne s'affiche que lorsque ce pattern est différent de celui qui joue, et pas à l'arrêt ni pendant l'enregistrement. Les touches blanches n'y font rien.
+- Les patterns dans les mesures jouent tels quels : pages de steps, longueurs, p-locks et automation de chaque pattern s'entendent. Copier et coller des patterns marche pendant que la song joue (voir Copier-coller à la volée).
+- L'écran SONG ne zoome jamais les knobs (GLO > ZOOM KNOB).
 
 #### Aide-mémoire du mode song
 
@@ -489,7 +646,7 @@ Un **pattern** est une boucle du séquenceur : jusqu'à 64 steps pour chacune de
 
 ## 5. Presets et sauvegarde
 
-**Les presets fonctionnent dans les deux sens.** Le FM-1 charge des presets `.mtpreset` de **Patternarium** et de **Microtonic**, et les presets que vous faites sur le FM1 TONIC peuvent être exportés en `.mtpreset` et utilisés dans le **Microtonic VST**. C'est testé : les presets exportés s'ouvrent et jouent dans Microtonic. Le son est très, très proche de l'original, pas identique. L'import et l'export se font sur la page web (la page de sauvegarde : « Restore my presets » et « Export my presets as .mtpreset »). Les slots 1 à 8 ne peuvent pas être exportés. Ce que FM1 TONIC a ajouté (notes ARP, coups en retard, cuts et sends de track, compresseur, reverb, delay, mute) n'a pas de place dans un `.mtpreset` et est laissé de côté.
+**Les presets fonctionnent dans les deux sens.** Le FM-1 charge des presets `.mtpreset` de **Patternarium** et de **Microtonic**, et les presets que vous faites sur le FM1 TONIC peuvent être exportés en `.mtpreset` et utilisés dans le **Microtonic VST**. C'est testé : les presets exportés s'ouvrent et jouent dans Microtonic. Le son est très, très proche de l'original, pas identique. L'import et l'export se font sur la page web (la page de sauvegarde : « Restore my presets » et « Export my presets as .mtpreset »). La song et les notes d'une place ne font pas partie d'un `.mtpreset`. Ce que FM1 TONIC a ajouté (notes ARP, coups en retard, cuts et sends de track, compresseur, reverb, delay, mute) n'a pas de place dans un `.mtpreset` et est laissé de côté.
 
 Tournez **PRESETS** parmi les 30 emplacements : 01 et 02 sont des presets de démonstration, 03 à 30 sont les vôtres (un emplacement vide se charge avec des sons et sans pattern : 03 à 08 ont leurs propres sons, 09 sonne comme 01, 10 comme 02, et ainsi de suite en rotation). Une question est posée d'abord : OCT+ le charge, OCT- garde votre son. Le chargement est refusé pendant la lecture.
 
@@ -498,7 +655,7 @@ Tournez **PRESETS** parmi les 30 emplacements : 01 et 02 sont des presets de dé
 - **SAVE** montre UN seul écran, SAVE HERE ? : le numéro de l'emplacement et le nom du projet. **SELECT** choisit un autre emplacement (1 à 30 ; l'ambre montre qui serait remplacé, ou EMPTY PLACE). **ALGORITHM** fait un autre nom inventé (avec NAME PROJECTS sur MANUAL il ouvre l'éditeur de lettres). **OCT+** sauvegarde, **OCT-** annule, HOME quitte. Si rien n'a été chargé depuis l'allumage, SAVE commence au premier emplacement vide avec un nom inventé.
 - {r:FUNC + SAVE} sauvegarde rapidement dans l'emplacement chargé sans demander de slot, aussi pendant la lecture. Un emplacement vide se sauvegarde aussitôt comme UNTITLED 01, 02 ... ; un emplacement plein demande OVERWRITE SLOT ? (OCT+ oui).
 - {r:FUNC + HOME} renomme le projet chargé (ALGORITHM = un autre nom, OCT+ sauvegarde, OCT- ou HOME annule). Avec NAME PROJECTS sur MANUAL (réglages GLO), l'écran de nom devient un éditeur de lettres : le knob 4 fait défiler les caractères, OCT+ (l'écran dit OK) prend la lettre, OCT- efface la dernière, puis appuyez sur SAVE (8 lettres au maximum ; l'écran montre PRESS SAVE et TURN KNOB 4 en grosses lettres).
-- **Ce qui est enregistré.** Avec AUTOSAVE sur ON, votre projet de travail est sauvegardé automatiquement 4 secondes après que vous avez cessé de toucher, sauf le compresseur, le reverb et le delay : ceux-là ne sont conservés que par SAVE, dans le preset. PERFORM repart toujours propre à l'allumage (D/W 0 %, low cut master 20 Hz, ALL FX activé). AUTOSAVE est sur OFF d'usine : appuyez sur SAVE (ou FUNC + SAVE) pour conserver votre travail. Les settings sont tout de même conservés d'eux-mêmes. Mettez AUTOSAVE sur ON dans GLO > SETTINGS si vous voulez que le projet se sauvegarde tout seul. Settings d'usine : clock out et notes out off, canal MIDI Tonic 10, canal MIDI remote off, CC mode off (CC CH BASE 1-8), output LOUD, USB audio follows knob, 4/4 LED on, thème TONIC, zoom knob yes, name projects GENERATE, Tonic Engine ENHANCED, 2nd core ON. Une unité neuve ou un FACTORY RESET les reçoit ; une unité qui contient déjà un projet sauvegardé garde ses propres settings.
+- **Ce qui est enregistré.** Avec AUTOSAVE sur ON, votre projet de travail est sauvegardé automatiquement 4 secondes après que vous avez cessé de toucher, sauf le compresseur, le reverb et le delay : ceux-là ne sont conservés que par SAVE, dans le preset. PERFORM repart toujours propre à l'allumage (D/W 0 %, low cut master 20 Hz, ALL FX activé). AUTOSAVE est sur OFF d'usine : appuyez sur SAVE (ou FUNC + SAVE) pour conserver vos patterns. Les settings sont tout de même conservés d'eux-mêmes, et le son, les deux sons A / B et le curseur aussi (un instant après que vous les changez), donc une coupure de courant ne les perd pas : seuls les patterns attendent SAVE. Mettez AUTOSAVE sur ON dans GLO > SETTINGS si vous voulez que le projet se sauvegarde tout seul. Settings d'usine : clock out et notes out off, canal MIDI Tonic 10, canal MIDI remote off, CC mode off (CC CH BASE 1-8), output LOUD, USB audio follows knob, 4/4 LED on, thème GRIGIOTONIC (gris ; TONIC est le bleu foncé), zoom knob yes, name projects GENERATE, Tonic Engine ENHANCED, 2nd core ON. Une unité neuve ou un FACTORY RESET les reçoit ; une unité qui contient déjà un projet sauvegardé garde ses propres settings.
 
 **Sauvegarde, restauration et effacement (page web).** *Back up my presets* télécharge un zip avec un fichier par emplacement, de `01_nom.tnp` à `30_nom.tnp` ; le morceau, les mouvements de knobs enregistrés et les notes ARP d'un emplacement sont dans le même fichier : un emplacement est toujours un fichier. *Restore my presets* prend ce zip, des fichiers `.tnp` seuls ou des fichiers `.mtpreset` et écrit chacun dans l'emplacement de son nom de fichier (ou dans le premier emplacement vide) ; un fichier sans partie morceau efface aussi l'ancien morceau et les anciennes notes de cet emplacement. Les numéros 31 à 40 des anciennes sauvegardes sont ignorés avec un message. *Clear all places* vide les emplacements 1 à 30 et ne marche qu'après le téléchargement d'une sauvegarde. Appuyez d'abord sur STOP sur le FM-1 : il refuse pendant la lecture.
 
@@ -517,7 +674,7 @@ Tournez **PRESETS** parmi les 30 emplacements : 01 et 02 sont des presets de dé
 
 ## 6. Lumières, MIDI et USB
 
-- **Lumières.** PLAY s'allume tous les 4 steps (rouge pendant l'enregistrement). REC : éteint quand on n'enregistre pas ; fixe à l'arrêt (quantized) et clignotant au rythme du tempo pendant la lecture ; deux clignotements rapides et un lent pour unquantized. Le bouton de la page en cours est allumé. Les touches blanches montrent les steps de la track sélectionnée (le step en cours s'inverse) ; 1, 5, 9 et 13 peuvent briller faiblement (GLO > 4/4 LED). Touches noires 1 à 8 : la track sélectionnée est vive (elle clignote si elle est en mute), les tracks qui ont des notes sont faibles, et pendant la lecture la touche d'une track clignote à chacun de ses coups (pas sur ARP, PERFORM, la page des patterns ni le mixer GLO, où les touches noires montrent mute et solo et restent fixes). Avec FUNC maintenu, les touches montrent quels patterns et quelles tracks ont des notes ; la touche du pattern en cours clignote lentement, celle d'une track en mute plus vite et celle d'une track en solo le plus vite (à l'horloge, donc régulier quoi que fasse l'écran). Sur l'écran SONG les touches blanches montrent les patterns (allumée = a des notes, éteinte = vide).
+- **Lumières.** PLAY s'allume tous les 4 steps (rouge pendant l'enregistrement). REC : éteint quand on n'enregistre pas ; fixe à l'arrêt (quantized) et clignotant au rythme du tempo pendant la lecture ; deux clignotements rapides et un lent pour unquantized. Le bouton de la page en cours est allumé. Les touches blanches montrent les steps de la track sélectionnée (le step en cours s'inverse) ; 1, 5, 9 et 13 peuvent briller faiblement (GLO > 4/4 LED). Touches noires 1 à 8 : la track sélectionnée est vive (elle clignote si elle est en mute), les tracks qui ont des notes sont faibles, et pendant la lecture la touche d'une track clignote à chacun de ses coups (pas sur ARP, PERFORM, la page des patterns ni le mixer GLO, où les touches noires montrent mute et solo et restent fixes). Avec FUNC maintenu, les touches montrent quels patterns et quelles tracks ont des notes ; la touche du pattern en cours clignote lentement, celle d'une track en mute plus vite et celle d'une track en solo le plus vite (à l'horloge, donc régulier quoi que fasse l'écran). Sur l'écran SONG les touches blanches montrent les patterns (voir Song mode).
 - **Batterie.** Le coin en haut à droite de l'écran montre la batterie en trois niveaux : 3 segments verts = pleine, 2 ambre, 1 = un segment rouge qui clignote (presque vide) ; 3 segments bleus = alimentée par USB. Le niveau baisse tout de suite et ne remonte qu'après être resté plus haut 3 secondes. Quand il tombe au niveau 1, un message plein écran **LOW BATTERY (PLUG YOUR DEVICE)** apparaît : branchez l'alimentation, ou appuyez sur **HOME** pour le fermer. La musique continue dessous, et tant que vous n'appuyez pas sur HOME, les touches, boutons et knobs ne sont pas entendus. Il ne revient qu'après que la batterie a été de nouveau plus haute (ou sur USB) puis retombe au niveau 1.
 - **MIDI.** Par USB ou par le TRS MIDI IN, le canal 10 par défaut joue les voix avec les notes de batterie General MIDI dans l'ordre des voix : 36, 38, 41, 45, 50, 37, 39, 42, 46, 49, 51 (velocity = volume). Une clock entrante est suivie ; Start, Stop et Continue commandent le pattern. Réglages GLO : TONIC MIDI CH (ou OFF), REMOTE MIDI CH (ou OFF, voir plus bas), CC MODE et CC CH BASE (control changes, voir plus bas), CLOCK OUT (clock et start / stop), NOTES OUT (le pattern en notes).
 - **Remote panel.** GLO > REMOTE MIDI CH (OFF par défaut) fait jouer à un second canal MIDI les touches propres du FM-1. Les 27 touches du panneau sont les 27 notes de fa 3 à sol 5 (notes MIDI 53 à 79, do central = 60), disposées comme un clavier de piano : la première touche, F3, est la note 53, la dernière, G5, la note 79. Une note on appuie sur la touche, une note off la relâche, donc une note longue maintient la touche enfoncée. Tout ce que fait une touche sur le panneau fonctionne de la même façon : les touches noires 1 à 8 sélectionnent ou mettent en mute les tracks, les touches blanches 1 à 16 sont les steps ou les patterns, et les touches noires 9, 10 et 11 sont ACCENT (note 73), FILL (note 75) et FUNC (note 78). Un accord peut arriver dans n'importe quel ordre de notes : ACCENT, FILL et FUNC sont toujours appliqués en premier, donc FUNC + ACCENT + une touche blanche fonctionne quand les trois notes arrivent ensemble. All Notes Off (controller 123) relâche toutes les touches. Les notes du canal remote ne jouent pas les voix ; donnez-lui un canal différent de TONIC MIDI CH. Les notes hors de 53 à 79 sont ignorées.
@@ -556,7 +713,9 @@ Les notes jouent toujours les voix sur TONIC MIDI CH et le remote panel garde so
 | 28 | NOISE FILTER Q | 109 | VELOCITY PITCH MOD |
 | 110 | LOW CUT | 112 | REVERB SEND |
 | 111 | HIGH CUT | 113 | DELAY SEND |
-| 114 | CHORUS SEND | | |
+| 114 | CHORUS SEND | 115 | A / B SLIDER (tout le kit) |
+
+CC 115 est le curseur du morph de son A / B (0 = A, 127 = B). C'est un seul curseur pour les huit tracks, donc il marche sur n'importe quelle track ou n'importe quel canal que le mode CC accepte, et le son glisse vers le nouveau point : un contrôleur à pas ne fait pas de bruit d'escalier.
 
 ### Connecter un Digitakt ou un Digitone
 

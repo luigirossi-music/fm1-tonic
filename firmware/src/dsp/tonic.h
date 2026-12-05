@@ -40,6 +40,7 @@ typedef struct {
     float    sc_mp, sc_mpk;              /* wip731: the SIDECHAIN page's level meter: the input's power (5 ms average, as the detector) and its highest since the screen last looked */
     int16_t  sc_mttl;                    /* ... blocks the meter still runs for (the screen keeps asking; 0 = the page is not shown, no cost) */
     int16_t  kill[TN_VOICES];           /* wip328: samples of the choke fade still to run (0 = not being choked) */
+    int16_t  kill_n[TN_VOICES];         /* wip903: the length in samples that fade started with (3 ms for a choke, 25 ms for a key let go) */
     uint8_t  snd_cho[TN_VOICES];       /* wip739: each track's own chorus send, 0..127 */
     float    snd_cho_f[TN_VOICES];
     uint8_t  snd_rev[TN_VOICES], snd_dly[TN_VOICES];   /* wip242: each track's own reverb / delay send, 0..127 (pots 22 / 23) */
@@ -57,6 +58,7 @@ void tonic_trigger(tonic_t *t, int voice, int vel);
 void tonic_trigger_note(tonic_t *t, int voice, int vel, int semis);
 /* a new 16-bit value for one parameter (a preset load, a knob) */
 void tonic_set(tonic_t *t, int voice, int i, uint16_t value);
+void tonic_release(tonic_t *t, int voice);           /* wip903: the note-off of the ARP keyboard: the voice fades out in 25 ms (if it still sounds) */
 void tonic_kill_all(tonic_t *t);                     /* wip859: every sounding voice fades out in 10 ms (the double PLAY: a long sound stops) */
 void tonic_set_choke(tonic_t *t, int mask);          /* wip328: the choke group (bits 0..7) */
 void tonic_set_sidechain(tonic_t *t, int input, int intensity, int mask);   /* wip348: the SIDECHAIN: what the input voice sounds like ducks the voices of the mask (the input itself is never ducked); intensity 0 = none */

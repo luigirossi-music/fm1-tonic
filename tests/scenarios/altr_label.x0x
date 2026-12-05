@@ -1,0 +1,23 @@
+# wip899: the RNDM button says ALTR while a track key is held (VEL: key 8; SEL: any track key)
+wait 300
+tap GLO
+wait 300
+shot altr_vel_rndm.png
+key b7 down
+wait 200
+shot altr_vel_altr.png
+key b7 up
+wait 200
+key b2 down
+wait 200
+shot altr_vel_key3_still_rndm.png
+key b2 up
+wait 200
+tap SEL
+wait 300
+shot altr_sel_rndm.png
+key b2 down
+wait 200
+shot altr_sel_altr.png
+key b2 up
+wait 100

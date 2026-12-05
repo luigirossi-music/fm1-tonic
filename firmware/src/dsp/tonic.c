@@ -84,6 +84,7 @@ void tonic_init(tonic_t *t, uint32_t sr)
         t->vgain[v] = TN_TRIM;
         t->active[v] = 0;
         t->kill[v] = 0;
+        t->kill_n[v] = 1;
         po32_synth_voice_init(&t->vc[v], sr, 0, 0, 0.0f);   /* inert */
     }
 }
@@ -127,8 +128,10 @@ void tonic_trigger_note(tonic_t *t, int v, int vel, int semis)
     if (t->choke & (1u << v)) {                           /* wip328: CHOKE: this voice is in the group: the others of it fade out in 3 ms */
         int w, n = (int)(t->sr * 3u / 1000u);
         for (w = 0; w < TN_VOICES; w++)
-            if (w != v && (t->choke & (1u << w)) && t->active[w] && t->kill[w] == 0)
+            if (w != v && (t->choke & (1u << w)) && t->active[w] && t->kill[w] == 0) {
                 t->kill[w] = (int16_t)(n < 1 ? 1 : n);
+                t->kill_n[w] = t->kill[w];
+            }
     }
 }
 
@@ -138,8 +141,21 @@ void tonic_kill_all(tonic_t *t)                          /* wip859: the same fad
 {
     int w, n = (int)(t->sr * 3u / 1000u);
     for (w = 0; w < TN_VOICES; w++)
-        if (t->active[w] && t->kill[w] == 0)
+        if (t->active[w] && t->kill[w] == 0) {
             t->kill[w] = (int16_t)(n < 1 ? 1 : n);
+            t->kill_n[w] = t->kill[w];
+        }
+}
+
+/* wip903: NOTE OFF: a key of the ARP keyboard let go: that voice fades out in 25 ms (a linear fade, as the choke's, only longer), so the
+ * note lasts as long as the key is held (or its own decay, if that is shorter). A voice that is already fading or silent is left alone. */
+void tonic_release(tonic_t *t, int v)
+{
+    int n = (int)(t->sr * 25u / 1000u);
+    if (v < 0 || v >= TN_VOICES || !t->active[v] || t->kill[v] != 0)
+        return;
+    t->kill[v] = (int16_t)(n < 1 ? 1 : n);
+    t->kill_n[v] = t->kill[v];
 }
 
 /* wip619: SIDECHAIN = a COMPRESSOR with an external sidechain (his Ableton settings): the input voice's sound (after its cuts, its choke fade and its level) is measured as
@@ -304,7 +320,7 @@ void tonic_render_sends(tonic_t *t, float *l, float *r, float *rev, float *dly, 
                 t->sh_hi_z[v][0] = fm_flush(h1); t->sh_hi_z[v][1] = fm_flush(h2);
             }
             if (t->kill[v] > 0) {                            /* wip328: being choked: a linear fade to silence over the rest of the 3 ms, then the voice stops */
-                int n0 = (int)(t->sr * 3u / 1000u), kk = t->kill[v];
+                int n0 = t->kill_n[v], kk = t->kill[v];
                 if (n0 < 1) n0 = 1;
                 for (k = 0; k < (int)got; k++) {
                     if (kk > 0) { tmp[k] *= (float)kk / (float)n0; kk--; }
