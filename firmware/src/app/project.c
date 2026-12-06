@@ -51,7 +51,7 @@ void project_defaults(void)
     int i;
     proj.set.magic = PROJ_MAGIC;
     proj.set.format = PROJ_FORMAT;
-    proj.set.palette = 6;                /* wip544: GRIGIOTONIC (the default skin); 5 = TONIC */
+    proj.set.palette = 6;                /* wip544: GRIGIOTONIC (the default skin; 7 = NEROTONIC) */
     proj.set.lite = 5;                   /* wip818: SCREEN COLOUR = BLU (the blue GRIGIOTONIC always had) */
     proj.set.keyled = 1;
     proj.set.keysound = 0;

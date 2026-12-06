@@ -1,0 +1,35 @@
+# wip928 (1.9.8): a LONG press of SEQ (0.6 s) stops every sound and the sequencer, the page does not change. PLAY is only start / stop (the two quick PLAY presses of wip859 are gone).
+wait 300
+tap PLAY
+wait 100
+expect playing 1
+tap PLAY
+wait 100
+expect playing 0
+# two quick PLAY presses: now start, stop (nothing special)
+tap PLAY
+wait 100
+tap PLAY
+wait 100
+expect playing 0
+wait 1000
+# playing: hold SEQ for 1 s = stopped, the page stays, the release does nothing
+tap PLAY
+wait 800
+expect playing 1
+press SEQ
+wait 1000
+expect playing 0
+release SEQ
+wait 200
+expect seqpat 0
+expect playing 0
+# a short SEQ press still changes the page (2nd press = the pattern page)
+tap SEQ
+wait 200
+tap SEQ
+wait 200
+expect seqpat 1
+tap SEQ
+wait 200
+expect seqpat 0

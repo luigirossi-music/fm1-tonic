@@ -58,7 +58,6 @@ void tonic_trigger(tonic_t *t, int voice, int vel);
 void tonic_trigger_note(tonic_t *t, int voice, int vel, int semis);
 /* a new 16-bit value for one parameter (a preset load, a knob) */
 void tonic_set(tonic_t *t, int voice, int i, uint16_t value);
-void tonic_release(tonic_t *t, int voice);           /* wip903: the note-off of the ARP keyboard: the voice fades out in 25 ms (if it still sounds) */
 void tonic_kill_all(tonic_t *t);                     /* wip859: every sounding voice fades out in 10 ms (the double PLAY: a long sound stops) */
 void tonic_set_choke(tonic_t *t, int mask);          /* wip328: the choke group (bits 0..7) */
 void tonic_set_sidechain(tonic_t *t, int input, int intensity, int mask);   /* wip348: the SIDECHAIN: what the input voice sounds like ducks the voices of the mask (the input itself is never ducked); intensity 0 = none */

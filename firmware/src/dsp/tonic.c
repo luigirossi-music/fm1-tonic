@@ -147,17 +147,6 @@ void tonic_kill_all(tonic_t *t)                          /* wip859: the same fad
         }
 }
 
-/* wip903: NOTE OFF: a key of the ARP keyboard let go: that voice fades out in 25 ms (a linear fade, as the choke's, only longer), so the
- * note lasts as long as the key is held (or its own decay, if that is shorter). A voice that is already fading or silent is left alone. */
-void tonic_release(tonic_t *t, int v)
-{
-    int n = (int)(t->sr * 25u / 1000u);
-    if (v < 0 || v >= TN_VOICES || !t->active[v] || t->kill[v] != 0)
-        return;
-    t->kill[v] = (int16_t)(n < 1 ? 1 : n);
-    t->kill_n[v] = t->kill[v];
-}
-
 /* wip619: SIDECHAIN = a COMPRESSOR with an external sidechain (his Ableton settings): the input voice's sound (after its cuts, its choke fade and its level) is measured as
  * RMS (5 ms average of the power), in dB; the gain computer has a fixed ratio 4:1 and a soft knee of 6 dB round the THRESHOLD; the gain reduction is smoothed
  * with attack 1 ms and release 30 ms; no look-ahead, no makeup. A ducked voice is multiplied by that gain: its whole sound, so its reverb and delay sends too.

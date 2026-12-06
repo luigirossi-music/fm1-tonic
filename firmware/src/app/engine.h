@@ -98,7 +98,6 @@ int engine_tonic_duck(void);                                /* wip352: the sidec
 void engine_voices_off(void);                               /* wip859: every sounding Tonic voice fades out (a quick double PLAY stops long sounds) */
 void engine_tonic_choke(int mask);                          /* wip328: the CHOKE group (bit v = Tonic voice v): a hit of one cuts the others */
 void engine_tonic_note(int voice, int semis, float vel);
-void engine_tonic_off(int voice);                 /* wip903: the note off: the voice fades out in 25 ms */
 void engine_notes(const pattern_t *pat, const int8_t *note);   /* wip253: where the sequencer reads each step's note (project_t.note) */
 int engine_last_seq_note(void);                                /* the note of the last hit the sequencer played (host test) */
 int engine_last_note(void);                                 /* host tests: the semitone offset of the last note played */    /* wip251: a Tonic voice at a note: semis semitones from its own pitch, this hit only */

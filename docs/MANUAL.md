@@ -23,10 +23,10 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 - Parameter lock (limited: 3 knobs per track in each pattern).
 - Record automation (limited: 3 knobs per track).
 - Live recording, quantized or unquantized. Swing, quantization and tempo.
-- Keyboard (ARP): play a track like a keyboard, with a true note length (the sound fades out when you let the key go), and record the notes into the steps (a piano roll).
+- Keyboard (ARP): play a track like a keyboard, and record the notes into the steps (a piano roll).
 - Copy and paste of a pattern, of one track's sound, of one track's steps in a pattern, and of a pattern on the fly while the song plays.
 - Mute and solo (on PERFORM and on the GLO mixer; the mode stays on when you leave the page).
-- Two quick presses of PLAY stop every sound that is still ringing.
+- Hold SEQ (a long press) to stop every sound that is still ringing.
 - Undo and redo.
 
 **Mixing and performance**
@@ -78,6 +78,10 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 4. Playing
   - Patterns
   - Patterns cheat sheet
+  - Copy and paste everything
+  - Copy and paste cheat sheet
+  - Random and alter
+  - Random and alter cheat sheet
   - Record and sequencer mode
   - Song mode
   - Song mode cheat sheet
@@ -118,14 +122,14 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 | PLAY | Starts and stops the pattern. |
 | OCT- / OCT+ | The track's pitch one octave down / up. In a question: NO / YES. On the SONG screen: OCT- deletes the line, OCT+ adds a line. |
 
-Exceptions: on PERFORM, MUTE / SOLO, the pattern page and the GLO mixer the black keys are mute buttons; on ARP every key is a keyboard key. They are all in the next list.
+Exceptions: on PERFORM, the pattern page and the GLO mixer the black keys are mute buttons; on ARP every key is a keyboard key. They are all in the next list.
 
 **Where the keys do something else.** The keys of the panel (black keys 1 to 8 = tracks, ACCENT, FILL, FUNC, white keys 1 to 16 = steps) and the shortcuts above are true on every page of this manual, except on the pages in this list, where the keys have another job:
 
 | Page | What the keys do there |
 |---|---|
 | **ARP** | Every key, white and black, is a keyboard key that plays the selected voice. |
-| **PERFORM, MUTE / SOLO, PATTERN** (SEQ, 2nd press), **GLO MIXER** | Black keys 1 to 8 are mute buttons (solo buttons in SOLO mode), not track select. White keys 1 to 16 pick the next pattern. FUNC and FILL, tapped, switch between MUTE and SOLO mode. |
+| **PERFORM, PATTERN** (SEQ, 2nd press), **GLO MIXER** | Black keys 1 to 8 are mute buttons (solo buttons in SOLO mode), not track select. White keys 1 to 16 pick the next pattern. FUNC and FILL, tapped, switch between MUTE and SOLO mode. |
 | **SIDECHAIN** (SENDS, ALGORITHM right) | Black keys 1 to 8 choose which tracks the sidechain compressor turns down. |
 | **CHOKE** (EDIT, ALGORITHM right) | Black keys 1 to 8 choose which tracks are in the choke group. |
 | **SONG and PATTERNS screens** (song mode) | White keys 1 to 16 write a pattern into the bar. FILL deletes the bar. |
@@ -179,7 +183,7 @@ Everything FM1 Tonic can do, in one place. Chapter 3 explains how.
 **Performance**
 
 - PERFORM page: reverb and delay dry / wet, master low cut and ALL FX on / off, the SOUND MORPH slider, and the playing pattern shown on a raised pad (or as a big number: GLO > PERFORM LOOK).
-- Two quick presses of PLAY fade out every sound that is still ringing.
+- Hold SEQ (a long press) to fade out every sound that is still ringing.
 - Choose the next pattern with the white keys while the song plays.
 - Mute and solo (several solos at once) on PERFORM and on the mixer; the mode stays on when you leave the page.
 - Copy and paste a pattern on the fly while it plays.
@@ -197,7 +201,7 @@ Everything FM1 Tonic can do, in one place. Chapter 3 explains how.
 - Accent (global +1 to +10 and per track), fill with retrig (2x, 4x, 8x) and trig % (chance) on every step.
 - Parameter lock and recorded automation, limited to 3 knobs per track in each pattern.
 - Live recording, quantized or unquantized; quantization, swing (global or per pattern) and tempo.
-- Keyboard piano roll: play a track like a keyboard (a key has a true note length: the sound fades out when you let it go) and record the notes into the steps, shown as a piano roll.
+- Keyboard piano roll: play a track like a keyboard and record the notes into the steps, shown as a piano roll.
 - Copy, paste and clear of a pattern, of one track's sound, or of one track's steps in a pattern; clear all patterns; undo and redo.
 
 **Projects and presets**
@@ -235,7 +239,7 @@ Every track makes its sound from scratch with the FM1 TONIC drum engine: a pitch
 
 A page with **track** values (knobs 1 to 4 of the sound pages) belongs to the selected track: change track with a black key 1 to 8 and the values change. EDIT or LFO held + {r:FUNC + ACCENT / FILL / PLAY} copies, pastes and resets **this page** of the track (track pages only).
 
-**Back where you left it.** Every button with more than one page (FX, HOME, GLO, SEQ, EDIT) remembers the page you were on. Go to another button's page, then press it again from anywhere: you come back to the page you left, with its MUTE / SOLO, SIDECHAIN or CHOKE screen if that was open.
+**Back where you left it.** Every button with more than one page (FX, HOME, GLO, SEQ, EDIT) remembers the page you were on. Go to another button's page, then press it again from anywhere: you come back to the page you left, with its SIDECHAIN or CHOKE screen if that was open.
 
 ### FX
 
@@ -260,10 +264,9 @@ Press = MIXER 2 → PERFORM → MIXER 2. Hold = DELAY.
 | Page | Knob 1 · 2 · 3 · 4 | Also on this page |
 |---|---|---|
 | **MIXER 2** | LEVEL · PAN · LOW CUT (20-663 Hz, never off) · HIGH CUT (20 kHz down to 1 kHz) | The two cuts are greyed in classic. |
-| **PERFORM** (2nd press) | REVERB D/W · DELAY D/W (0-100 %, 0 at power-on) · MASTER LOW CUT (20-663 Hz) · ALL FX (right on, left off) | The playing pattern shows on a raised blue pad (P1). When a pattern is cued, the pad slides to the left and a purple pad with the next pattern blinks on the right (with GLO > PERFORM LOOK = NUMBER you see the big number instead, and a purple box that says PATTERN n). The SOUND MORPH slider sits under the pattern, above the knobs. SELECT: moves the SOUND MORPH slider (the A / B bar), it does not change the page. ALGORITHM right: MUTE / SOLO. Black keys 1 to 8: mute. White keys 1 to 16: next pattern (in song mode they do nothing: the song decides, and the purple box shows the next bar of the song). {r:FUNC tap}: MUTE mode, or unmute all. {o:FILL tap}: SOLO mode, or clear all solos. No p-locks. |
-| **MUTE / SOLO** (PERFORM, ALGORITHM right) | same as PERFORM | Eight boxes instead of the number: blue = the track plays. Black keys 1 to 8 mute (MUTE mode) or add / remove a solo (SOLO mode, several at once). ALGORITHM left: back. |
+| **PERFORM** (2nd press) | REVERB D/W · DELAY D/W (0-100 %, 0 at power-on) · MASTER LOW CUT (20-663 Hz) · ALL FX (right on, left off) | The playing pattern shows on a raised blue pad (P1). When a pattern is cued, the pad slides to the left and a purple pad with the next pattern blinks on the right (with GLO > PERFORM LOOK = NUMBER you see the big number instead, and a purple box that says PATTERN n). The SOUND MORPH slider sits under the pattern, above the knobs. ALGORITHM: moves the SOUND MORPH slider (the A / B bar) in big steps; ACCENT + ALGORITHM: in fine steps. SELECT: goes on to REVERB and DELAY (it does not move the slider). Black keys 1 to 8: mute. White keys 1 to 16: next pattern (in song mode they do nothing: the song decides, and the purple box shows the next bar of the song). {r:FUNC tap}: MUTE mode, or unmute all. {o:FILL tap}: SOLO mode, or clear all solos. No p-locks. |
 
-ALL FX off silences PERFORM's two D/W sends and the master low cut; the tracks' own sends keep working. Mutes and solos are shared by PERFORM and MUTE / SOLO; solos are not saved and end when a preset loads. The mode you chose (MUTE or SOLO) stays when you leave the page and come back. On the black keys a muted track blinks, a soloed track blinks faster; the white key of the playing pattern blinks slowly; the keys do not flash at a hit on PERFORM, the pattern page and the GLO mixer. The effects pages are global (all tracks share them): on REVERB, DELAY, REVERB 2 and DELAY 2 SELECT walks the four of them; on PERFORM it moves the SOUND MORPH slider.
+ALL FX off silences PERFORM's two D/W sends and the master low cut; the tracks' own sends keep working. Mutes and solos are shared by PERFORM, the pattern page and the GLO mixer; solos are not saved and end when a preset loads. The mode you chose (MUTE or SOLO) stays when you leave the page and come back. On the black keys a muted track blinks, a soloed track blinks faster; the white key of the playing pattern blinks slowly; the keys do not flash at a hit on PERFORM, the pattern page and the GLO mixer. The effects pages are global (all tracks share them): on REVERB, DELAY, REVERB 2 and DELAY 2 SELECT walks the four of them; on PERFORM SELECT goes on to REVERB and ALGORITHM moves the SOUND MORPH slider.
 
 ### SEL, ENV, LFO, EDIT (the voice pages)
 
@@ -292,15 +295,7 @@ Press = VELOCITY → MIXER → COMP → GLOBAL → SETTINGS → VELOCITY (MEMORY
 | **MEMORY** (GLOBAL, ALGORITHM right) | - | A battery shows how full the project memory is (patterns, song, motion, ARP notes). Purple from 90 %, FULL at 100 %: a save is then refused. ALGORITHM left: back to GLOBAL. GLO again: the SETTINGS list. |
 | **SETTINGS** | list (SELECT moves) | Rows: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC or NEROTONIC), screen colour, perform look (squares / number), zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. The non-obvious ones are explained just below. Changes are kept by themselves about a second and a half after you stop touching things (the sequencer must be stopped). |
 
-#### Random and alter cheat sheet
-
-| BUTTONS | WHAT IT DOES |
-|---|---|
-| {r:SEL}, then {r:FUNC + knob 4} | random sound, this track |
-| {r:GLO}, then {r:FILL + knob 4} | random sound, all 8 tracks |
-| SEL, hold a track key (black 1-8) + knob 4 | ALTER: a small change, that track |
-| GLO, hold black key 8 + knob 4 | ALTER: a small change, all 8 tracks |
-| knob 4 alone | reminder only |
+Random and alter are explained in full, with a cheat sheet, in chapter 4 (Random and alter).
 
 #### GLO settings: the ones that are not obvious
 
@@ -333,9 +328,9 @@ Settings are in the GLO list (SELECT moves up and down, ALGORITHM changes the va
 
 | Page | Knob 1 · 2 · 3 · 4 | Also on this page |
 |---|---|---|
-| **SEQ** (1st press) | FIXED LEN (8, 16, 32, 64) · AUTOSCROLL · FREE LEN (1 to 64) · SWING | White keys: the steps. SEQ and ARP show a big TRACK chip with the selected track (the pattern page, SEQ 2nd press, has none); while recording, a red dot and REC sit in it. ALGORITHM: the step pages (16 at a time; only with AUTOSCROLL off, with AUTOSCROLL on it does nothing here): the page (1-16, 17-32 ...) shows big on the third knob for a moment, then the knob is FREE LEN again. The page never stays on steps that do not exist: if the loop gets shorter than the page you were on, it falls back to the last page the length has. SELECT: the track (1 to 8, then AC = the global accent). Hold a step + ACCENT / FILL: flags (accent = dark blue, fill = yellow, both = green). {r:FUNC + SEQ}: song mode on / off (confirm with OCT+). {o:FILL + SEQ}: the SONG screen. |
+| **SEQ** (1st press) | FIXED LEN (8, 16, 32, 64) · AUTOSCROLL · FREE LEN (1 to 64) · SWING | White keys: the steps. SEQ and ARP show a big TRACK chip with the selected track (the pattern page, SEQ 2nd press, has none); while recording, a red dot and REC sit in it. ALGORITHM: the step pages (16 at a time; only with AUTOSCROLL off, with AUTOSCROLL on it does nothing here): the page (1-16, 17-32 ...) shows big on the third knob for a moment, then the knob is FREE LEN again. The page never stays on steps that do not exist: if the loop gets shorter than the page you were on, it falls back to the last page the length has. SELECT: the track (1 to 8, then AC = the global accent). Hold a step + ACCENT / FILL: flags (accent = dark blue, fill = yellow, both = green). {r:FUNC + SEQ}: song mode on / off (confirm with OCT+). {o:FILL + SEQ}: the SONG screen. **Hold SEQ** (about 0.6 s): every sound still ringing fades out, the sequencer stops, the page stays. |
 | **PATTERN** (SEQ, 2nd press) | SONG ON / OFF | Black keys 1 to 8 mute, white keys 1 to 16 pick the next pattern (not in song mode). A dark key = empty pattern, low light = has notes, slow blink = the current one, fast blink = the next one (cued). {r:FUNC tap} and {o:FILL tap} as on PERFORM. SEQ again: back. |
-| **ARP** | FIXED LEN · AUTOSCROLL · PAGE (1-16, 17-32 ...) · OCTAVE (-3 to +3; also OCT- / OCT+) | The SEQ screen, but every key (white and black) plays the selected voice like a keyboard. The C keys (dim) play the voice's own pitch at octave 0. SELECT: the voice (1 to 8). ALGORITHM: the step pages (AUTOSCROLL off), shown on the third knob. AUTOSCROLL is the same setting as on SEQ. **Note on / note off:** a key has a true note length. The sound starts when you press the key and fades out in 25 ms when you let it go, so a short tap is a short note and a held key lets the sound ring for its own decay time (the sounds have no sustain: a key cannot hold a sound longer than its decay). A second key on the same track takes the track over: letting go of the first key does not cut the new note. Leaving ARP with a key held leaves that note to decay by itself, and a key let go also cuts a sequencer hit of the same track that is still ringing. With REC + PLAY every key records the hit and its note (patterns 1 to 16); the note length is not recorded, a recorded note plays with the sound's own length. SEQ: back. {r:FUNC + ARP}: delete the song (DELETE SONG?). |
+| **ARP** | FIXED LEN · AUTOSCROLL · PAGE (1-16, 17-32 ...) · OCTAVE (-3 to +3; also OCT- / OCT+) | The SEQ screen, but every key (white and black) plays the selected voice like a keyboard. The C keys (dim) play the voice's own pitch at octave 0. SELECT: the voice (1 to 8). ALGORITHM: the step pages (AUTOSCROLL off), shown on the third knob. AUTOSCROLL is the same setting as on SEQ. With REC + PLAY every key records the hit and its note (patterns 1 to 16); the note length is not recorded, a recorded note plays with the sound's own length. SEQ: back. {r:FUNC + ARP}: delete the song (DELETE SONG?). |
 
 Making a pattern longer copies what is there into the new part (8 to 16 copies steps 1 to 8 into 9 to 16); making it shorter only shortens it.
 
@@ -343,13 +338,13 @@ Making a pattern longer copies what is there into the new part (8 to 16 copies s
 
 | Button | What it does |
 |---|---|
-| **PLAY** | Play and stop. **Two quick presses** (within half a second): every sound still ringing fades out at once, the sequencer stops and the screen says SOUNDS STOPPED (a single press starts and stops as before). {r:FUNC + PLAY}: clear the pattern (it asks); keep it held for 1 second and CLEAR PATTERN? turns into CLEAR ALL PATTERNS? (after YES the sequencer goes to pattern 1). |
+| **PLAY** | Play and stop. PLAY only starts and stops. {r:FUNC + PLAY}: clear the pattern (it asks); keep it held for 1 second and CLEAR PATTERN? turns into CLEAR ALL PATTERNS? (after YES the sequencer goes to pattern 1). |
 | **REC** | REC then PLAY: live recording. Every black key 1 to 8 writes a trig of its track at the nearest step; every sound knob you turn is recorded as automation. Not on PERFORM and the pattern page. {r:FUNC + REC}: QUANTIZED REC (default) / UNQUANTIZED REC (the hit keeps its exact timing, inside the step); while playing it also switches recording on. |
 | **SAVE** | See chapter 5. {r:FUNC + SAVE}: quick save. {r:FUNC + HOME}: rename. |
 
 ### Button combinations
 
-Every combination of buttons and keys, grouped by the button you hold first. Black key 9 is ACCENT, 10 is FILL, 11 is FUNC. {r:Red} = FUNC held, {o:orange} = FILL held. The last column says where it works. **"Every page" means every page except ARP and the two PERFORM pages**: on ARP, FUNC, ACCENT and FILL are keyboard keys, and on PERFORM FUNC and FILL are the MUTE and SOLO mode keys, so their combinations do not work there. The one exception is FUNC + PLAY (clear the pattern), which also works on ARP with black key 11 held. GLO + ACCENT / FILL and the combinations made only of buttons and knobs (HOME + SELECT, ENV + a knob ...) do.
+Every combination of buttons and keys, grouped by the button you hold first. Black key 9 is ACCENT, 10 is FILL, 11 is FUNC. {r:Red} = FUNC held, {o:orange} = FILL held. The last column says where it works. **"Every page" means every page except ARP and PERFORM**: on ARP, FUNC, ACCENT and FILL are keyboard keys, and on PERFORM FUNC and FILL are the MUTE and SOLO mode keys, so their combinations do not work there. The one exception is FUNC + PLAY (clear the pattern), which also works on ARP with black key 11 held. GLO + ACCENT / FILL and the combinations made only of buttons and knobs (HOME + SELECT, ENV + a knob ...) do.
 
 **FUNC held (black key 11)**
 
@@ -455,8 +450,8 @@ Every combination of buttons and keys, grouped by the button you hold first. Bla
 | Keys | What it does | Where |
 |---|---|---|
 | REC + PLAY, then keys and knobs | Live recording: black keys 1 to 8 write trigs, the knobs write automation. | Not on PERFORM and the pattern page |
-| PLAY, twice quickly | Every sound still ringing fades out, the sequencer stops (SOUNDS STOPPED). | Every page |
-| ACCENT + SELECT (turn) | The A / B sound morph slider, in fine steps (1 value a click, faster when you turn quickly). On PERFORM and on the pattern page SELECT alone moves it in big steps (4 values a click, up to 12 when you turn quickly), and the sound glides between them. | Every page |
+| SEQ, held (0.6 s) | Every sound still ringing fades out, the sequencer stops (SOUNDS STOPPED). The page does not change. | Every page |
+| ACCENT + ALGORITHM (turn) | The A / B sound morph slider, in fine steps (1 value a click, faster when you turn quickly). On PERFORM ALGORITHM alone moves it in big steps (4 values a click, up to 12 when you turn quickly), and the sound glides between them; on the pattern page SELECT alone does. | Every page |
 | OCT- / OCT+ | The selected track's pitch one octave down / up. In a question: NO / YES. On ARP: the keyboard's octave. On the SONG screen: OCT- deletes the line, OCT+ adds a line. | Every page |
 | A button held alone (about a second) | A card says what the button does on this page, its combinations included. | Every button except FX and HOME |
 
@@ -465,8 +460,8 @@ Every combination of buttons and keys, grouped by the button you hold first. Bla
 - **Steps.** Select a track, press a white key to put a step on, press it again to take it off. **Accent** (loud) and **fill** (the track plays four times over that step): hold the white key and press ACCENT and / or FILL (again = flag off), or hold ACCENT / FILL first and press white keys.
 - **Patterns.** {r:FUNC + white key} changes the pattern. {r:FUNC + ACCENT} copies, {r:FUNC + FILL} pastes (hold FILL and press a white key to paste into that slot), {r:FUNC + PLAY} clears. Pasting the pattern asks **PASTE PATTERN?** (OCT+ = yes, OCT- = no) and clearing asks CLEAR PATTERN?. With a black key 1 to 8 held as well, they copy, paste and clear that track only; pasting a track's sound or a page, pasting with FILL and a white key, and the copy-paste mode paste at once, with no question.
 - **Copy-paste on the fly.** After {r:FUNC + ACCENT} the whole screen says **PRESS PATTERN TO PASTE** and **PRESS SEQ TO EXIT** in big blue letters. Every pattern key blinks (a pattern with notes blinks bright, an EMPTY pattern blinks dimmer, the copied one stays lit) and the **SEQ** button blinks too. Press a pattern key and the copy lands there, that pattern becomes the current one, and the mode ends. To paste in many places, **tap FUNC alone** before choosing: the mode stays and the current pattern does not change. To leave the mode press **SEQ**: it opens the **sequencer page**, not the pattern page (the next SEQ press is normal again). Any other button leaves it too, and so does {r:FUNC + ACCENT} again (the screen says COPY MODE OFF). Hold {r:FUNC + ACCENT} and press a white key = that pattern is the copy. Not available on PERFORM and the pattern page, where FUNC is MUTE mode.
-- **A / B sound morph.** One slider blends all tracks between their sound A and sound B (SELECT on PERFORM and the pattern page, ACCENT + SELECT elsewhere); each track can be locked to A or B on the NOISE FILTER page, knob 4. See *A / B sound morph and lock*.
-- **Stop the sounds.** Press PLAY twice quickly (within half a second) and every sound that is still ringing fades out at once and the sequencer stops (SOUNDS STOPPED). It saves you from a long, loud sound.
+- **A / B sound morph.** One slider blends all tracks between their sound A and sound B (ALGORITHM on PERFORM, SELECT on the pattern page, ACCENT + ALGORITHM elsewhere); each track can be locked to A or B on the NOISE FILTER page, knob 4. See *A / B sound morph and lock*.
+- **Stop the sounds.** Hold SEQ for about half a second (a long press) and every sound that is still ringing fades out at once and the sequencer stops (SOUNDS STOPPED). The page does not change, and a short press of SEQ changes the page as before. It saves you from a long, loud sound. SEQ has no help card any more because of this.
 - **Alter.** A small change to a sound: on SEL hold a track key (black keys 1 to 8) and turn knob 4, or on GLO > VELOCITY hold black key 8 and turn knob 4 to alter all eight tracks.
 - **Mute and solo.** {r:FUNC + black key 1 to 8} mutes (again = unmute). {o:FILL + black key 1 to 8} solos that track (another key moves the solo, the same key ends it). Solos are not saved and end when a preset loads. Not on ARP.
 - **P-locks and chance.** Hold a white key and turn a knob on a voice page: that step gets its own value, every other step keeps the sound. While playing, you hear it next time the step comes round. To remove one: hold the step, hold SAVE, turn the same knob. A track holds 3 locked knobs per pattern (the screen says MAX 3 PER TRACK, MOTION FULL when no room is left). Hold a step and turn SELECT: its chance, down from 100 % in 5 % steps, then 1:2, 2:2, 1:3 ... 8:8. While you turn, the chance fills the whole screen (TRIG % and the step), big, so you can read it at once.
@@ -487,7 +482,7 @@ A **pattern** is one loop of the sequencer: up to 64 steps for each of the 8 tra
 
 **Copy-paste on the fly.** {r:FUNC + ACCENT} also starts the copy-paste mode: every pattern key blinks and the screen says PRESS PATTERN TO PASTE. Press a pattern key and the copy lands there at once, with no question. To paste into many patterns, tap FUNC alone before you choose; SEQ leaves the mode. It works while the song plays.
 
-**Not on every page.** On ARP, FUNC, ACCENT and FILL are keyboard keys, and on the two PERFORM pages FUNC and FILL are the MUTE and SOLO keys, so these combinations do not work there.
+**Not on every page.** On ARP, FUNC, ACCENT and FILL are keyboard keys, and on PERFORM FUNC and FILL are the MUTE and SOLO keys, so these combinations do not work there.
 
 #### Patterns cheat sheet
 
@@ -506,15 +501,75 @@ A **pattern** is one loop of the sequencer: up to 64 steps for each of the 8 tra
 | {r:FUNC + black key 1-8} held + ACCENT / FILL / PLAY | that track: copy sound / paste / clear pattern |
 | White key (PERFORM, pattern page) | next pattern |
 
+### Copy and paste everything
+
+One gesture does it all: {r:FUNC + ACCENT} copies, {r:FUNC + FILL} pastes, {r:FUNC + PLAY} clears. What the gesture touches depends on what you hold as well: nothing = the whole pattern; a track key (black keys 1 to 8) = that track; EDIT or LFO = one page of a track's sound.
+
+**The whole pattern.** {r:FUNC + ACCENT} copies the pattern you are in. {r:FUNC + FILL} pastes it into the pattern you are in (it asks PASTE PATTERN?, OCT+ = yes). To paste into another one at once, hold {r:FUNC + FILL} and press a white key (no question). {r:FUNC + PLAY} clears the pattern (it asks); held for 1 second it asks CLEAR ALL PATTERNS?.
+
+**A pattern as the copy, and many pastes.** Hold {r:FUNC + ACCENT} and press a white key: that pattern is the copy. After a copy the screen says PRESS PATTERN TO PASTE: every pattern key blinks, press one and the copy lands there. Tap FUNC alone to stay in the mode for many pastes; SEQ (it opens the sequencer page) or any other button leaves it. It works while the music plays and while the song plays.
+
+**One track's steps in a pattern.** Hold {r:FUNC + ACCENT}, hold a track key and press a white key: that track of that pattern is copied (the screen says, for example, T3 P5 COPIED) with its steps, accents, fills, late offsets, notes, motion and chance. In the copy-paste mode a white key pastes only that track into that pattern; the other tracks stay. {r:FUNC + track key held, then PLAY} clears the steps of that track in the current pattern (it asks CLEAR TRACK PATTERN?).
+
+**One track's sound.** {r:FUNC + track key held, then ACCENT} copies the sound (all its pages, not the steps). Choose the other track and {r:FUNC + its key held, then FILL} pastes the sound, with mute, volume and pan, no question (the track is not muted by it).
+
+**One page of a sound.** On a sound page hold EDIT or LFO and press {r:FUNC + ACCENT} (copy), {r:FUNC + FILL} (paste into the selected track, same page) or {r:FUNC + PLAY} (back to the power-on values, no question). Only on pages with track values (not GLO, HOME, SEQ).
+
+**Not everywhere, and undo.** On ARP, FUNC, ACCENT and FILL are keyboard keys, and on PERFORM and the pattern page FUNC and FILL are the MUTE and SOLO keys: these combinations do not work there. GLO + ACCENT undoes and GLO + FILL redoes, on every page: a paste or a clear you did not mean can be taken back.
+
+#### Copy and paste cheat sheet
+
+| BUTTONS | WHAT IT DOES |
+|---|---|
+| {r:FUNC + ACCENT} | copy the pattern |
+| {r:FUNC + FILL} | paste (PASTE PATTERN?, OCT+ = yes) |
+| {r:FUNC + FILL} held + white key | paste into that pattern at once |
+| {r:FUNC + ACCENT}, tap FUNC, pattern keys | paste in many places (SEQ = exit) |
+| {r:FUNC + ACCENT} held + white key | that pattern is the copy |
+| {r:FUNC + PLAY} | clear the pattern (OCT+ = yes) |
+| {r:FUNC + PLAY} held 1 s | clear ALL patterns (OCT+ = yes) |
+| {r:FUNC + ACCENT} held + track key held + white key | copy that track of that pattern (then white keys paste it) |
+| {r:FUNC + track key} held, then PLAY | clear that track's steps |
+| {r:FUNC + track key} held, then ACCENT | copy that track's sound |
+| {r:FUNC + other track key} held, then FILL | paste the sound into that track |
+| {r:FUNC + EDIT or LFO} held, then ACCENT / FILL / PLAY | copy / paste / reset this page of the track's sound |
+| {r:FUNC + EDIT} tapped | DELETE AUTOMATION? (the track's motion) |
+| GLO + ACCENT / GLO + FILL | undo / redo |
+
+### Random and alter
+
+Two ways to find new sounds. RANDOM gives a track a whole new sound; ALTER only moves a sound a little (about 6 % of each range).
+
+**Random, one track.** On SEL (the PITCH MOD page) press {r:FUNC + knob 4} (the purple button, RNDM): the selected track gets a new random sound. Only the 21 sound settings change: level, pan and sends stay, and the random never reaches the maximum distortion (the higher the track's level is above its default, the lower that ceiling). With the sequencer stopped you hear the new sound. Knob 4 alone only shows a reminder.
+
+**Random, all 8 tracks.** On GLO > VELOCITY press {o:FILL + knob 4} (the RANDOM ALL button, a diamond; the single RANDOM on SEL is round): all 8 tracks get a new sound, with the same safety (level and pan stay, distortion never at its maximum). Knob 4 alone only shows a reminder.
+
+**Alter, one track.** On SEL hold a track key (black keys 1 to 8) and turn knob 4: a small change to that track's sound (about 6 % of each range; level, pan, sends and choices stay). While you hold the key the purple button says ALTR instead of RNDM. With the sequencer stopped you hear the altered sound; while the pattern plays you hear it in the pattern.
+
+**Alter, all 8 tracks.** On GLO > VELOCITY hold black key 8 (track 8) and turn knob 4: a small change to all 8 sounds (the button says ALTR, and nothing plays).
+
+**Which one.** Use random to find something new, alter to polish a sound you already like.
+
+#### Random and alter cheat sheet
+
+| BUTTONS | WHAT IT DOES |
+|---|---|
+| {r:SEL}, then {r:FUNC + knob 4} | random sound, this track |
+| {r:GLO}, then {o:FILL + knob 4} | random sound, all 8 tracks |
+| SEL, hold a track key (black 1-8) + knob 4 | ALTER: a small change, that track |
+| GLO, hold black key 8 + knob 4 | ALTER: a small change, all 8 tracks |
+| knob 4 alone | reminder only |
 ### A / B sound morph and lock
 
 Every track keeps **two sounds, A and B**, and one slider morphs all eight tracks between them: at the left end you hear A, at the right end you hear B, and in between a smooth blend.
 
-**The slider.** On the PERFORM page and on the pattern page (SEQ, 2nd press) turn the SELECT knob. On every other page hold ACCENT and turn SELECT. The PERFORM page also shows it as the SOUND MORPH slider under the pattern number. On the other pages the top line shows the slider and the battery; hold FUNC to see the pattern, the bank and the track.
+**The slider.** On the PERFORM page turn the ALGORITHM knob; on the pattern page (SEQ, 2nd press) turn the SELECT knob. On every other page hold ACCENT and turn ALGORITHM. The PERFORM page also shows it as the SOUND MORPH slider under the pattern number. On the other pages the top line shows the slider and the battery; hold FUNC to see the pattern, the bank and the track.
 
 **The A / B bar.** In the header the slider is a fat bar that always starts from the middle: the blue fill runs from the middle to the left (more A) or to the right (more B), a marker shows where it ends, and a big A and B sit on the two sides (the side that sounds is the bright letter). While the sequencer plays the bar pulses with the tempo. It follows how fast you turn: turned slowly it moves 1 value a click (fine control), turned quickly it speeds up, so you cross the whole bar in a few clicks.
 
 **Make your B sound.** Put the slider at the right end and edit. If the slider is on one of the two sounds, you change that sound. Anywhere else, the older of the two sounds moves to where the slider is, and the other knobs of the track keep what you hear, so nothing jumps. LEVEL, PAN and the SENDS are not morphed, and a setting you choose (a wave shape, for example) switches at the half.
+
+**A / B IDENTICAL, ALTER B?** If you move the slider while sound B is still the same as sound A on every track, the FM-1 asks **ALTER B?** (the screen says A / B IDENTICAL), so that B is not a copy of A by mistake. OCT+ = yes: sound B of all eight tracks gets a small variation (the same size as ALTER: about 6 % of each range; level, pan, sends and choices stay), sound A and the slider stay where they are, so you can morph at once. OCT- (or HOME) = no: the slider moves anyway and the question does not come again until you switch the FM-1 on again, or until A and B have been different and are the same again (a new preset, for example). If even one setting of one track in B is different from A, the question does not come. The MIDI CC 115 never asks.
 
 **Lock a track.** On the NOISE FILTER page (LFO button) knob 4 is the lock of the selected track: turn right for OPEN, then A, then B (turn left to go back; ENV held + turn = OPEN). A locked track ignores the slider and plays its own A or its own B, and what you edit goes to that sound only. The other tracks keep following the slider. The lock is saved with each pattern, so changing pattern brings the locks of the new pattern at once. Clearing a pattern clears its locks.
 
@@ -566,7 +621,7 @@ Recording only adds: a trig you play is put on, but no existing trig is taken of
 
 **Accents.** Hold ENV and hit a black key: that step is recorded with an accent. (The key plays loud too.)
 
-**The ARP page.** Every key plays the selected voice at a pitch (the C keys are the voice's own pitch), and the note lasts as long as you hold the key (it fades out in 25 ms when you let go; a sound cannot ring longer than its own decay). With REC + PLAY the key records the trig and its note (NOTE +3 shows on the screen), but not the length: the step plays the sound's own length. The notes are kept for patterns 1 to 16, one note per track per step.
+**The ARP page.** Every key plays the selected voice at a pitch (the C keys are the voice's own pitch), and the sound plays its own length. With REC + PLAY the key records the trig and its note (NOTE +3 shows on the screen), but not the length: the step plays the sound's own length. The notes are kept for patterns 1 to 16, one note per track per step.
 
 **Automation: recording a knob.** Turn a sound knob of a voice page while recording and playing:
 

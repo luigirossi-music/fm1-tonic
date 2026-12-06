@@ -35,24 +35,18 @@ typedef struct {
 /* X0X: the first three steps are neutral greys in every theme (structure: rules, empty cells,
  * labels); only the two brightest carry the theme's hue (values, highlights). Colour on the
  * screen then means something: a part, a value, an alarm. */
-#define NEUTRALS RGB(34, 34, 40), RGB(74, 74, 82), RGB(150, 150, 158)
+/* wip930: the old skins (GREEN, AMBER, CYAN, RED, MONO, TONIC = 0..5) are REMOVED. Entry 0 is only the dark SYSTEM palette of the black screens (boot, low battery, crash): it is not a skin. */
 static const palette_t PALETTES[] = {
-    {"GREEN", {NEUTRALS, RGB(80, 220, 120), RGB(150, 255, 175)}},
-    {"AMBER", {NEUTRALS, RGB(232, 136, 30), RGB(255, 184, 70)}},
-    {"CYAN", {NEUTRALS, RGB(60, 180, 235), RGB(150, 225, 255)}},
-    {"RED", {NEUTRALS, RGB(232, 76, 60), RGB(255, 132, 112)}},
-    {"MONO", {NEUTRALS, RGB(196, 196, 202), RGB(236, 236, 240)}},
-    /* TONIC: Microtonic's greys and blues (blue-tinted greys; the two brightest steps are the blues) */
-    {"TONIC", {RGB(22, 30, 36), RGB(45, 53, 58), RGB(160, 170, 177), RGB(59, 114, 148), RGB(169, 219, 241)}},
+    {"SYSTEM", {RGB(22, 30, 36), RGB(45, 53, 58), RGB(160, 170, 177), RGB(59, 114, 148), RGB(169, 219, 241)}},
     /* GRIGIOTONIC (wip544): the steps flip on the light grey: rules / empty cells a little darker than the grey, labels dark grey, values blue */
     {"GRIGIOTONIC", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
     /* NEROTONIC (wip780): the GRIGIOTONIC drawing, turned dark when a canvas is sent to the screen (nero_map): same colours here */
     {"NEROTONIC", {RGB(172, 174, 176), RGB(150, 153, 158), RGB(70, 72, 78), RGB(40, 104, 170), RGB(24, 118, 205)}},
 };
-/* the light colours of NEROTONIC (R, G, B at full brightness), in the order of the palettes above */
+/* the light colours of NEROTONIC (R, G, B at full brightness) */
 static const uint8_t NERO_ACC[][3] = {{255, 0, 0}, {255, 110, 0}, {255, 214, 0}, {30, 235, 70}, {50, 130, 255}, {120, 70, 255}};
-#define GRIGIO_PAL 6u
-#define NERO_PAL 7u
+#define GRIGIO_PAL 1u                /* index in PALETTES; the stored skin numbers stay 6 (GRIGIOTONIC) and 7 (NEROTONIC) */
+#define NERO_PAL 2u
 #define NPALETTES (sizeof(PALETTES) / sizeof(PALETTES[0]))
 static uint16_t pal[5];
 #define C_LINE pal[0]                /* 1 rules, separators */
@@ -61,16 +55,16 @@ static uint16_t pal[5];
 #define C_AMB pal[3]                 /* 4 secondary text */
 #define C_HI pal[4]                  /* 5 values, curves */
 
-static void palette_set(uint32_t i, uint32_t c)   /* i = the skin (0-5 old, 6 GRIGIOTONIC, 7 NEROTONIC), c = the SCREEN COLOUR 0-5 (ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA): it counts for 6 and 7 only */
+static void palette_set(uint32_t skin, uint32_t c)   /* skin = the stored number: 6 GRIGIOTONIC, 7 NEROTONIC, anything else = the dark SYSTEM palette (black screens); c = the SCREEN COLOUR 0-5 (ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA): it counts for 6 and 7 only */
 {
-    uint32_t k;
+    uint32_t k, i = skin == 6u ? GRIGIO_PAL : skin == 7u ? NERO_PAL : 0u;
     for (k = 0; k < 5u; k++)
-        pal[k] = PALETTES[i % NPALETTES].c[k];
-    pal_bg = (i % NPALETTES) >= GRIGIO_PAL ? RGB(197, 198, 197) : C_BLACK;   /* the grey of the welcome logo */
-    pal_wh = (i % NPALETTES) >= GRIGIO_PAL ? RGB(20, 26, 34) : 0xFFFFu;
-    nero_on = (i % NPALETTES) >= NERO_PAL;
+        pal[k] = PALETTES[i].c[k];
+    pal_bg = i >= GRIGIO_PAL ? RGB(197, 198, 197) : C_BLACK;   /* the grey of the welcome logo */
+    pal_wh = i >= GRIGIO_PAL ? RGB(20, 26, 34) : 0xFFFFu;
+    nero_on = i >= NERO_PAL;
     nero_acc = c > 5u ? 4u : (uint8_t)c;
-    lite_on = (uint8_t)((i % NPALETTES) == GRIGIO_PAL && nero_acc != 4u);   /* the blue is what GRIGIOTONIC is drawn in: nothing to repaint */
+    lite_on = (uint8_t)(i == GRIGIO_PAL && nero_acc != 4u);   /* the blue is what GRIGIOTONIC is drawn in: nothing to repaint */
 }
 
 static inline uint16_t swap16(uint32_t c) { return (uint16_t)(((c >> 8) & 0xFFu) | ((c & 0xFFu) << 8)); }

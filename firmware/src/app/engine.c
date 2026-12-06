@@ -404,7 +404,6 @@ static int8_t tn_last_semis;                          /* (host tests: the pitch 
 int engine_last_note(void) { return tn_last_semis; }   /* host tests */
 void engine_tonic_choke(int mask) { cq_put(C_TNCHOKE, (uint32_t)(mask & 0xFF), 0, 0); }   /* wip328 */
 void engine_voices_off(void) { cq_put(C_NOP, 0, 0, 0); }
-void engine_tonic_off(int voice) { cq_put(C_NOP, 1, (uint32_t)(voice & 7), 0); }   /* wip903: note off (the ARP key let go): that voice fades out */   /* wip859: every Tonic voice fades out (double PLAY) */
 void engine_tonic_sidechain(int input, int intensity, int mask) { cq_put(C_TNSC, (uint32_t)(input & 7), (uint32_t)(intensity < 0 ? 0 : intensity > 127 ? 127 : intensity), (uint32_t)(mask & 0xFF)); }   /* wip348 */
 int engine_tonic_duck(void) { return tonic_duck_peak(&tn); }   /* wip352 */
 int engine_tonic_sc_level(void) { return tonic_sc_level(&tn); }   /* wip731: the SIDECHAIN page's input meter */
@@ -610,11 +609,8 @@ static void drain(void)
             s_drum(0, 0, (int)a, (float)v / 4095.0f);
             tn_note_semis = 0;
         }
-        else if (type == C_NOP) {                         /* wip859: every voice off; wip903: a = 1: only voice b (the note off of the ARP keyboard) */
-            if (a == 1u)
-                tonic_release(&tn, (int)b);
-            else
-                tonic_kill_all(&tn);
+        else if (type == C_NOP) {                         /* wip859: every voice off */
+            tonic_kill_all(&tn);
         }
         else if (type == C_TNCHOKE)                       /* wip328: the CHOKE group of the Tonic voices */
             tonic_set_choke(&tn, (int)a);

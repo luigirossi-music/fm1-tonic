@@ -1,12 +1,10 @@
-# wip271: PERFORM, FX again = MUTE / SOLO page. FUNC (lit) = MUTE mode (default), FILL = SOLO mode.
+# wip271: PERFORM, FX again: the black keys mute / solo. FUNC (lit) = MUTE mode (default), FILL = SOLO mode. (wip926: the 2nd MUTE / SOLO page with the boxes is deleted)
 # FILL kept down + keys = many solos; a plain key = one solo; the same key again = no solo.
 wait 300
 expect solo 0
 # MIX -> PERFORM -> MUTE / SOLO
 tap FX
 tap FX
-# wip341: ALGORITHM right = the MUTE / SOLO page (FX no longer opens it)
-spin ALGO 1
 shot msp_mute.png
 # MUTE mode: black key 3 mutes (no solo)
 tapkey b2

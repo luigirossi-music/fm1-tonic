@@ -1,7 +1,7 @@
 # wip284: PERFORM: FUNC with mutes active = every mute goes away (the way FILL clears every solo)
 wait 300
-tap FX
-tap FX
+tap HOME
+tap HOME
 expect view 2
 expect fxpage 0
 expect mutes 0
@@ -31,8 +31,7 @@ expect solo 5
 # FILL with a solo clears it
 tapkey b9
 expect solo 0
-# the same on the second PERFORM page (ALGO): mute 4 and 7, FUNC clears
-turn ALGO 1
+# (wip926: there is no second PERFORM page any more) mute 4 and 7, FUNC clears
 tapkey b3
 tapkey b6
 expect mutes 2

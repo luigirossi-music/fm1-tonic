@@ -1,9 +1,9 @@
-# wip872 (1.9.6): PERFORM page (HOME 2nd): turning SELECT moves the SOUND MORPH slider and stays on the PERFORM page.
+# wip872 (1.9.6) / wip926 (1.9.8: ALGORITHM, was SELECT): PERFORM page (HOME 2nd): turning ALGORITHM moves the SOUND MORPH slider and stays on the PERFORM page.
 wait 300
 tap HOME
 wait 200
 tap HOME
 wait 400
-turn SELECT 5
+turn ALGO 5
 wait 200
 shot perf_select.png

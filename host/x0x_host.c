@@ -843,6 +843,7 @@ static int sim_restore(const char *path)
 }
 
 static int last_pot;                               /* wip386: the pot read by the last `potget` */
+static uint16_t mo_snap[sizeof proj.sound.tn16 / sizeof(uint16_t)];   /* wip933 mosnap */
 static int expect(const char *what, const char *val)
 {
     int got;
@@ -980,6 +981,14 @@ static int expect(const char *what, const char *val)
         got = (ui.overlay == O_ASK && ui.ask_act == ACT_CLEAR_TNPAT) ? 1 : (ui.overlay == O_ASK && ui.ask_act == ACT_CLEAR_TNTRK) ? 2 : (ui.overlay == O_ASK && ui.ask_act == ACT_CLEAR_ALL) ? 3 : 0;
     else if (!strcmp(what, "pasteask"))             /* wip416: FUNC + FILL on the pattern: PASTE PATTERN? 1 = open */
         got = (ui.overlay == O_ASK && ui.ask_act == ACT_PASTE_TNPAT) ? 1 : 0;
+    else if (!strcmp(what, "alterbask"))             /* wip933: A / B IDENTICAL, ALTER B? 1 = open */
+        got = (ui.overlay == O_ASK && ui.ask_act == ACT_ALTERB) ? 1 : 0;
+    else if (!strcmp(what, "mosame"))                /* wip933: 1 = sound B is the same as sound A on every track (mo_same) */
+        got = mo_same();
+    else if (!strcmp(what, "moasame"))               /* wip933: 1 = sound A (proj.sound tn16) is what mosnap saw: ALTER B must not touch A */
+        got = !memcmp(mo_snap, proj.sound.tn16, sizeof mo_snap);
+    else if (!strcmp(what, "alterbno"))              /* wip933: 1 = he said NO (the question stays quiet) */
+        got = mo_noask;
     else if (!strcmp(what, "autoask"))               /* wip367: FUNC + EDIT's question DELETE AUTOMATION?: 1 = open */
         got = (ui.overlay == O_ASK && ui.ask_act == ACT_AUTODEL) ? 1 : 0;
     else if (!strcmp(what, "clip"))                 /* FUNC + SEQ: the pattern copied, 1-based, 0 = none yet */
@@ -1339,7 +1348,7 @@ int main(int argc, char **argv)
         } else if (!strcmp(cmd, "batt")) {              /* batt N: the battery the simulator reads (0..3 bars, 4 = USB power, -1 = not read yet) */
             host_batt = atoi(a);
             run_ms(50);
-        } else if (!strcmp(cmd, "palette")) {           /* palette N: the skin (0 = the old black one, 6 = GRIGIOTONIC), for a shot */
+        } else if (!strcmp(cmd, "palette")) {           /* palette N: the skin (6 = GRIGIOTONIC, 7 = NEROTONIC; the old skins 0..5 are removed, 0 only gives the dark system palette), for a shot */
             proj.set.palette = (uint8_t)atoi(a);
             if (proj.set.palette >= 8) {                 /* wip818: the old numbers 8..12 (NEROTONIC ARANCIO .. VIOLA) still work in a scenario: skin 7 + the colour */
                 proj.set.lite = (uint8_t)(proj.set.palette - 7 + 1);
@@ -1389,6 +1398,16 @@ int main(int argc, char **argv)
             proj.set.mo_pos = (uint8_t)(atoi(a) < 0 ? 0 : atoi(a) > 127 ? 127 : atoi(a));
             mo_push_all();
             run_ms(1);
+        } else if (!strcmp(cmd, "mocopy")) {              /* wip933: mocopy: sound B := a copy of sound A on every track (no mo_fresh: the NO memory stays) */
+            int v, i;
+            mo_ensure();
+            for (v = 0; v < TN_VOICES; v++)
+                for (i = 0; i < TN_NPARAMS; i++)
+                    proj.set.mo_other[v][i] = tn_exact(v, i);
+            mo_push_all();
+            run_ms(1);
+        } else if (!strcmp(cmd, "mosnap")) {              /* wip933: mosnap: remember sound A (probe moasame) */
+            memcpy(mo_snap, proj.sound.tn16, sizeof mo_snap);
         } else if (!strcmp(cmd, "moset")) {              /* wip883: moset V I VAL16: the value of point 2 (mo_other) of a knob, then the engine is refreshed */
             int v = atoi(a), i = atoi(b);
             if (v < 0 || v >= TN_VOICES || i < 0 || i >= TN_NPARAMS) {

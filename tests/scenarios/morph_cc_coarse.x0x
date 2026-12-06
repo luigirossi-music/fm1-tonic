@@ -1,5 +1,6 @@
-# wip908 (1.9.7): (1) MIDI CC 115 = the A / B slider (0 = A, 127 = B), global; (2) on the PERFORM page SELECT moves the slider in BIG steps
-# (a detent = 4 values, 33 places 0 4 ... 124 127) and the sound glides; ACCENT + SELECT stays fine (1 a click).
+# wip908 (1.9.7): (1) MIDI CC 115 = the A / B slider (0 = A, 127 = B), global; (2) on the PERFORM page the slider moves in BIG steps
+# (a detent = 4 values, 33 places 0 4 ... 124 127) and the sound glides; ACCENT + turn stays fine (1 a click).
+# wip926 (1.9.8): the knob is ALGORITHM now (was SELECT): ALGORITHM on PERFORM = big steps, ACCENT + ALGORITHM = fine; SELECT does not touch the slider there any more.
 # Hex on the midi line: 73 = CC 115, 40 = 64, 7F = 127.
 wait 300
 expect mopos 0
@@ -24,40 +25,49 @@ tap HOME
 wait 200
 tap HOME
 wait 400
+# SELECT alone does NOT move the slider on PERFORM any more (wip926)
 turn SELECT 1
 wait 200
+expect mopos 0
+turn SELECT -1
+wait 200
+turn ALGO 1
+wait 200
 expect mopos 4
-turn SELECT 3
+# wip933: sound A and sound B are identical here, so ALTER B? came: NO (OCT-); it does not come again
+tap OCT-
+wait 200
+turn ALGO 3
 wait 300
 expect mopos 16
-turn SELECT -1
+turn ALGO -1
 wait 200
 expect mopos 12
 # the ends are exact: 127 (not 128), and 0
-turn SELECT 40
+turn ALGO 40
 wait 300
 expect mopos 127
-turn SELECT -1
+turn ALGO -1
 wait 200
 expect mopos 124
-turn SELECT -40
+turn ALGO -40
 wait 300
 expect mopos 0
-# ACCENT + SELECT = fine, 1 a click
+# ACCENT + ALGORITHM = fine, 1 a click
 key b9 down
 wait 100
-turn SELECT 3
+turn ALGO 3
 key b9 up
 wait 200
 expect mopos 3
 # and from between two places (3) the big step goes to the NEXT place in the direction of the turn: 4, then back down to 0
-turn SELECT 1
+turn ALGO 1
 wait 200
 expect mopos 4
-turn SELECT -1
+turn ALGO -1
 wait 200
 expect mopos 0
-turn SELECT 1
+turn ALGO 1
 wait 200
 expect mopos 4
 shot morph_perf_coarse.png

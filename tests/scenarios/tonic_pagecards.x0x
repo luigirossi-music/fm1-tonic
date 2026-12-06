@@ -1,5 +1,5 @@
 # wip381: the FX button's pages as the manual's chapter 1A describes them (and the screenshots of its page cards,
-# docs/img/pages/shot-*.png: fx1_mix, fx2_perform, fx2b_msp, fx_sel1 = REVERB, fx_sel3 = REVERB 2, fx_sel2 = DELAY, fx_sel4 = DELAY 2)
+# docs/img/pages/shot-*.png: fx1_mix, fx2_perform, fx_sel1 = REVERB, fx_sel3 = REVERB 2, fx_sel2 = DELAY, fx_sel4 = DELAY 2)
 wait 300
 tap FX
 expect view 9
@@ -8,11 +8,6 @@ tap FX
 expect view 2
 expect curpage 1
 shot fx2_perform.png
-turn ALGO 1 80
-wait 200
-shot fx2b_msp.png
-turn ALGO -1 80
-wait 200
 # SELECT walks PERFORM, REVERB, DELAY, REVERB 2, DELAY 2 and stops at the end
 turn SELECT 1 80
 wait 200
