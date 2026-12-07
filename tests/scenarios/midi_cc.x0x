@@ -146,7 +146,7 @@ tap GLO
 tap GLO
 tap GLO
 tap GLO
-turn SELECT 20
+turn SELECT 21
 turn ALGO 1
 expect classic 1
 ccmode 2 0

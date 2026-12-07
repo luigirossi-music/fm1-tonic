@@ -1,0 +1,46 @@
+# wip953 (1.9.9): GLO > ZOOM KNOB is back. YES (default): a turned K3 / K4 knob that used to zoom grows 35 % in place (the value box stays); NO: it stays its size.
+# The GLO mixer's touched pan knob grows only with ZOOM KNOB = YES (it grew with NO too before).
+wait 300
+expect zoomoff 0
+tap ENV
+turn K4 10 80
+shot zg_osc_k4_on.png
+wait 1500
+tap SEL
+turn K3 10 80
+shot zg_pmod_k3_on.png
+wait 1500
+tap GLO
+tap GLO
+expect view 3
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+turn K2 20 80
+shot zg_gmix_pan_on.png
+wait 1500
+# the setting: GLO x3 more = the settings list, 14 rows down = ZOOM KNOB
+tap GLO
+tap GLO
+tap GLO
+wait 100
+turn SELECT 14
+turn ALGO -1
+expect zoomoff 1
+shot zg_list_off.png
+tap HOME
+wait 100
+tap ENV
+turn K4 10 80
+shot zg_osc_k4_off.png
+wait 1500
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+expect view 3
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+turn K2 20 80
+shot zg_gmix_pan_off.png

@@ -138,9 +138,10 @@ static uint16_t footer_text(const char **a, const char **b, const char **c);
 static void mark_dirty(void) { ui.dirty = 1; ui.snd_pend = 1; }
 
 /* the encoders, read for the UI: a turn counts as being touched (the autosave waits for quiet) */
+static int32_t renc_take(int role);                    /* wip949: the remote panel's knobs (below, with rkeys) */
 static int32_t enc(int role)
 {
-    int32_t v = plat_enc(role);
+    int32_t v = plat_enc(role) + renc_take(role);
     if (v)
         ui.act_t = ui.turn_t = plat_ms();
     return v;
@@ -1409,7 +1410,7 @@ static void open_global(void)
     list_add(PR(R_PALETTE, 0, 0, 0));
     list_add(PR(R_LITE, 0, 0, 0));                        /* wip818: SCREEN COLOUR, right under THEME */
     list_add(PR(R_PERFSQ, 0, 0, 0));                      /* wip844: PERFORM LOOK, NUMBER / SQUARES */
-    list_add(PR(R_ZOOM, 0, 0, 0));
+    list_add(PR(R_ZOOM, 0, 0, 0));                        /* wip953: ZOOM KNOB YES / NO is back: YES = the turned knob grows 35 % (gt_zoom_grow); the value box shows in both cases */
     list_rows[ui.list_n++] = PR(R_HDR, GR_PROJECT, 0, 0);
     list_add(PR(R_ACT, ACT_SAVE, 0, 0));
     list_add(PR(R_AUTOSAVE, 0, 0, 0));
@@ -1789,7 +1790,7 @@ static uint32_t mo_until;                             /* the whole-screen slider
 static uint8_t mo_play;                               /* wip908: the position the ENGINE plays while it glides to proj.set.mo_pos (the PERFORM slider moves in big steps, the sound follows smoothly) */
 static uint8_t mo_gl;                                 /* wip908: 1 = the engine is gliding (mo_blend uses mo_play instead of mo_pos) */
 static uint8_t mo_prev;                               /* wip925: the slider place the engine was last pushed at (the glide pushes only the knobs whose blend differs between it and mo_play; replaces a 336-byte cache: the JieLi RAM overflowed by 212 bytes) */
-static uint8_t mo_noask;                              /* wip933: 1 = he answered NO to ALTER B?: do not ask again until the next start-up, or until sound A and sound B have been different and are the same again */
+static uint32_t mo_ask_until;                         /* wip958: ALTER B? came: it does not come again before this time (plat_ms, +15 s from the moment the question appears; yes, no or home do not matter). 0 = free. */
 static int16_t mo_bpos = -1;                          /* wip925: >= 0 = mo_blend uses this place (for the comparison in mo_push_diff) */
 static void mo_fresh(void)                            /* a new sound (preset, reset): B = a copy of A, slider 0, selector A */
 {
@@ -1804,7 +1805,7 @@ static void mo_fresh(void)                            /* a new sound (preset, re
     proj.set.mo_mark = X0X_MO_MARK;
     mo_until = 0;
     mo_gl = 0;
-    mo_noask = 0;                                      /* wip933: a new sound: B = A again, the question may come again */
+    mo_ask_until = 0;                                  /* wip933: a new sound: B = A again, the question may come again */
 }
 static void mo_ensure(void)                           /* a project that never stored sound B: B = A */
 {
@@ -2003,7 +2004,7 @@ static void mo_set_cc(int val)
 /* wip933 (1.9.8) A / B IDENTICAL, ALTER B?: the slider is moved (ACCENT + ALGORITHM on any page, ALGORITHM on PERFORM, SELECT on the pattern page: all go through
  * morph_turn_r; a MIDI CC does not ask) and sound B of EVERY track is the same as sound A (all knobs that are blended; LEVEL is not part of it): the whole-screen question
  * ALTER B? comes (OCT+ yes: sound B of all the tracks gets a subtle variation, so there is something to morph to; OCT- / HOME no). If even ONE knob of ONE track
- * differs, nothing comes. NO is kept in mind (mo_noask) until the next start-up or until A and B were different and are the same again. */
+ * differs, nothing comes. wip958: it comes at EVERY move of the slider while they are the same, but after it came the next one waits 15 s (mo_ask_until), whatever he answered. */
 static int mo_same(void)
 {
     int v, i;
@@ -2047,10 +2048,11 @@ static void morph_turn_r(int role, int32_t e, int coarse)
     }
     mo_until = plat_ms() + 900u;
     if (np != old && ui.overlay == O_NONE) {          /* wip933: A / B IDENTICAL, ALTER B? */
-        if (!mo_same())
-            mo_noask = 0;                              /* different: a NO from before is forgotten, so the question comes again when they are the same again */
-        else if (!mo_noask)
+        uint32_t now = plat_ms();
+        if (mo_same() && (int32_t)(mo_ask_until - now) <= 0) {   /* wip958: EVERY move of the slider asks while A and B are the same, but after a question 15 s must pass before the next one */
+            mo_ask_until = now + 15000u;
             ask(ACT_ALTERB, 0, "ALTER B?", "A / B IDENTICAL");
+        }
     }
 }
 
@@ -4627,8 +4629,7 @@ static void button_tap(int b)
                 }
             } else if (b == B_OCTDN || b == B_HOME) {
                 ui.overlay = O_NONE;
-                if (ui.ask_act == ACT_ALTERB) {              /* wip933: NO: it is kept in mind, the question does not come again until the next start-up, or until A and B have been different and are the same again */
-                    mo_noask = 1;
+                if (ui.ask_act == ACT_ALTERB) {              /* wip933: NO (wip958: the 15 s wait started when the question came) */
                     say("B NOT CHANGED", 0);
                 } else
                     say("CANCELLED", 0);
@@ -4885,9 +4886,33 @@ static int fill_combo(int b)
 }
 
 static uint32_t rkeys;                                 /* wip385: the REMOTE PANEL's keys held (bit k = panel key k), OR-ed into the real keys in input() */
+static uint32_t rbtn;                                  /* wip949: the REMOTE PANEL's BUTTONS held (bit b = button B_*), OR-ed into the real buttons in input() */
+static int16_t racc[NE], rlast[NE];                    /* wip949: the remote knobs: turns not taken yet (raw steps), the last absolute value */
+static uint8_t rhave[NE];
+static void renc_add(int role, int d)
+{
+    int v = racc[role] + d;
+    racc[role] = (int16_t)(v > 200 ? 200 : v < -200 ? -200 : v);
+}
+static void renc_abs(int role, int val)               /* an absolute knob: the first value only sets the start, then the change is the turn */
+{
+    if (rhave[role])
+        renc_add(role, val - rlast[role]);
+    rhave[role] = 1;
+    rlast[role] = (int16_t)val;
+}
+static int32_t renc_take(int role)                     /* the whole detents waiting: the choosing knobs (SELECT, ALGORITHM, PRESET) go 4 raw steps to a detent, K1-K4 one to one */
+{
+    int div = role < EN_K1 ? 4 : 1, n;
+    if (role < 0 || role >= NE)
+        return 0;
+    n = racc[role] / div;
+    racc[role] = (int16_t)(racc[role] - n * div);
+    return n;
+}
 static void input(void)
 {
-    uint32_t btn = plat_buttons(), keys = plat_keys() | rkeys, ch, i;   /* wip385: rkeys = the remote panel's keys */
+    uint32_t btn = plat_buttons() | rbtn, keys = plat_keys() | rkeys, ch, i;   /* wip385: rkeys = the remote panel's keys */
     int e;
     if (ui.lowbatt) {                                  /* wip605: LOW BATTERY: only HOME is heard (it leaves); keys, buttons and knobs wait */
         for (i = 0; i < NE; i++)
@@ -7808,6 +7833,39 @@ static uint16_t nero_knob_c(uint16_t c)
     for (s = 184; s < 249 && (int32_t)NERO_L[s] < T; s++) {}
     return (uint16_t)(((s >> 3) << 11) | ((s >> 2) << 5) | (s >> 3));
 }
+/* wip954: a sprite drawn sc times bigger around its centre (cx, cy), bilinear: the grown knobs keep the look of the sprite (shadow, groove, button) */
+static void gt_blit_sc(int32_t cx, int32_t cy, int32_t w, int32_t h, const uint8_t *ix, const uint16_t *pal, const uint8_t *a, float sc)
+{
+    const int32_t dw = (int32_t)((float)w * sc + 0.5f) + 1, dh = (int32_t)((float)h * sc + 0.5f) + 1;
+    int32_t i, j;
+    for (j = 0; j < dh; j++)
+        for (i = 0; i < dw; i++) {
+            float sx = ((float)i + 0.5f - (float)dw * 0.5f) / sc + (float)w * 0.5f - 0.5f, sy = ((float)j + 0.5f - (float)dh * 0.5f) / sc + (float)h * 0.5f - 0.5f;
+            int32_t x0 = (int32_t)fm_floorf(sx), y0 = (int32_t)fm_floorf(sy), k;
+            float fx = sx - (float)x0, fy = sy - (float)y0, wt[4], sa = 0.0f, sr = 0.0f, sg = 0.0f, sb = 0.0f;
+            wt[0] = (1.0f - fx) * (1.0f - fy);
+            wt[1] = fx * (1.0f - fy);
+            wt[2] = (1.0f - fx) * fy;
+            wt[3] = fx * fy;
+            for (k = 0; k < 4; k++) {
+                int32_t xx = x0 + (k & 1), yy = y0 + (k >> 1);
+                float al, wa;
+                uint16_t c;
+                if (xx < 0 || yy < 0 || xx >= w || yy >= h)
+                    continue;
+                al = (float)a[yy * w + xx];
+                wa = wt[k] * al;
+                c = pal[ix[yy * w + xx]];
+                sa += wa;
+                sr += wa * (float)(c >> 11);
+                sg += wa * (float)((c >> 5) & 63u);
+                sb += wa * (float)(c & 31u);
+            }
+            if (sa < 0.5f)
+                continue;
+            gt_px(cx - dw / 2 + i, cy - dh / 2 + j, (uint16_t)(((uint32_t)(sr / sa + 0.5f) << 11) | ((uint32_t)(sg / sa + 0.5f) << 5) | (uint32_t)(sb / sa + 0.5f)), (uint32_t)(sa > 255.0f ? 255.0f : sa));
+        }
+}
 static void gt_blit_k(int32_t x0, int32_t y0, const uint8_t *ix, const uint16_t *pal, const uint8_t *a)   /* the two 73 x 73 knob bodies (66 palette greys) */
 {
     uint16_t p2[66];
@@ -7819,6 +7877,18 @@ static void gt_blit_k(int32_t x0, int32_t y0, const uint8_t *ix, const uint16_t 
     for (i = 0; i < 66; i++)
         p2[i] = nero_knob_c(pal[i]);
     gt_blit(x0, y0, GTS_KNOB_W, GTS_KNOB_H, ix, p2, a);
+}
+static void gt_blit_ks(int32_t cx, int32_t cy, const uint8_t *ix, const uint16_t *pal, const uint8_t *a, float sc)   /* wip954: the same, grown, centred on (cx, cy) */
+{
+    uint16_t p2[66];
+    int32_t i;
+    if (!nero_on) {
+        gt_blit_sc(cx, cy, GTS_KNOB_W, GTS_KNOB_H, ix, pal, a, sc);
+        return;
+    }
+    for (i = 0; i < 66; i++)
+        p2[i] = nero_knob_c(pal[i]);
+    gt_blit_sc(cx, cy, GTS_KNOB_W, GTS_KNOB_H, ix, p2, a, sc);
 }
 typedef struct { const gt_glyph_t *g; int32_t mid8; } gt_face_t;
 static const gt_face_t GTF_TITLE = {gtf_title, GTF_TITLE_MID}, GTF_MID = {gtf_mid, GTF_MID_MID}, GTF_SIDE = {gtf_side, GTF_SIDE_MID},
@@ -8038,15 +8108,30 @@ static void gt_slider20(int32_t y, float v, const char *l, const char *m, const 
 }
 /* a big knob (diameter 56): raised body, groove + blue arc from 6 o'clock clockwise (330 degrees, dark blue to light cyan), white thumb, inner button with the label */
 static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int hot, int mode);
+static void gt_knob_bs(int32_t cx, int32_t cy, const char *label, float v, int hot, int mode, float sc);
 static void gt_knob(int32_t cx, int32_t cy, const char *label, float v, int hot) { gt_knob_b(cx, cy, label, v, hot, 0); }
+/* wip953: ZOOM KNOB = YES: the turned knob of the skin's pages that used to zoom grows 35 % in place (R 28 -> 37.8). gt_knob_b does not draw it, it only notes it (gt_gr);
+ * gt_zoom_grow_flush() draws it once the page and the value box are done, so the neighbours do not paint over it and the top-half box does not cut it.
+ * Only K3 / K4: the K1 / K2 knobs sit under the bottom value box (his rule), a bigger knob there would not be seen. */
+#define GT_ZOOM_PCT 35
+#define GT_PAN_PCT 90                                                         /* wip954: the GLOBAL MIXER's touched pan knob */
+static int gt_zoom_cell(int t);
+static struct { int on; int32_t cx, cy; float v; int mode; char lab[6]; } gt_gr;
+static int gt_zoom_grow_cell(int32_t cx, int32_t cy)
+{
+    const int i = (int)((cx + 14) / 59);
+    if (proj.set.zoom_off || cy != 159 || i < 2 || i > 3 || ui.touched != i)
+        return 0;
+    return gt_zoom_cell(i);
+}
 /* wip831: the ring mode of a knob: 1 = the pan (symmetric, centre purple), 2 = the LOW CUT (lit from the pointer to the END of the sweep: full at 20 Hz = nothing cut,
  * grey at 663 Hz: the mirror of the HIGH CUT, which is full at its open end 22 kHz and empties as it is turned left), 0 = a normal knob (lit from the start to the pointer) */
 static int knob_mode(pref_t r) { return is_pan(r) ? 1 : r.kind == R_SHLO ? 2 : 0; }
 /* bip = 1: a centred knob (the PAN): the blue runs from the middle (12 o'clock) to the value, left or right */
-static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int hot, int mode)
+static void gt_knob_bs(int32_t cx, int32_t cy, const char *label, float v, int hot, int mode, float sc)   /* wip954: sc = the size (1.0 normal; the zoom grows it) */
 {
     const int bip = mode == 1, rev = mode == 2;
-    const float R = 28.0f, ra = 23.8f, aw = 4.0f, sweep = 330.0f / 360.0f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
+    const float R = 28.0f * sc, ra = 23.8f * sc, aw = 4.0f * sc, m = R + 1.0f, sweep = 330.0f / 360.0f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
     const float st = bip ? 105.0f / 360.0f : 0.25f;                              /* wip565: the pan knob's groove is SYMMETRIC about 12 o'clock (105 to 435 degrees) */
     int32_t x, y;
     float ang, tx, ty;
@@ -8067,9 +8152,12 @@ static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int ho
     } else
         hi = v;
     (void)R;
-    gt_blit_k(cx - 36, cy - 36, bip ? gts_knobp_i : gts_knob_i, bip ? gts_knobp_p : gts_knob_p, bip ? gts_knobp_a : gts_knob_a);   /* body, shadows, the groove and the inner button */
-    for (y = -28; y <= 28; y++)
-        for (x = -28; x <= 28; x++) {
+    if (sc == 1.0f)
+        gt_blit_k(cx - 36, cy - 36, bip ? gts_knobp_i : gts_knob_i, bip ? gts_knobp_p : gts_knob_p, bip ? gts_knobp_a : gts_knob_a);   /* body, shadows, the groove and the inner button */
+    else
+        gt_blit_ks(cx, cy, bip ? gts_knobp_i : gts_knob_i, bip ? gts_knobp_p : gts_knob_p, bip ? gts_knobp_a : gts_knob_a, sc);
+    for (y = -(int32_t)m; y <= (int32_t)m; y++)
+        for (x = -(int32_t)m; x <= (int32_t)m; x++) {
             float d = fm_sqrtf((float)(x * x + y * y)), a, t;
             a = fm_clampf(ra + aw * 0.5f + 0.5f - d, 0.0f, 1.0f) * fm_clampf(d - (ra - aw * 0.5f) + 0.5f, 0.0f, 1.0f);
             if (a <= 0.0f)
@@ -8101,9 +8189,30 @@ static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int ho
     tx = fcx + ra * fm_cosf(ang);
     ty = fcy + ra * fm_sinf(ang);
     for (x = 3; x >= 1; x--)                                                    /* the white thumb with its soft shadow */
-        gt_disc(tx + 0.6f, ty + 1.0f, 3.6f + (float)x * 0.5f, GT_SH, 3);
-    disc(tx, ty, 3.6f, nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250));   /* wip793: a 565 white decodes to 248 = a mid grey (120) after the dark map; the dark map turns DARK ink into white, so in NEROTONIC the dot is drawn dark */
-    gt_text((label[0] && label[1] && label[2] && label[3]) ? &GTF_KNOB4 : &GTF_KNOB3, fcx, fcy + 0.3f - 0.5f, label, hot ? GT_B1 : GT_INK, 1);
+        gt_disc(tx + 0.6f * sc, ty + 1.0f * sc, (3.6f + (float)x * 0.5f) * sc, GT_SH, 3);
+    disc(tx, ty, 3.6f * sc, nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250));   /* wip793: a 565 white decodes to 248 = a mid grey (120) after the dark map; the dark map turns DARK ink into white, so in NEROTONIC the dot is drawn dark */
+    if (sc == 1.0f)
+        gt_text((label[0] && label[1] && label[2] && label[3]) ? &GTF_KNOB4 : &GTF_KNOB3, fcx, fcy + 0.3f - 0.5f, label, hot ? GT_B1 : GT_INK, 1);
+    else
+        gt_text_sc((label[0] && label[1] && label[2] && label[3]) ? &GTF_KNOB4 : &GTF_KNOB3, fcx, fcy + 0.3f - 0.5f, label, hot ? GT_B1 : GT_INK, 1, sc);
+}
+static void gt_knob_b(int32_t cx, int32_t cy, const char *label, float v, int hot, int mode)
+{
+    if (hot && gt_zoom_grow_cell(cx, cy)) {                                      /* wip953: drawn later, 35 % bigger (gt_zoom_grow_flush) */
+        int n = 0;
+        gt_gr.on = 1;
+        gt_gr.cx = cx;
+        gt_gr.cy = cy;
+        gt_gr.v = v;
+        gt_gr.mode = mode;
+        while (label[n] && n < 5) {
+            gt_gr.lab[n] = label[n];
+            n++;
+        }
+        gt_gr.lab[n] = 0;
+        return;
+    }
+    gt_knob_bs(cx, cy, label, v, hot, mode, 1.0f);
 }
 static float gt_rsdf(float px, float py, float x0, float y0, float x1, float y1, float r);
 /* wip597 / wip598: the SIDECHAIN section of the SENDS page: a thin blue rounded outline that CLOSES round K3 (THRESHOLD) + K4 (INPUT), SIDECHAIN written over K3 and INPUT over K4, as big as the column allows */
@@ -9073,7 +9182,11 @@ static void gt_fader(int32_t x0, int32_t y0, float level, float meter, int muted
 /* the small pan knob: v = the pan 0..1 (64 / 127 = the centre); wip565: symmetric groove (105 to 435 degrees), centred = the whole ring purple */
 static void gt_pan_small(int32_t cx, int32_t cy, const char *label, float v, int hot, int grow)
 {
-    const float gs = grow ? 1.25f : 1.0f, k = 27.0f / 56.0f * gs, R = 13.5f * gs, ra = R - 4.2f * k, aw = 4.0f * k, sweep = 330.0f / 360.0f, st = 105.0f / 360.0f, fcx = (float)cx, fcy = (float)cy;
+    if (grow) {                                                                 /* wip955: 90 % bigger = 77 px: at the first / last track it would leave the screen, so it slides in (the others stay in place) */
+        const int32_t hw = (int32_t)(20.0f * (1.0f + (float)GT_PAN_PCT / 100.0f)) + 1;
+        cx = cx < hw ? hw : cx > 240 - hw ? 240 - hw : cx;
+    }
+    const float gs = grow ? 1.0f + (float)GT_PAN_PCT / 100.0f : 1.0f, k = 27.0f / 56.0f * gs, R = 13.5f * gs, ra = R - 4.2f * k, aw = 4.0f * k, sweep = 330.0f / 360.0f, st = 105.0f / 360.0f, fcx = (float)cx, fcy = (float)cy;
     const float vc = 64.0f / 127.0f;
     int32_t x, y;
     int centred;
@@ -9085,16 +9198,14 @@ static void gt_pan_small(int32_t cx, int32_t cy, const char *label, float v, int
         v = 0.5f;
     lo = v < 0.5f ? v : 0.5f;
     hi = v < 0.5f ? 0.5f : v;
-    if (grow) {                                                                 /* wip567: the touched knob grows 25 % (as the old skin), body by code */
-        gt_disc(fcx + 0.4f, fcy + 0.8f, R + 1.0f, GT_SH, 3);
-        disc(fcx, fcy, R, GT_DARK);
-        disc(fcx, fcy, R - 0.8f, GT_FILL);
-    } else
+    if (grow)                                                                   /* wip954: the touched pan knob grows 90 % (GT_PAN_PCT): the sprite, bigger, so it looks like the others */
+        gt_blit_sc(cx, cy, GTS_SKNOBP_W, GTS_SKNOBP_H, gts_sknobp_i, gts_sknobp_p, gts_sknobp_a, gs);
+    else
         gt_blit(cx - GTS_SKNOBP_W / 2, cy - GTS_SKNOBP_H / 2, GTS_SKNOBP_W, GTS_SKNOBP_H, gts_sknobp_i, gts_sknobp_p, gts_sknobp_a);
     if (centred)                                                                /* wip567: centred = the WHOLE knob RED (wip572) (body and ring) */
         gt_disc(fcx, fcy, R - 0.5f, GT_RED, 9);
     {
-        int32_t m = grow ? 21 : 15;
+        int32_t m = grow ? 32 : 15;
     for (y = cy - m; y < cy + m; y++)
         for (x = cx - m; x < cx + m; x++) {
             float dx = (float)x + 0.5f - fcx, dy = (float)y + 0.5f - fcy, d = fm_sqrtf(dx * dx + dy * dy), a, t;
@@ -9128,9 +9239,12 @@ static void gt_pan_small(int32_t cx, int32_t cy, const char *label, float v, int
     ang = (st + sweep * v) * FM_TWO_PI;
     tx = fcx + ra * fm_cosf(ang);
     ty = fcy + ra * fm_sinf(ang);
-    gt_disc(tx + 0.3f, ty + 0.5f, 1.74f + 0.5f, GT_SH, 3);
-    disc(tx, ty, 1.74f, (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)));
-    gt_text(&GTF_KNOBS, fcx, fcy + 0.15f - 0.5f, label, hot ? GT_B1 : GT_INK, 1);
+    gt_disc(tx + 0.3f * gs, ty + 0.5f * gs, (1.74f + 0.5f) * gs, GT_SH, 3);
+    disc(tx, ty, 1.74f * gs, (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)));
+    if (grow)
+        gt_text_sc(&GTF_KNOBS, fcx, fcy + 0.15f - 0.5f, label, hot ? GT_B1 : GT_INK, 1, gs);
+    else
+        gt_text(&GTF_KNOBS, fcx, fcy + 0.15f - 0.5f, label, hot ? GT_B1 : GT_INK, 1);
 }
 /* wip568: the PERFORM page in his skin: the pattern number (two digits fit) in a raised circle like a knob, the knobs REV DLY HPF and the ALL FX ON / OFF selector.
  * The circle: R 48, a blue ring (purple and blinking while the next pattern is queued: its number sits in a small purple disc), the number in Poppins Medium 48 (PNUM: a 2 digit number is 62 x 37 px, its corner is 36 px from the middle, the ring's inside is 40) */
@@ -9213,7 +9327,46 @@ static void draw_patsq_at(int y, int h)               /* wip866: the pads at hei
     if (pend && px == 6 && (plat_ms() % 500u) < 250u)
         psq_box(126, y, w, h, PUT, PUB, PUR, cue);
 }
-static void draw_patsq(void) { draw_patsq_at(6, 62); }
+static void draw_patsq(void) { draw_patsq_at(22, 52); }                         /* wip956: a little lower: the title PERFORM sits over it */
+/* wip956: the PATTERN page (SEQ 2nd press), SQUARES look: not the PERFORM page's slide + blink any more. TWO FIXED SLOTS: the playing pattern (the blue pad, left, NOW) and
+ * the next one (right, NEXT). Nothing slides. When a pattern is cued the purple pad FADES IN in its slot and then breathes softly (a slow pulse by the clock); with nothing
+ * cued the slot is an empty inset with "--". Same pads and colours as PERFORM, another way to move. */
+static uint32_t pq_t0;
+static int8_t pq_last = -1;
+static void draw_patpage(void)
+{
+    static const int BT[3] = {132, 214, 250}, BB[3] = {66, 176, 238}, BR[3] = {30, 120, 190};
+    static const int PUT[3] = {196, 150, 242}, PUB[3] = {148, 90, 210}, PUR[3] = {100, 56, 160};
+    static const int GR[3] = {200, 201, 200};                                   /* the page's ground: a fading pad goes into it */
+    const int y = 26, h = 92, w = 108;
+    int cur = seq.ppat[PART_909], cue = pat_next(), pend = cue >= 0 && cue != cur, k;
+    gt_text(&GTF_TITLE, 120.0f, 8.0f, "PATTERNS", GT_INK, 1);
+    psq_box(6, y, w, h, BT, BB, BR, cur);
+    if (pend) {
+        uint32_t now = plat_ms(), age;
+        int tt[3], tb[3], tr[3];
+        float a, ph;
+        if (pq_last != (int8_t)cue) {                                           /* a new cue: the fade starts now */
+            pq_last = (int8_t)cue;
+            pq_t0 = now;
+        }
+        age = now - pq_t0;
+        ph = (float)(age % 1600u) / 1600.0f * FM_TWO_PI;
+        a = age < 300u ? (float)age / 300.0f : 0.86f + 0.14f * fm_sinf(ph);   /* 0.3 s fade in, then a slow breath between 72 % and 100 % */
+        for (k = 0; k < 3; k++) {
+            tt[k] = GR[k] + (int)((float)(PUT[k] - GR[k]) * a);
+            tb[k] = GR[k] + (int)((float)(PUB[k] - GR[k]) * a);
+            tr[k] = GR[k] + (int)((float)(PUR[k] - GR[k]) * a);
+        }
+        psq_box(126, y, w, h, tt, tb, tr, cue);
+    } else {
+        pq_last = -1;
+        gt_inset_panel(126, y, 234, y + h, 14.0f);
+        gt_text(&GTF_PNUM, 180.0f, (float)y + (float)h * 0.5f + 1.25f, "--", RGB(138, 140, 139), 1);
+    }
+    gt_text(&GTF_SIDE, 60.0f, (float)(y + h + 13), "NOW", GT_INK, 1);
+    gt_text(&GTF_SIDE, 180.0f, (float)(y + h + 13), "NEXT", pend ? RGB(120, 70, 190) : GT_INK, 1);
+}
 /* wip935: SONG in the skin look: every bar a soft rounded card, the bar under the cursor a raised light blue pad (the same blue as the pattern pad), the heading small and grey, six rows of 23 px across the two bands */
 static void draw_song(int band)
 {
@@ -9272,9 +9425,10 @@ static void gt_page_perf(void)
     static const char *const LAB[3] = {"REV", "DLY", "HPF"};
     int i, on;
     int32_t x0 = 179, x1 = 237, y0 = 145, y1 = 173, tx;
-    if (!proj.set.perf_num)
+    if (!proj.set.perf_num) {
+        gt_text(&GTF_TITLE, 120.0f, 8.0f, "PERFORM", GT_INK, 1);                  /* wip956: the page's name, as the other skin pages have it */
         draw_patsq();
-    else
+    } else
     draw_patinfo_fit(82, 134);                                                  /* wip843: the number as big as before, drawn a little higher: the SOUND MORPH slider is under it */
     mo_perf_slider(88);
     /* wip625: the same pattern information as the normal screen (the purple PATTERN n box blinking when one is to come, the number big under it); only the knobs and the colours are the skin's */
@@ -9408,7 +9562,7 @@ static void gt_page_gmix(int k)
         gt_fader(xs[v], 16, lvl, mt, muted);
         nb[0] = (char)('1' + v);
         nb[1] = 0;
-        if (!(v == tv && panmode))
+        if (!(v == tv && panmode && !proj.set.zoom_off))                        /* wip953: ZOOM KNOB = NO: the touched pan knob does not grow (it did, whatever the setting said) */
             gt_pan_small(xs[v] + 11, 152, nb, (float)pv / 127.0f, 0, 0);
         else {
             tnb[0] = nb[0];
@@ -9571,44 +9725,54 @@ static int gt_mode_cell(int i)
 {
     return i == 0 && (ui.view == V_OSC || ui.view == V_NOISE || ui.view == V_NEV || ui.view == V_PMOD);   /* wip781: + the SEL page (pitch mod shape) */
 }
+/* wip952: the knobs that ZOOMED (a big knob over the whole area) now show the VALUE IN A BOX, like the sliders' (K1 / K2: the box in the bottom half over the knobs, K3 / K4:
+ * the box in the top half, so the knob being turned stays seen). The big takeover zoom stays off (GT_ZOOM_BIG 0); wip953: ZOOM KNOB = YES makes the K3 / K4 knob 35 % bigger (gt_zoom_grow_flush). The cells are the
+ * ones the old zoom took: not the slider cells (they have their own box), not PERFORM / SONG / the compressor, not the icon cells, not the choke switch, not RANDOM. */
+#define GT_ZOOM_BIG 0
+static int gt_zoom_cell(int t)
+{
+    pref_t r;
+    if (!gt_big_page() || gt_perf() || ui.view == V_SONG || fx_comp_page() || ui.overlay != O_NONE || ui.help)
+        return 0;
+    if (t < 0 || t > 3 || gt_slider_cell(t))
+        return 0;
+    if (ui.view == V_MIX2 && cur_page() == 1 && t < 4)
+        return 0;                                                               /* SENDS: REV / DLY have their symbols, K3 / K4 as before */
+    if (t == 0 && (ui.view == V_PMOD || ui.view == V_OSC || ui.view == V_NEV || ui.view == V_NOISE))
+        return 0;                                                               /* K1 = an icon cell (its own box) */
+    if (ui.view == V_NEV && t == 1)
+        return 0;                                                               /* the CHOKE switch */
+    if (ui.view == V_GLOB && t == 0)
+        return 0;                                                               /* GLOBAL K1 = the tempo: its big number is on the page */
+    if ((ui.view == V_VEL || ui.view == V_PMOD) && t == 3)
+        return 0;                                                               /* RANDOM SOUND / RANDOM ALL */
+    r = pg.r[cur_page()][t];
+    return r.kind != R_NONE && r.kind != R_ACT && pref_desc(r) != 0;
+}
 static int gt_slbox_on(void)
 {
     pref_t r;
     int t = ui.touched;
-    if (!gt_big_page() || ui.overlay != O_NONE || ui.help || gt_perf() || !(gt_slider_cell(t) || gt_mode_cell(t)))
+    if (!gt_big_page() || ui.overlay != O_NONE || ui.help || gt_perf() || !(gt_slider_cell(t) || gt_mode_cell(t) || gt_zoom_cell(t)))
         return 0;
     r = pg.r[cur_page()][t];
     return r.kind != R_NONE && pref_desc(r) != 0;
 }
 static int gt_zoom_on(void)
 {
-    pref_t r;
-    int t = ui.touched;
-    if (!gt_big_page() || proj.set.zoom_off || gt_perf() || ui.view == V_SONG || fx_comp_page() || ui.overlay != O_NONE || ui.help)
+    if (!GT_ZOOM_BIG || proj.set.zoom_off)                                      /* wip952: no big zoom for the moment: the value shows in the box (gt_slider_box) */
         return 0;
-    if (t < 0 || t > 3 || gt_slider_cell(t))
-        return 0;                                                               /* wip577: a knob with a slider moving together = the slider's rectangle (gt_slider_box), not a zoom */
-    if (ui.view == V_MIX2 && cur_page() == 1 && t < 4)
-        return 0;                                                               /* wip599: SENDS: REV and DLY have their symbols (cube, circle): no zoom; wip751: K3 (CHORUS) and K4 (THRESHOLD, it opens the SIDECHAIN page) neither */
-    if (t == 0 && (ui.view == V_PMOD || ui.view == V_OSC || ui.view == V_NEV || ui.view == V_NOISE))
-        return 0;                                                               /* K1 = an icon cell */
-    if (ui.view == V_NEV && t == 1)
-        return 0;                                                               /* the CHOKE switch */
-    if (ui.view == V_GLOB && t == 0)
-        return 0;                                                               /* wip828 / wip861: GLOBAL K1 = the tempo: its big number is already on the page */
-    if ((ui.view == V_VEL || ui.view == V_PMOD) && t == 3)
-        return 0;                                                               /* RANDOM SOUND / wip610 RANDOM ALL */
-    r = pg.r[cur_page()][t];
-    return r.kind != R_NONE && r.kind != R_ACT && pref_desc(r) != 0;
+    return gt_zoom_cell(ui.touched);
 }
 /* a big knob (R 56): the sprite look by code: soft shadow, light body, the groove with the blue value arc, the inner button, the white thumb. bip = a centred knob (pan). */
-static void gt_knob_big(int32_t cx, int32_t cy, float v, int mode)
+static void gt_knob_big(int32_t cx, int32_t cy, float v, int mode, float sc)   /* wip953: sc = the size (1.0 = R 56; the 35 % zoom of a skin knob R 28 is sc 0.675) */
 {
     const int bip = mode == 1, rev = mode == 2;
-    const float R = 56.0f, ra = 47.6f, aw = 8.0f, sweep = 330.0f / 360.0f, st = bip ? 105.0f / 360.0f : 0.25f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
+    const float R = 56.0f * sc, ra = 47.6f * sc, aw = 8.0f * sc, sweep = 330.0f / 360.0f, st = bip ? 105.0f / 360.0f : 0.25f, fcx = (float)cx + 0.5f, fcy = (float)cy + 0.5f;
     float lo = 0.0f, hi, ang, tx, ty;
     int32_t x, y;
     int centred = 0, k;
+    const int32_t m = (int32_t)R + 1;
     v = fm_clampf(v, 0.0f, 1.0f);
     if (bip) {
         const float vc = 64.0f / 127.0f;
@@ -9624,12 +9788,12 @@ static void gt_knob_big(int32_t cx, int32_t cy, float v, int mode)
     } else
         hi = v;
     for (k = 4; k >= 1; k--)
-        gt_disc(fcx + 1.0f, fcy + 2.4f, R + (float)k * 1.3f, GT_SH, 3);          /* the soft shadow */
-    gt_disc(fcx, fcy, R + 0.6f, GT_DARK, 16);
-    gt_disc(fcx - 0.6f, fcy - 0.8f, R - 0.4f, GT_LIGHT, 16);
-    gt_disc(fcx + 0.4f, fcy + 0.6f, R - 1.6f, GT_FILL, 16);
-    for (y = -56; y <= 56; y++)
-        for (x = -56; x <= 56; x++) {
+        gt_disc(fcx + 1.0f * sc, fcy + 2.4f * sc, R + (float)k * 1.3f * sc, GT_SH, 3);          /* the soft shadow */
+    gt_disc(fcx, fcy, R + 0.6f * sc, GT_DARK, 16);
+    gt_disc(fcx - 0.6f * sc, fcy - 0.8f * sc, R - 0.4f * sc, GT_LIGHT, 16);
+    gt_disc(fcx + 0.4f * sc, fcy + 0.6f * sc, R - 1.6f * sc, GT_FILL, 16);
+    for (y = -m; y <= m; y++)
+        for (x = -m; x <= m; x++) {
             float d = fm_sqrtf((float)(x * x + y * y)), a, t;
             a = fm_clampf(ra + aw * 0.5f + 0.5f - d, 0.0f, 1.0f) * fm_clampf(d - (ra - aw * 0.5f) + 0.5f, 0.0f, 1.0f);
             if (a <= 0.0f)
@@ -9655,16 +9819,16 @@ static void gt_knob_big(int32_t cx, int32_t cy, float v, int mode)
         gt_disc(fcx + ra * fm_cosf(a1), fcy + ra * fm_sinf(a1), aw * 0.5f, GT_B2, 16);
     }
     for (k = 3; k >= 1; k--)
-        gt_disc(fcx + 0.8f, fcy + 1.6f, 30.0f + (float)k * 1.2f, GT_SH, 3);         /* the inner button */
-    gt_disc(fcx, fcy, 30.0f, GT_DARK, 16);
-    gt_disc(fcx - 0.4f, fcy - 0.6f, 29.2f, GT_LIGHT, 16);
-    gt_disc(fcx + 0.3f, fcy + 0.5f, 28.0f, RGB(214, 215, 214), 16);
+        gt_disc(fcx + 0.8f * sc, fcy + 1.6f * sc, (30.0f + (float)k * 1.2f) * sc, GT_SH, 3);         /* the inner button */
+    gt_disc(fcx, fcy, 30.0f * sc, GT_DARK, 16);
+    gt_disc(fcx - 0.4f * sc, fcy - 0.6f * sc, 29.2f * sc, GT_LIGHT, 16);
+    gt_disc(fcx + 0.3f * sc, fcy + 0.5f * sc, 28.0f * sc, RGB(214, 215, 214), 16);
     ang = (st + sweep * v) * FM_TWO_PI;
     tx = fcx + ra * fm_cosf(ang);
     ty = fcy + ra * fm_sinf(ang);
     for (k = 3; k >= 1; k--)
-        gt_disc(tx + 1.0f, ty + 1.8f, 7.0f + (float)k * 1.0f, GT_SH, 3);
-    gt_disc(tx, ty, 7.0f, (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)), 16);
+        gt_disc(tx + 1.0f * sc, ty + 1.8f * sc, (7.0f + (float)k * 1.0f) * sc, GT_SH, 3);
+    gt_disc(tx, ty, 7.0f * sc, (nero_on ? RGB(40, 42, 44) : RGB(250, 250, 250)), 16);
 }
 static void gt_page_zoom(void)
 {
@@ -9686,7 +9850,7 @@ static void gt_page_zoom(void)
         nf = &GTF_BAR;
     nsc = gt_fit(nf, nm, 8 * 104, nf == &GTF_BAR ? 1.0f : 1.35f);                /* wip808: the grey NAME up to 1.35 times, fitted to the room right of the knob */
     dim = extra_off(r);
-    gt_knob_big(68, 104, pref_frac(r), knob_mode(r));
+    gt_knob_big(68, 104, pref_frac(r), knob_mode(r), 1.0f);
     if (dim)
         gt_disc(68.5f, 104.5f, 64.0f, C_BG, 10);
     if (ub[0])
@@ -9707,6 +9871,19 @@ static void gt_page_zoom(void)
         gt_text_sc(&GTF_KNOB3, 232.0f, 108.0f, ub, RGB(110, 112, 114), 2, usc);
 }
 
+/* wip953: the grown knob (see gt_gr): the skin knob's R 28 times 1.35, the label inside in the blue of a touched knob, a little bigger */
+static void gt_zoom_grow_flush(void)
+{
+    const float gk = (100.0f + (float)GT_ZOOM_PCT) / 100.0f;
+    int32_t cx = gt_gr.cx;
+    if (!gt_gr.on)
+        return;
+    gt_gr.on = 0;
+    if (cx > 240 - (int32_t)(28.0f * gk + 3.0f))                                 /* K4 at the right edge: keep the whole grown knob on the screen (it moves a few px left) */
+        cx = 240 - (int32_t)(28.0f * gk + 3.0f);
+    gt_knob_bs(cx, gt_gr.cy, gt_gr.lab, gt_gr.v, 1, gt_gr.mode, gk);            /* wip954: the SAME knob as the others (sprite + groove + thumb), only bigger */
+}
+
 /* wip577: the slider's big rectangle (as the old skin's draw_slider_box): over the knobs' place an inset panel with the NAME (grey) and the VALUE (big, readable);
  * OSC/NOISE MIX shows both halves (50.00/50.00). The sliders above it stay. */
 static void gt_slider_box(void)
@@ -9716,6 +9893,8 @@ static void gt_slider_box(void)
     const gt_face_t *nf = &GTF_TITLE, *vf = &GTF_ZVAL;
     int32_t avail8 = 218 * 8, uw = 0;
     int dim = extra_off(r), mix = is_mixsl(r), sq;
+    const int zc = gt_zoom_cell(ui.touched);                                    /* wip952: a knob that used to zoom (no slider): the same box, K3 / K4 in the TOP half */
+    const int32_t dy = zc && ui.touched >= 2 ? -96 : 0;
     slider_readout_text(r, pref_shown(r), t1, t2);                              /* (a held step shows its own locked value) */
     put_s(nb, t1);
     if (gt_mode_cell(ui.touched)) {                                             /* wip763: the mode knob: the title of the page's word, the NAME of the wave / filter / envelope */
@@ -9726,6 +9905,12 @@ static void gt_slider_box(void)
         put_s(nb, ui.view == V_OSC ? "WAVEFORM" : ui.view == V_NOISE ? "FILTER MODE" : ui.view == V_PMOD ? "PITCH MOD SHAPE" : "ENVELOPE MODE");   /* wip781: PMOD 0 = EXPONENTIAL, 1 = SINE, 2 = RANDOM (the icon order) */
         put_s(vb, mv >= 0 && mv < 3 ? MN[(ui.view == V_OSC ? 0 : ui.view == V_NOISE ? 3 : ui.view == V_PMOD ? 9 : 6) + mv] : caps_of(num));
         ub[0] = 0;
+    } else if (zc) {                                                            /* wip952: the zoom's grey NAME (OSC ATTACK, DIST ...) and its VALUE with the unit */
+        char num[16], unit[8];
+        put_s(nb, readout_name(&r));
+        pref_value_of(r, pref_shown(r), num, unit);
+        put_s(vb, caps_of(num));
+        put_s(ub, caps_of(unit));
     } else if (mix) {
         put_s(vb, t2);
         ub[0] = 0;
@@ -9738,8 +9923,11 @@ static void gt_slider_box(void)
         put_s(vb, caps_of(num));
         put_s(ub, caps_of(unit));
     }
-    cv_rect(0, 124, 240, 66, C_BG);
-    gt_inset_panel(6, 126, 234, 188, 9.0f);
+    if (dy)
+        cv_rect(0, 0, 240, 126, C_BG);                                          /* wip952: the top half cleared (the sliders / icons would peep out around a smaller box) */
+    else
+        cv_rect(0, 124, 240, 66, C_BG);
+    gt_inset_panel(6, 126 + dy, 234, 188 + dy, 9.0f);
     if (gt_tw8(nf, nb) > avail8)
         nf = &GTF_KNOB3;
     if (gt_tw8(nf, nb) > avail8)
@@ -9752,15 +9940,15 @@ static void gt_slider_box(void)
         vf = &GTF_KNOB3;
     if (!sq && gt_tw8(vf, vb) > avail8)
         vf = &GTF_BAR;
-    gt_text_sc(nf, 120.0f, 139.5f, nb, dim ? GT_SH : RGB(90, 92, 94), 1, nf == &GTF_TITLE ? gt_fit(nf, nb, 218 * 8, 1.35f) : 1.0f);   /* wip808: the grey NAME bigger */
+    gt_text_sc(nf, 120.0f, 139.5f + (float)dy, nb, dim ? GT_SH : RGB(90, 92, 94), 1, nf == &GTF_TITLE ? gt_fit(nf, nb, 218 * 8, 1.35f) : 1.0f);   /* wip808: the grey NAME bigger */
     if (ub[0]) {
         float tw8 = (float)gt_tw8(vf, vb) / 8.0f, x0 = 120.0f - ((float)uw + tw8) * 0.5f;
-        gt_text(vf, x0, 166.0f, vb, dim ? GT_SH : GT_INK, 0);
-        gt_text(&GTF_KNOB3, x0 + tw8 + 4.0f, 168.0f, ub, RGB(110, 112, 114), 0);
+        gt_text(vf, x0, 166.0f + (float)dy, vb, dim ? GT_SH : GT_INK, 0);
+        gt_text(&GTF_KNOB3, x0 + tw8 + 4.0f, 168.0f + (float)dy, ub, RGB(110, 112, 114), 0);
     } else if (sq)
-        gt_text_sq(vf, 120.0f, 166.0f, vb, dim ? GT_SH : GT_INK, avail8);
+        gt_text_sq(vf, 120.0f, 166.0f + (float)dy, vb, dim ? GT_SH : GT_INK, avail8);
     else
-        gt_text(vf, 120.0f, 166.0f, vb, dim ? GT_SH : GT_INK, 1);
+        gt_text(vf, 120.0f, 166.0f + (float)dy, vb, dim ? GT_SH : GT_INK, 1);
 }
 
 static void draw_quarters(void)
@@ -9815,7 +10003,7 @@ static void draw_quarters(void)
             cv_begin(240, Q_H, C_BG);
             cv_oy = -row * Q_H;
             if (!proj.set.perf_num)             /* wip866: the same pads as the PERFORM page, taller */
-                draw_patsq_at(30, 120);
+                draw_patpage();
             else
                 draw_patinfo(2 * Q_H);
             cv_oy = 0;
@@ -9843,6 +10031,7 @@ static void draw_quarters(void)
         }
         if (gt_big_page()) {   /* wip545 / wip552 / wip553 / wip554 / wip555: GRIGIOTONIC: the MIX and OSC pages in their own drawing, the whole area, no zoom rectangle */
             cv_oy = -row * Q_H;
+            gt_gr.on = 0;
             if (fx_comp_page())
                 gt_page_comp();
             else if (gt_perf())
@@ -9872,6 +10061,7 @@ static void draw_quarters(void)
             }
             if (gt_slbox_on())                              /* wip577: a slider's knob turned: the big rectangle over the knobs */
                 gt_slider_box();
+            gt_zoom_grow_flush();                           /* wip953: ZOOM KNOB = YES: the K3 / K4 knob 35 % bigger, over the page and the top box */
             gt_big_hint();                                  /* wip570 */
             cv_oy = 0;
             cv_commit(4 + row, 0, MAIN_Y + row * Q_H);
@@ -10034,6 +10224,30 @@ static void draw_quarters(void)
  * leds() builds the steady lights once per UI frame and only NOTES which keys blink (lq.mute / solo / cur); leds_out() adds them by the clock and sends the lights.
  * ui_leds_tick() calls leds_out() between the frames (the FM-1 draws few frames a second: frame-counted blinks came out uneven). */
 static struct { uint32_t b, k, d, f, mute, solo, cur; } lq;
+/* wip949 (B2): the REMOTE PANEL's lights go back out: when the remote channel is on, every light that CHANGES is a note on (lit) / note off (dark) on that channel,
+ * the 14 buttons as notes 80 + b (as they come in), ACCENT / FILL / FUNC as notes 73 / 75 / 78 (their keys); a controller that lights its pads from MIDI shows them */
+static void remote_lights(uint32_t b, uint32_t k)
+{
+    static uint32_t sent;                               /* what was last sent: bit 0-13 buttons, 14 ACCENT, 15 FILL, 16 FUNC */
+    uint32_t now = b & ((1u << NB) - 1u), diff, i;
+    int ch = proj.set.midi_ch[4];
+    if (ch < 1 || ch > 16) {
+        sent = 0;                                       /* remote off: nothing sent; when it comes on, only the lit ones go out */
+        return;
+    }
+    now |= ((k >> 20) & 1u) << 14;
+    now |= ((k >> 22) & 1u) << 15;
+    now |= ((k >> 25) & 1u) << 16;
+    diff = now ^ sent;
+    for (i = 0; i < 17; i++) {
+        uint32_t note, on = (now >> i) & 1u;
+        if (!((diff >> i) & 1u))
+            continue;
+        note = i < (uint32_t)NB ? (uint32_t)REMOTE_BTN0 + i : i == 14 ? 96u : i == 15 ? 95u : 94u;   /* wip950: ACCENT 96, FILL 95, FUNC 94 */
+        plat_midi_out((on ? 0x9u : 0x8u) | ((uint32_t)((on ? 0x90u : 0x80u) | (uint32_t)(ch - 1)) << 8) | (note << 16) | ((on ? 127u : 0u) << 24));
+    }
+    sent = now;
+}
 static void leds_out(void)
 {
     uint32_t ms = plat_ms(), k = lq.k;
@@ -10044,6 +10258,7 @@ static void leds_out(void)
     if (ms % 545u < 273u)
         k |= lq.cur;                                 /* 110 BPM */
     k |= ui.keys;
+    remote_lights(lq.b, k);                          /* wip949 */
     plat_keys_dim(lq.d & ~k);
     plat_keys_faint(lq.f & ~k & ~lq.d);
     plat_glow(proj.set.keyled == 1);
@@ -11241,11 +11456,26 @@ static void mo_small_btn(int32_t cx, int32_t cy, const char *ch, int on)
     gt_disc((float)cx + 0.5f, (float)cy, on ? 7.0f : 8.0f, on ? RGB(190, 236, 251) : RGB(235, 240, 240), 16);
     gt_text(&GTF_SIDE, (float)cx + 0.5f, (float)cy - 0.3f, ch, on ? GT_B1 : GT_INK, 1);
 }
+/* wip957: the groove of the PERFORM page's SOUND MORPH slider, SHORTER: the groove's art (232 wide) cut into its two round ends (12 columns each) with one middle column repeated between them, so the A and B discs have room on the two sides of it. x0 = the art's left edge, w = the total width the art is stretched to. */
+static void mo_groove_short(int32_t x0, int32_t y0, int32_t w)
+{
+    const int32_t CAP = 12, GW = GTS_GROOVE20_W, GH = GTS_GROOVE20_H;
+    int32_t i, j;
+    for (j = 0; j < GH; j++) {
+        for (i = 0; i < CAP; i++) {
+            gt_px(x0 + i, y0 + j, gts_groove20_p[gts_groove20_i[j * GW + i]], gts_groove20_a[j * GW + i]);
+            gt_px(x0 + w - CAP + i, y0 + j, gts_groove20_p[gts_groove20_i[j * GW + GW - CAP + i]], gts_groove20_a[j * GW + GW - CAP + i]);
+        }
+        for (i = CAP; i < w - CAP; i++)
+            gt_px(x0 + i, y0 + j, gts_groove20_p[gts_groove20_i[j * GW + 100]], gts_groove20_a[j * GW + 100]);
+    }
+}
 static void mo_perf_slider(int32_t y)
 {
-    int32_t cy = y + 10, tx = 29 + (int32_t)(fm_clampf((float)proj.set.mo_pos / 127.0f, 0.0f, 1.0f) * 183.0f + 0.5f), a = tx < 120 ? tx : 120, b = tx < 120 ? 120 : tx, x, j;
-    gt_blit(4, y - 4, GTS_GROOVE20_W, GTS_GROOVE20_H, gts_groove20_i, gts_groove20_p, gts_groove20_a);
-    for (x = 29; x < 212; x++) {
+    const int32_t XL = 44, XR = 196;                                            /* wip957: the thumb's travel (was 29 .. 212): the A disc sits at the left end, the B disc at the right end, level with the slider */
+    int32_t cy = y + 10, tx = XL + (int32_t)(fm_clampf((float)proj.set.mo_pos / 127.0f, 0.0f, 1.0f) * (float)(XR - XL) + 0.5f), a = tx < 120 ? tx : 120, b = tx < 120 ? 120 : tx, x, j;
+    mo_groove_short(26, y - 4, 188);
+    for (x = XL; x <= XR; x++) {
         gt_px(x, cy - 1, GT_INK, 118);
         gt_px(x, cy, GT_INK, 118);
     }
@@ -11253,8 +11483,8 @@ static void mo_perf_slider(int32_t y)
         for (x = a; x < b; x++)
             gt_px(x, cy + j, GT_B1, 255);
     mo_thumbx(tx, cy, GTS_THUMB15_W, GTS_THUMB15_H, 15, gts_thumb15_i, gts_thumb15_p, gts_thumb15_a);
-    mo_small_btn(16, y + 28, "A", proj.set.mo_pos < 127);
-    mo_small_btn(224, y + 28, "B", proj.set.mo_pos > 0);
+    mo_small_btn(16, cy, "A", proj.set.mo_pos < 127);
+    mo_small_btn(224, cy, "B", proj.set.mo_pos > 0);
     gt_text(&GTF_SIDE, 120.0f, (float)y + 28.0f, "SOUND MORPH", GT_INK, 1);
 }
 /* the PERFORM page (the grigiotonic one, the first of the two) shows the slider itself: no full screen then */
@@ -11404,13 +11634,48 @@ static void midi_queue_run(void)                       /* wip384 (S1): the queue
     uint32_t pkt;
     int guard = 32;
     int rem_on = proj.set.midi_ch[4] >= 1 && proj.set.midi_ch[4] <= 16;
-    if (!rem_on)
+    if (!rem_on) {
         rkeys = 0;                                     /* remote switched off with keys down: all up */
+        rbtn = 0;
+        rhave[0] = rhave[1] = rhave[2] = rhave[3] = rhave[4] = rhave[5] = rhave[6] = 0;
+        memset(racc, 0, sizeof racc);
+    }
     while (guard-- && engine_midi_pop(&pkt)) {
         uint32_t st = (pkt >> 8) & 0xFF, d1 = (pkt >> 16) & 0x7F, d2 = (pkt >> 24) & 0x7F, ty = st & 0xF0;
-        if (rem_on && (st & 0x0F) == (uint32_t)proj.set.midi_ch[4] - 1u && (ty == 0x90 || ty == 0x80 || (ty == 0xB0 && (d1 == 120 || d1 == 123)))) {
+        if (rem_on && (st & 0x0F) == (uint32_t)proj.set.midi_ch[4] - 1u && (ty == 0x90 || ty == 0x80 || (ty == 0xB0 && (d1 == 120 || d1 == 123 || REMOTE_IS_CC(d1))))) {
             if (ty == 0xB0) {
-                rkeys = 0;                             /* all notes off */
+                if (d1 == 120 || d1 == 123) {
+                    rkeys = 0;                         /* all notes off */
+                    rbtn = 0;
+                } else if (d1 >= REMOTE_CC_REL0 && d1 < REMOTE_CC_REL0 + NE) {
+                    renc_add((int)d1 - REMOTE_CC_REL0, (int)d2 - 64);   /* wip949: a relative knob: 64 = still */
+                } else if (d1 >= REMOTE_CC_ABS0 && d1 < REMOTE_CC_ABS0 + NE) {
+                    renc_abs((int)d1 - REMOTE_CC_ABS0, (int)d2);
+                } else if (d1 >= REMOTE_CC_BTN0 && d1 < REMOTE_CC_BTN0 + NB) {
+                    uint32_t m = 1u << (d1 - REMOTE_CC_BTN0);   /* a button as a CC: 64 or more = down */
+                    if (d2 >= 64)
+                        rbtn |= m;
+                    else
+                        rbtn &= ~m;
+                } else if (d1 >= 94 && d1 <= 96) {
+                    uint32_t m = 1u << (d1 == 94 ? 25 : d1 == 95 ? 22 : 20);   /* wip950: FUNC 94, FILL 95, ACCENT 96 (the keys of notes 78, 75, 73) */
+                    if (d2 >= 64)
+                        rkeys |= m;
+                    else
+                        rkeys &= ~m;
+                }
+            } else if (d1 >= 94 && d1 <= 96) {
+                uint32_t m = 1u << (d1 == 94 ? 25 : d1 == 95 ? 22 : 20);   /* wip950: the same three as NOTES 94 FUNC, 95 FILL, 96 ACCENT (the keyboard's own notes 73 / 75 / 78 stay: 74 is a white key) */
+                if (ty == 0x90 && d2)
+                    rkeys |= m;
+                else
+                    rkeys &= ~m;
+            } else if (d1 >= REMOTE_BTN0 && d1 < REMOTE_BTN0 + NB) {
+                uint32_t m = 1u << (d1 - REMOTE_BTN0);   /* wip949: a button as a note */
+                if (ty == 0x90 && d2)
+                    rbtn |= m;
+                else
+                    rbtn &= ~m;
             } else if (d1 >= REMOTE_NOTE0 && d1 < REMOTE_NOTE0 + NKEYS) {
                 uint32_t m = 1u << (d1 - REMOTE_NOTE0);
                 if (ty == 0x90 && d2)

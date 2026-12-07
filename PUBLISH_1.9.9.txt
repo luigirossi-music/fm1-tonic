@@ -1,0 +1,42 @@
+PUBLISH FM1 TONIC 1.9.9  (read it, then do it tomorrow, 7 Dec 2026)
+====================================================================
+The files: fm1-tonic-wip964.zip  (= firmware 1.9.9, manual 1.9.9.8 in six languages, What's new 1.9.9, Future updates, 6 items)
+Nothing is published yet. NOBODY HAS TRIED 1.9.9 ON THE FM-1 (everything was tested in the host simulator and the emulator only).
+
+BEFORE (2 minutes)
+1. Put fm1-tonic-wip964.zip on the Desktop (~/Desktop/fm1-tonic-wip964.zip).
+2. If you want to try it first on the FM-1: run step A below, press Install on the page (Chrome or Edge, FM-1 plugged in by USB), try the new things (list at the end), THEN do steps B and C.
+3. ALWAYS NAME THE ZIP in the commands: without a name the scripts take the highest wip number found in your home folder.
+
+THE COMMANDS (the OLD two-step way, NOT publish.sh). One at a time, wait for each to finish.
+
+A. Unpack and build the emulator:
+   bash ~/tonic.sh ~/Desktop/fm1-tonic-wip964.zip
+   (it opens the emulator in the browser; stop it with Ctrl+C in the terminal)
+
+B. Build the firmware and the website:
+   bash ~/tonic_site.sh ~/Desktop/fm1-tonic-wip964.zip
+   Wait until the terminal says: Install page is ready
+   Then press Ctrl+C ONCE in that terminal.
+   This step also checks the JieLi RAM link. If it stops with "region RAM overflowed by NNN bytes", DO NOT publish: send me the number NNN (the margin was small, see handoff 958).
+
+C. Put it on GitHub (firmware file, release page v1.9.9, website):
+   bash ~/fm1-x0x-main/github_publish.sh "1.9.9"
+   It stops by itself if docs/NEW.md has no 1.9.9 block (it has one: 8 items).
+
+AFTER (1 to 3 minutes for GitHub Pages)
+- Open https://luigirossi-music.github.io/fm1-tonic/emu/ : the button must say "What's new in 1.9.9"; open it: 8 items on top, then 1.9.8.
+- "Future updates" pop-up: 6 items (Wi-Fi / Bluetooth, Better engine calibration, PO-32, Second processor core, Keyboard notes: true length, The screen follows the MIDI knob).
+- The manual (six languages) says version 1.9.9.8; German has the two new sections (Remote-Panel, BeatStep Pro).
+- https://github.com/luigirossi-music/fm1-tonic/releases : release v1.9.9 with the .fwsc file and the same What's new + Future updates text.
+
+IF SOMETHING GOES WRONG
+- "STOP: ..." from github_publish.sh: read the line, nothing was half-published before the STOP; run it again after fixing.
+- Not logged in to GitHub: gh auth login (GitHub.com, HTTPS, Yes, Login with a web browser).
+- Only the texts changed later (What's new / manual / Future list, no firmware): bash ~/whatsnew_site.sh  or  bash ~/future_site.sh
+
+TO TRY ON THE FM-1 BEFORE PUBLISHING (he decides)
+1. Remote panel: REMOTE MIDI CH = N, pad notes 80-93, ACCENT / FILL / FUNC 96 / 95 / 94, knobs CC 70-76 (absolute) or 60-66 (relative); lights come back as notes.
+2. Turn K1 / K2 / K3 / K4: value box (K3 / K4 on top); GLO > ZOOM KNOB YES = turned K3 / K4 grows 35 %, GLOBAL MIXER pan 90 %.
+3. PERFORM page: title PERFORM, A and B lights at the ends of the SOUND MORPH slider; SEQ 2nd press: title PATTERNS, NOW / NEXT pads, cue a pattern (purple pad fades in, breathes).
+4. ALTER B?: move the A / B slider while A = B: asks; asks again only after 15 seconds.

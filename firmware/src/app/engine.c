@@ -567,7 +567,7 @@ static void midi_in(uint32_t pkt)
     if (ty == 0x90 && d2 == 0)
         ty = 0x80;
     if (rem_ch == ch) {                                  /* wip385: the REMOTE PANEL: its notes are keys for the UI, they never play a voice; */
-        if (ty == 0x90 || ty == 0x80 || (ty == 0xB0 && (d1 == 120 || d1 == 123))) {   /* all sound / notes off = every key up */
+        if (ty == 0x90 || ty == 0x80 || (ty == 0xB0 && (d1 == 120 || d1 == 123 || REMOTE_IS_CC(d1)))) {   /* all sound / notes off = every key up; wip949: the remote panel's buttons and knobs as CC */
             rq_put(pkt);
             return;
         }

@@ -1,0 +1,22 @@
+# wip956 (1.9.9): the PERFORM page has its title (PERFORM); the PATTERN page (SEQ 2nd press) has PATTERNS and two fixed slots NOW / NEXT: the next pattern fades in and breathes, nothing slides
+
+wait 300
+perfsq 1
+tap HOME
+wait 200
+tap HOME
+wait 400
+shot perf_a.png
+tap SEQ
+tap SEQ
+wait 300
+shot pat_a.png
+tap PLAY
+wait 500
+tapkey w6
+wait 120
+shot pat_c1.png
+wait 400
+shot pat_c2.png
+wait 500
+shot pat_c3.png

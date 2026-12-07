@@ -20,7 +20,8 @@ expect ukeys 0
 midi 99 35 64
 wait 100
 expect ukeys 0
-expect noteons 0
+# wip949: the remote panel now sends its LIGHTS out as notes (the HOME light = note 86, once): 1 note on = no voice played by the remote notes
+expect noteons 1
 midi 9A 35 64
 midi 9A 37 64
 wait 100

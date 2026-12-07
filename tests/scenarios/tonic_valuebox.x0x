@@ -1,0 +1,23 @@
+# wip952 (1.9.9): NO knob zoom for the moment: a knob that used to zoom shows its name and value in a BOX (the sliders' box): K1 / K2 in the bottom half, K3 / K4 in the top half
+# (the VELOCITY page keeps its box at the bottom: its sliders are visible). The GLO list has no ZOOM KNOB row any more.
+wait 300
+tap FX
+turn K3 8 80
+shot vb_mix_k3_top.png
+wait 1500
+turn K1 6 80
+shot vb_mix_k1_bottom.png
+wait 1500
+tap ENV
+turn K4 10 80
+shot vb_osc_k4_top.png
+wait 1500
+tap SEL
+turn K2 10 80
+shot vb_pmod_k2_bottom.png
+turn K3 10 80
+shot vb_pmod_k3_top.png
+wait 1500
+tap GLO
+turn K3 10 80
+shot vb_vel_k3_bottom.png

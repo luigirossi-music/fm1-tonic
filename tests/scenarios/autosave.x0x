@@ -52,19 +52,19 @@ expect hit0.0.2 0
 tapkey w2
 wait 25000
 expect store_writes 9
-# wip321: AUTOSAVE is OFF now: a SETTING (GLO > ZOOM) is still kept by itself (the settings alone: ONE write, the patterns stay unsaved), stopped
+# wip321: AUTOSAVE is OFF now: a SETTING (GLO > PERFORM LOOK, wip952: the ZOOM KNOB row is gone) is still kept by itself (the settings alone: ONE write, the patterns stay unsaved), stopped
 tap GLO
 tap GLO
 tap GLO
 tap GLO
 tap GLO
-turn SELECT 12
+turn SELECT 11
 turn ALGO -1
-expect zoomoff 1
+expect perfnum 0
 wait 1000
 expect store_writes 9
 wait 1500
 expect store_writes 10
 reboot
-expect zoomoff 1
+expect perfnum 0
 expect hit0.0.2 0

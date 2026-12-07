@@ -48,14 +48,14 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 **Screen, lights and settings**
 
 - 4/4 LED indicator (white keys 1, 5, 9 and 13), key light on or off.
-- Zoom knobs (the big dial when a knob turns), colour theme.
+- Value box (a knob you turn shows its name and value in a box), zoom knob (the turned knob grows 35 %), colour theme.
 - Output volume NORMAL or LOUD. USB audio.
 
 **MIDI**
 
 - MIDI channel selector, notes out on or off, clock out on or off.
 - Control changes (CC): 27 sound parameters, per selected track or per MIDI channel.
-- Remote panel: play the FM-1's own keys from an external keyboard or a Digitakt.
+- Remote panel: play the FM-1's own keys, press its buttons and turn its knobs from an external keyboard, a Digitakt or an Arturia BeatStep Pro.
 
 ## 1. The panel
 
@@ -214,7 +214,7 @@ Everything FM1 Tonic can do, in one place. Chapter 3 explains how.
 **Screen and settings**
 
 - Colour themes, including the Grigiotonic skin with horizontal knobs and the Nerotonic dark skin; the skin colour is chosen apart (SCREEN COLOUR: ROSSO, ARANCIO, GIALLO, VERDE, BLU, VIOLA) and works with both.
-- Zoom knob: the big dial shows when a knob turns.
+- Value box: a knob you turn shows its name and value in a box (K1 and K2 in the bottom half of the screen, K3 and K4 in the top half), the same box the sliders have. With GLO > ZOOM KNOB on YES, the turned K3 or K4 knob also grows 35 % where it sits.
 - PERFORM LOOK: the pattern on raised pads (the default) or the big number.
 - Memory page: how full the project memory is.
 - Battery indicator and a LOW BATTERY warning.
@@ -224,7 +224,7 @@ Everything FM1 Tonic can do, in one place. Chapter 3 explains how.
 
 - MIDI channel, notes out and clock out.
 - Control changes: 27 sound parameters (including CC 114 = chorus send), per selected track or per MIDI channel, and CC 115 = the A / B slider.
-- Remote panel: play the FM-1's own keys from an external MIDI keyboard or a groovebox.
+- Remote panel: play the FM-1's own keys, press its 14 buttons and turn its knobs from an external MIDI keyboard, a groovebox or a pad controller (Arturia BeatStep Pro).
 
 
 ## 2. Signal path
@@ -293,7 +293,7 @@ Press = VELOCITY → MIXER → COMP → GLOBAL → SETTINGS → VELOCITY (MEMORY
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Master compressor, ratio 4:1, a needle shows gain reduction. Default: nothing compressed (0.0 dB / 0.0 dB). Kept only by SAVE. |
 | **GLOBAL** (GLO, after COMP) | TEMPO · QUANTIZATION (1/8 ... 1/32) · FILL RATE (2x, 4x, 8x) | ALGORITHM right: the MEMORY page. GLO again: the SETTINGS list. The TEMPO is the big number on a raised pad in the middle of the page. Knob 4 is not used. SWING is no longer on this page: it is on SEQ (knob 4), one value for all patterns (unless the SWING setting is PER PATTERN). |
 | **MEMORY** (GLOBAL, ALGORITHM right) | - | A battery shows how full the project memory is (patterns, song, motion, ARP notes). Purple from 90 %, FULL at 100 %: a save is then refused. ALGORITHM left: back to GLOBAL. GLO again: the SETTINGS list. |
-| **SETTINGS** | list (SELECT moves) | Rows: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC or NEROTONIC), screen colour, perform look (squares / number), zoom knob (yes / no), Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. The non-obvious ones are explained just below. Changes are kept by themselves about a second and a half after you stop touching things (the sequencer must be stopped). |
+| **SETTINGS** | list (SELECT moves) | Rows: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC or NEROTONIC), screen colour, perform look (squares / number), zoom knob, Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. The non-obvious ones are explained just below. Changes are kept by themselves about a second and a half after you stop touching things (the sequencer must be stopped). |
 
 Random and alter are explained in full, with a cheat sheet, in chapter 4 (Random and alter).
 
@@ -308,7 +308,7 @@ Settings are in the GLO list (SELECT moves up and down, ALGORITHM changes the va
 | **GLOBAL ACCENT** | **+3**, from +1 to +10 | How strong the accent from the TOTAL accent row (the AC track on SEQ) is: +10 = full (every track that hits on that step plays at full velocity), +3 = three tenths of the boost over a normal step, +1 = one tenth. A track's own accent stays full. Saved with the project. |
 | **4/4 LED** | OFF / **ON** | ON (the factory setting): white keys 1, 5, 9 and 13 glow faintly to mark the four beats of the bar (not on PERFORM). |
 | **PERFORM LOOK** | **SQUARES** / NUMBER | SQUARES (the default, also for older projects): on the PERFORM page and on the pattern page (SEQ, 2nd press) the pattern is a raised blue pad (P1); when you cue another pattern the pad slides to the left and a purple pad with the next pattern blinks on the right. NUMBER: the big pattern number and a purple box that says PATTERN n. |
-| **ZOOM KNOB** | **YES** / NO | YES: the knob you turn is enlarged over the screen. NO: it is only highlighted, so the whole page stays visible. The SONG screen never zooms. |
+| **ZOOM KNOB** | **YES** / NO | YES (the factory setting, also for older projects): the knob you turn on K3 or K4 grows 35 % where it sits, and the turned pan knob of the GLOBAL MIXER grows 90 % too. NO: the knobs keep their size. The value box shows in both cases. K1 and K2 knobs are under the value box (bottom half), so only K3 and K4 show the growth. |
 | **NAME PROJECTS** | **GENERATE** / MANUAL | GENERATE makes up the name of a saved project (ALGORITHM = another one). MANUAL: the name screen is a letter editor (see chapter 5). |
 | **SWING** | **GLOBAL** / PER PATTERN | GLOBAL (the factory setting): one swing for all patterns; turning SWING on SEQ or on GLOBAL sets it for every pattern. PER PATTERN: each pattern keeps its own swing and the knob changes only the playing pattern. Switching to GLOBAL copies the playing pattern's swing to all patterns; an older project that had different swings loads with the swing of pattern 1 for all. |
 | **TONIC ENGINE** | **ENHANCED** / CLASSIC | CLASSIC greys out and silences the FM1 TONIC extras (track cuts, sends, sidechain) so the sound uses only the settings a `.mtpreset` file can carry (chapters 2 and 8). |
@@ -569,7 +569,7 @@ Every track keeps **two sounds, A and B**, and one slider morphs all eight track
 
 **Make your B sound.** Put the slider at the right end and edit. If the slider is on one of the two sounds, you change that sound. Anywhere else, the older of the two sounds moves to where the slider is, and the other knobs of the track keep what you hear, so nothing jumps. LEVEL, PAN and the SENDS are not morphed, and a setting you choose (a wave shape, for example) switches at the half.
 
-**A / B IDENTICAL, ALTER B?** If you move the slider while sound B is still the same as sound A on every track, the FM-1 asks **ALTER B?** (the screen says A / B IDENTICAL), so that B is not a copy of A by mistake. OCT+ = yes: sound B of all eight tracks gets a small variation (the same size as ALTER: about 6 % of each range; level, pan, sends and choices stay), sound A and the slider stay where they are, so you can morph at once. OCT- (or HOME) = no: the slider moves anyway and the question does not come again until you switch the FM-1 on again, or until A and B have been different and are the same again (a new preset, for example). If even one setting of one track in B is different from A, the question does not come. The MIDI CC 115 never asks.
+**A / B IDENTICAL, ALTER B?** If you move the slider while sound B is still the same as sound A on every track, the FM-1 asks **ALTER B?** (the screen says A / B IDENTICAL), so that B is not a copy of A by mistake. OCT+ = yes: sound B of all eight tracks gets a small variation (the same size as ALTER: about 6 % of each range; level, pan, sends and choices stay), sound A and the slider stay where they are, so you can morph at once. OCT- (or HOME) = no: the slider moves anyway. The question comes every time you move the slider while A and B are the same, but after it has come it waits 15 seconds before it can come again, whatever you answered. If even one setting of one track in B is different from A, the question does not come. The MIDI CC 115 never asks.
 
 **Lock a track.** On the NOISE FILTER page (LFO button) knob 4 is the lock of the selected track: turn right for OPEN, then A, then B (turn left to go back; ENV held + turn = OPEN). A locked track ignores the slider and plays its own A or its own B, and what you edit goes to that sound only. The other tracks keep following the slider. The lock is saved with each pattern, so changing pattern brings the locks of the new pattern at once. Clearing a pattern clears its locks.
 
@@ -687,7 +687,7 @@ The SONG screen shows five bars at a time, one row per bar: the bar number, the 
 - **SONG ON / OFF.** On the pattern page (SEQ, 2nd press) knob 1 is SONG ON / OFF. OFF pauses the advance: the bar that is playing loops. ON: the song moves on.
 - **PERFORM in song mode** (HOME, 2nd press): the big number is the pattern playing now, and a purple box that blinks says **PATTERN n**: the pattern the song plays at the end of this bar (the next bar; the same bar again with a repeat, LOOP or SONG OFF; bar 1 after the last bar). The box only shows when that pattern is different from the one playing, and not while stopped or recording. The white keys do nothing there.
 - The patterns inside the bars play as they are: step pages, lengths, p-locks and automation of each pattern are heard. Copy and paste of patterns work while the song plays (see Copy-paste on the fly).
-- The SONG screen never zooms the knobs (GLO > ZOOM KNOB).
+- The SONG screen shows no value box: the turned cell is only highlighted.
 
 #### Song mode cheat sheet
 
@@ -711,7 +711,7 @@ Turn **PRESETS** through the 30 places: 01 and 02 are demo presets, 03 to 30 are
 - **SAVE** shows ONE screen, SAVE HERE?: the place number and the project's name. **SELECT** picks another spot (1 to 30; amber shows who would be replaced, or EMPTY PLACE). **ALGORITHM** makes another made-up name (with NAME PROJECTS on MANUAL it opens the letter editor). **OCT+** saves, **OCT-** cancels, HOME leaves. If nothing was loaded since power-on, SAVE starts at the first empty place with a made-up name.
 - {r:FUNC + SAVE} quick-saves into the loaded place without asking for a slot, also while playing. An empty place saves at once as UNTITLED 01, 02 ...; a full one asks OVERWRITE SLOT? (OCT+ yes).
 - {r:FUNC + HOME} renames the loaded project (ALGORITHM = another name, OCT+ saves, OCT- or HOME cancels). With NAME PROJECTS set to MANUAL (GLO settings) the name screen becomes a letter editor: knob 4 cycles the characters, OCT+ (the screen says OK) takes the letter, OCT- deletes the last one, then press SAVE (8 letters at most; the screen shows PRESS SAVE and TURN KNOB 4 in big letters).
-- **What is saved.** With AUTOSAVE ON, your working project is saved 4 seconds after you stop touching things, except the compressor, the reverb and the delay: those are kept only by SAVE, inside the preset. PERFORM always starts clean at power-on (D/W 0 %, master low cut 20 Hz, ALL FX on). AUTOSAVE is OFF at the factory: press SAVE (or FUNC + SAVE) to keep your patterns. The settings are still kept by themselves, and so are the sound, the two A / B sounds and the slider (a moment after you change them), so a power cut does not lose them: only the patterns wait for SAVE. Turn AUTOSAVE ON in GLO > SETTINGS if you want the project kept by itself. Factory settings: clock out and notes out off, Tonic MIDI channel 10, remote MIDI channel off, CC mode off (CC CH BASE 1-8), output LOUD, USB audio follows knob, 4/4 LED on, theme GRIGIOTONIC (grey; TONIC is the dark blue one), zoom knob yes, name projects GENERATE, Tonic Engine ENHANCED, 2nd core ON. A new unit or a FACTORY RESET gets them; a unit that already holds a saved project keeps its own settings.
+- **What is saved.** With AUTOSAVE ON, your working project is saved 4 seconds after you stop touching things, except the compressor, the reverb and the delay: those are kept only by SAVE, inside the preset. PERFORM always starts clean at power-on (D/W 0 %, master low cut 20 Hz, ALL FX on). AUTOSAVE is OFF at the factory: press SAVE (or FUNC + SAVE) to keep your patterns. The settings are still kept by themselves, and so are the sound, the two A / B sounds and the slider (a moment after you change them), so a power cut does not lose them: only the patterns wait for SAVE. Turn AUTOSAVE ON in GLO > SETTINGS if you want the project kept by itself. Factory settings: clock out and notes out off, Tonic MIDI channel 10, remote MIDI channel off, CC mode off (CC CH BASE 1-8), output LOUD, USB audio follows knob, 4/4 LED on, theme GRIGIOTONIC (grey; TONIC is the dark blue one), name projects GENERATE, Tonic Engine ENHANCED, 2nd core ON. A new unit or a FACTORY RESET gets them; a unit that already holds a saved project keeps its own settings.
 
 **Back up, restore and clear (web page).** *Back up my presets* downloads one zip with one file per place, `01_name.tnp` to `30_name.tnp`; the song, the recorded knob moves and the ARP notes of a place are inside the same file, so one place is always one file. *Restore my presets* takes that zip, single `.tnp` files or `.mtpreset` files and writes each into the place in its file name (or into the first empty place); a file without a song part also clears the old song and notes of that place. Numbers 31 to 40 of old backups are skipped with a message. *Clear all places* empties places 1 to 30 and works only after a backup was downloaded. Press STOP on the FM-1 first: it refuses while playing.
 
@@ -733,7 +733,7 @@ Turn **PRESETS** through the 30 places: 01 and 02 are demo presets, 03 to 30 are
 - **Lights.** PLAY lights on every 4th step (red while recording). REC: off when not recording; steady while stopped (quantized) and blinking with the beat while playing; two fast and one slow blinks for unquantized. The button of the current page is lit. White keys show the selected track's steps (the playing step flips); 1, 5, 9 and 13 can glow faintly (GLO > 4/4 LED). Black keys 1 to 8: the selected track bright (blinking when muted), tracks with notes dim, and while playing a track's key blinks for each of its hits (not on ARP, PERFORM, the pattern page and the GLO mixer, where the black keys show mute and solo and stay steady). With FUNC held the keys show which patterns and tracks have notes; the playing pattern's key blinks slowly, a muted track's key faster and a soloed track's key fastest (by the clock, so they stay even whatever the screen is doing). On the SONG screen the white keys show the patterns (see Song mode).
 - **Battery.** The top right corner of the screen shows the battery in three stages: 3 green segments = full, 2 amber, 1 = one red segment that blinks (nearly empty); 3 blue segments = powered over USB. The stage goes down at once and comes up only after it has stayed up for 3 seconds. When it falls to stage 1 a full-screen **LOW BATTERY (PLUG YOUR DEVICE)** message appears: plug in, or press **HOME** to close it. The music keeps playing under it, and until you press HOME the keys, buttons and knobs are not heard. It comes back only after the battery has been higher again (or on USB) and falls to stage 1 once more.
 - **MIDI.** Over USB or the TRS MIDI IN, channel 10 by default plays the voices with General MIDI drum notes in voice order: 36, 38, 41, 45, 50, 37, 39, 42, 46, 49, 51 (velocity = loudness). An incoming clock is followed; Start, Stop and Continue control the pattern. GLO settings: TONIC MIDI CH (or OFF), REMOTE MIDI CH (or OFF, see below), CC MODE and CC CH BASE (control changes, see below), CLOCK OUT (clock and start / stop), NOTES OUT (the pattern as notes).
-- **Remote panel.** GLO > REMOTE MIDI CH (OFF by default) makes a second MIDI channel play the FM-1's own keys. The 27 keys of the panel are the 27 notes from F3 to G5 (MIDI notes 53 to 79, middle C = 60), laid out like a piano keyboard: the first key, F3, is note 53, the last, G5, is note 79. A note on presses the key, a note off lets it go, so a long note holds the key down. Everything a key does on the panel works the same: black keys 1 to 8 select or mute the tracks, white keys 1 to 16 are the steps or the patterns, and the black keys 9, 10 and 11 are ACCENT (note 73), FILL (note 75) and FUNC (note 78). A chord is fine in any note order: ACCENT, FILL and FUNC are always applied first, so FUNC + ACCENT + a white key works when the three notes arrive together. All Notes Off (controller 123) lets every key go. Notes on the remote channel do not play the voices; give it a channel different from TONIC MIDI CH. Notes outside 53 to 79 are ignored.
+- **Remote panel.** GLO > REMOTE MIDI CH (OFF by default) makes a second MIDI channel play the FM-1's own keys. The 27 keys of the panel are the 27 notes from F3 to G5 (MIDI notes 53 to 79, middle C = 60), laid out like a piano keyboard: the first key, F3, is note 53, the last, G5, is note 79. A note on presses the key, a note off lets it go, so a long note holds the key down. Everything a key does on the panel works the same: black keys 1 to 8 select or mute the tracks, white keys 1 to 16 are the steps or the patterns, and the black keys 9, 10 and 11 are ACCENT (note 73), FILL (note 75) and FUNC (note 78; they also answer to notes 96, 95 and 94, see Remote panel: buttons and knobs). A chord is fine in any note order: ACCENT, FILL and FUNC are always applied first, so FUNC + ACCENT + a white key works when the three notes arrive together. All Notes Off (controller 123) lets every key go. Notes on the remote channel do not play the voices; give it a channel different from TONIC MIDI CH. Notes outside 53 to 79 are ignored.
 
 | Key | Notes |
 | --- | --- |
@@ -754,6 +754,8 @@ A control change turns a knob from outside: the CC number is the **parameter** (
 
 Notes still play the voices on TONIC MIDI CH and the remote panel keeps its own channel, so give the block channels that those two do not use (the default block 1-8 leaves 10 and 11 free). A CC moves the value as the knob does, so the screen, SAVE and the autosave follow; it does not open the big dial, it does not lock a step and it is not recorded. A CC 0-127 is the knob's 0-127; a three-way switch (waveform, filter mode, envelope mode) splits the range in three. In the CLASSIC engine the extras (low cut, high cut, reverb send, delay send, chorus send) ignore CC like their greyed knobs.
 
+**CC per parameter** (the same numbers for every track):
+
 | CC | Parameter | CC | Parameter |
 | --- | --- | --- | --- |
 | 7 | LEVEL | 29 | NOISE FILTER FREQ |
@@ -773,6 +775,49 @@ Notes still play the voices on TONIC MIDI CH and the remote panel keeps its own 
 
 CC 115 is the A / B sound morph slider (0 = A, 127 = B). It is one slider for all eight tracks, so it works on any track or channel that the CC mode accepts, and the sound glides to the new place, so a stepped controller does not make zipper noise.
 
+### Remote panel: buttons and knobs (CC and notes per button and knob)
+
+The remote panel (GLO > REMOTE MIDI CH) also has the **14 buttons** and the **7 knobs** of the FM-1, so a controller with pads and knobs can press and turn everything. These messages are heard **only on the remote channel**, and only when REMOTE MIDI CH is not OFF. They do not need CC MODE. A pad press is exactly the press of the button: a tap, a held button and every button combination work as on the panel (hold a pad and press a key, FUNC + a button, and so on), and a button pressed from a pad changes the page as the real one does. The lights go back too: while the remote channel is on, the FM-1 sends a note on (lit) or note off (dark) for every button light that changes, on the same note as the pad, so a controller that lights its pads from MIDI shows which button is lit and which one blinks.
+
+**Notes and CC per button** (note on or CC 64-127 = pressed, note off or CC 0-63 = let go):
+
+| Button | Note | CC | Button | Note | CC |
+| --- | --- | --- | --- | --- | --- |
+| FX | 80 | 80 | SAVE | 87 | 87 |
+| SEL | 81 | 81 | ARP | 88 | 88 |
+| ENV | 82 | 82 | SEQ | 89 | 89 |
+| LFO | 83 | 83 | PLAY | 90 | 90 |
+| EDIT | 84 | 84 | REC | 91 | 91 |
+| GLO | 85 | 85 | OCT- | 92 | 92 |
+| HOME | 86 | 86 | OCT+ | 93 | 93 |
+
+**FUNC, ACCENT and FILL** are the black keys 11, 9 and 10 of the panel, so they can be pressed in three ways:
+
+| Key | Note (a key of the panel) | Note | CC |
+| --- | --- | --- | --- |
+| ACCENT | 73 | 96 | 96 |
+| FILL | 75 | 95 | 95 |
+| FUNC | 78 | 94 | 94 |
+
+The notes and CC 94 to 96 are in the order ACCENT, FILL, FUNC from the top. The lights of ACCENT, FILL and FUNC go out on notes 96, 95 and 94.
+
+**CC per knob** (the knobs have no value of their own: a controller turns them):
+
+| Knob | Absolute CC (0-127) | Relative CC |
+| --- | --- | --- |
+| SELECT | 70 | 60 |
+| ALGORITHM | 71 | 61 |
+| PRESET | 72 | 62 |
+| K1 | 73 | 63 |
+| K2 | 74 | 64 |
+| K3 | 75 | 65 |
+| K4 | 76 | 66 |
+
+- **Absolute.** Send the knob of a controller as it is (0-127). The first value only tells the FM-1 where the knob is, so nothing jumps when you switch on; after that every change of the value is a turn of the FM-1 knob. K1 to K4 move one step for each step of the controller, so a full turn of a controller knob goes across the whole 0-127 range of an FM-1 knob. SELECT, ALGORITHM and PRESET choose between a few things, so they need 4 steps of the controller for one click.
+- **Relative.** The controller sends 64 for no turn, 65 for one click to the right, 63 for one click to the left (the mode called Relative #1 on Arturia controllers). Use this if you want the knob to have no end.
+- The knobs work on every page and in every question, like the real ones (the PRESET knob chooses the preset in a question, ACCENT + ALGORITHM moves the A / B slider, and so on). Any page's knob labels (K1 to K4) are the same as on the panel.
+- All Notes Off (controller 123) on the remote channel lets every key and every button go.
+
 ### Connect a Digitakt or Digitone
 
 The USB socket of the FM-1 and the one of the Digitakt or Digitone are both "device" sockets, so they cannot talk to each other. Use the MIDI OUT (5-pin) of the Digitakt or Digitone into the TRS MIDI IN of the FM-1, with a 5-pin to 3.5 mm TRS MIDI adapter (type A or B: if nothing arrives, try the other type).
@@ -782,6 +827,32 @@ The USB socket of the FM-1 and the one of the Digitakt or Digitone are both "dev
 3. A MIDI track plays up to 4 notes in one step, with one length for all of them: the note length is how long the keys are held, so a long note for FUNC with other notes on later steps is FUNC + those keys, and a chord of FUNC + ACCENT + a white key is one step.
 4. To move the sound from the Digitakt's or Digitone's CC lanes: set GLO > CC MODE = CHANNELS, make one MIDI track per Tonic track on channels 1 to 8 (or from CC CH BASE) and assign its CC lanes to the numbers of the table above; each MIDI track has only so many CC lanes (16 on the Digitakt II, fewer on the first Digitakt), so pick the parameters you want to automate on each track.
 5. To follow the Digitakt's or Digitone's tempo and start / stop, switch on its MIDI clock and transport out; the FM-1 follows an incoming clock.
+
+### Connect an Arturia BeatStep Pro
+
+The BeatStep Pro has 16 knobs and 16 pads, and in **Control mode** (the CONTROL button) every knob and every pad can be set to send any MIDI message you like. Set them with Arturia's **MIDI Control Center** program (the menu names can be a little different in other versions). The FM-1 has more controls than the Pro has knobs, so the idea is to choose: put the controls you use most on the 16 knobs and the 16 pads, and play the rest on the FM-1 itself.
+
+Connect the Pro to the FM-1 with MIDI: the 5-pin MIDI OUT of the Pro into the TRS MIDI IN of the FM-1, with a 5-pin to 3.5 mm TRS MIDI adapter (type A or B: if nothing arrives, try the other type). To get the pad lights back, the FM-1's MIDI OUT must also go to the MIDI IN of the Pro (the lights are optional). The USB sockets of the two are both "device" sockets and cannot talk to each other, unless you use a computer or a USB MIDI host box between them.
+
+1. On the FM-1: GLO settings, REMOTE MIDI CH = 11 (or any channel that is not TONIC MIDI CH). If you also want knobs for sound parameters, set CC MODE = SELECTED (the Tonic's channel, TONIC MIDI CH = 10, moves the parameters of the **selected** track) or CHANNELS (one channel per track).
+2. On the Pro, in the MIDI Control Center, with the Control mode set: for each **pad** choose the type NOTE (or CC), the channel 11 and the note (or CC number) of the table *Notes and CC per button*; choose MOMENTARY (the button is pressed while you hold the pad). For each **knob** choose the type CC and the channel 11, and the CC number of the table *CC per knob* (absolute), or the numbers 60 to 66 in relative mode.
+3. For the knobs of sound parameters (the other CC table, *CC per parameter*), give the knob the channel of the Tonic (10 in SELECTED mode) or the channel of the track (CHANNELS mode) and the CC of the parameter.
+4. Send the settings to the Pro, switch it to Control mode and try: a pad for ENV, then the knob of K1.
+
+**A suggested layout.** The pad or knob that is on the panel is called by its name, so the Pro becomes a copy of the FM-1:
+
+| What | On the Pro | Messages (channel 11) |
+| --- | --- | --- |
+| 6 or 7 knobs: K1, K2, K3, K4, ALGORITHM, SELECT (and PRESET) | 6 or 7 of the 16 knobs | CC 73 to 76, 71, 70 (and 72) |
+| Your most important parameters, for example MIX, DIST, OSC FREQ, NOISE FILTER FREQ, REVERB SEND, DELAY SEND, A / B SLIDER | the other 9 or 10 knobs | the CC of *CC per parameter*, on the channel of the Tonic (CC MODE SELECTED) |
+| The buttons FX, SEL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC, OCT-, OCT+ | pads | notes 80 to 93 |
+| ACCENT, FILL, FUNC | pads | notes 96, 95, 94 |
+
+That is 17 pads for 16 places: leave out the one you use least (the Pro's own PLAY and STOP buttons send MIDI start and stop, which the FM-1 follows if you switch on its clock, see the Digitakt step 5, so PLAY and REC can be left on the FM-1 itself), or use the keys FUNC, ACCENT and FILL from a second controller or from the FM-1.
+
+- A pad press does what the panel does: press the pad of ENV, then turn the knob that is K1 and it moves the parameter that K1 moves on the ENV page. Press the pad again and you are on the second page, as with the button.
+- Hold the pad of FUNC (or FILL) and press another pad to use a button combination. The pads can be momentary, not toggle: the FM-1 reads "down" and "up" of the pad.
+- The FM-1 does not send the knobs back. If the knobs of the Pro have rings or lights, they do not follow the FM-1.
 
 ### Connect a MIDI keyboard
 

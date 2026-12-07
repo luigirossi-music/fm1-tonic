@@ -1,0 +1,82 @@
+# wip949 (1.9.9, jobs B1 + knobs): the REMOTE PANEL's BUTTONS and KNOBS (a pad box such as the Arturia BeatStep Pro).
+# Buttons: note 80 + b (80 FX, 81 SEL, 82 ENV, 83 LFO, 84 EDIT, 85 GLO, 86 HOME, 87 SAVE, 88 ARP, 89 SEQ, 90 PLAY, 91 REC, 92 OCT-, 93 OCT+), note on = down, note off = up;
+#   or CC 80-93 (64 or more = down); CC and NOTE 96 = ACCENT, 95 = FILL, 94 = FUNC (wip950).
+# Knobs: CC 60-66 relative (64 = still) or CC 70-76 absolute, in the order SELECT, ALGORITHM, PRESET, K1, K2, K3, K4. Remote channel 11 = status 9A / BA.
+# Hex: 50 = note 80 (FX), 56 = note 86 (HOME), 3D = CC 61 (ALGORITHM relative), 47 = CC 71 (ALGORITHM absolute), 60 = CC 96 (ACCENT).
+wait 300
+# remote OFF (default): nothing
+midi 9A 50 40
+wait 100
+midi 8A 50 00
+wait 100
+expect ubtn 0
+remch 11
+# a note on is the button down, a note off the button up: FX pressed = the FX page
+midi 9A 50 40
+wait 100
+expect ubtn 1
+midi 8A 50 00
+wait 200
+expect ubtn 0
+expect view 9
+# a button as a CC: HOME down (value 127), up (0)
+midi BA 56 7F
+wait 100
+expect ubtn 64
+midi BA 56 00
+wait 200
+expect ubtn 0
+# ACCENT as CC 96: the key of note 73 (bit 20)
+midi BA 60 7F
+wait 100
+expect ukeys 1048576
+midi BA 60 00
+wait 100
+expect ukeys 0
+# all notes off releases the buttons too
+midi 9A 50 40
+wait 100
+midi BA 7B 00
+wait 100
+expect ubtn 0
+# KNOBS: HOME twice = the PERFORM page; ALGORITHM moves the A / B slider 4 per detent
+tap HOME
+wait 200
+tap HOME
+wait 400
+expect mopos 0
+# relative CC 61 = ALGORITHM, 68 = +4 raw steps = one detent
+midi BA 3D 44
+wait 200
+expect mopos 4
+# (sound A and B are the same here: ALTER B? comes; OCT- = note 92 = 5C, pressed from the remote too, answers NO)
+midi 9A 5C 40
+wait 100
+midi 8A 5C 00
+wait 200
+# 60 = -4 raw steps: back
+midi BA 3D 3C
+wait 200
+expect mopos 0
+midi 9A 5C 40
+wait 100
+midi 8A 5C 00
+wait 200
+# absolute CC 71 (ALGORITHM): the first value is only the start, then +8 raw steps = two detents
+midi BA 47 10
+wait 100
+expect mopos 0
+midi BA 47 18
+wait 200
+expect mopos 8
+# the same three as NOTES: 94 FUNC (key bit 25), 95 FILL (bit 22), 96 ACCENT (bit 20)
+midi 9A 5E 40
+midi 9A 5F 40
+midi 9A 60 40
+wait 100
+expect ukeys 38797312
+midi 8A 5E 00
+midi 8A 5F 00
+midi 8A 60 00
+wait 100
+expect ukeys 0

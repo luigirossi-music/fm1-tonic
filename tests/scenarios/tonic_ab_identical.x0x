@@ -1,7 +1,7 @@
 # wip933 (1.9.8): A / B IDENTICAL, ALTER B?  The A / B slider is moved (ALGORITHM on PERFORM) while sound B is the same as sound A on every track:
 # the question ALTER B? comes. OCT+ = sound B of all the tracks gets a subtle variation (sound A and the slider place stay), OCT- / HOME = no.
-# NO is kept in mind: no new question until A and B have been different and are the same again. One knob of one track different = no question.
-# A MIDI CC (115) never asks.
+# wip958: it comes at EVERY move of the slider (while A and B are the same); when it has come, the next one waits 15 s (answer yes / no / home does not matter).
+# One knob of one track different = no question. A MIDI CC (115) never asks.
 wait 300
 expect mosame 1
 mosnap
@@ -15,33 +15,44 @@ turn ALGO 1
 wait 300
 expect alterbask 1
 expect mopos 4
+expect alterbno 1
 shot ab_identical_ask.png
 # the knobs wait while the question is up
 turn ALGO 1
 wait 200
 expect mopos 4
-# NO (OCT-): nothing changes, the answer is kept in mind
+# NO (OCT-): nothing changes
 tap OCT-
 wait 200
 expect alterbask 0
-expect alterbno 1
 expect mosame 1
-# the slider moves on, and the question does NOT come again
+# 15 s counter running: the slider moves on, and the question does NOT come
 turn ALGO 1
 wait 200
 expect alterbask 0
 expect mopos 8
-turn ALGO -2
+wait 10000
+turn ALGO -1
 wait 200
 expect alterbask 0
+expect mopos 4
+# after the 15 s (counted from the question) it comes again at the next move
+wait 6000
+expect alterbno 0
+turn ALGO -1
+wait 300
+expect alterbask 1
 expect mopos 0
-# one knob of one track gets a B that differs: still no question, and the NO is forgotten (they are different now)
+tap OCT-
+wait 200
+expect alterbask 0
+# one knob of one track gets a B that differs: no question, even after the 15 s
+wait 16000
 moset 3 3 7777
 expect mosame 0
 turn ALGO 1
 wait 200
 expect alterbask 0
-expect alterbno 0
 # the two are the same again: the question comes again
 mocopy
 expect mosame 1
@@ -60,6 +71,7 @@ turn ALGO 1
 wait 200
 expect alterbask 0
 # HOME is a NO too
+wait 16000
 mocopy
 turn ALGO 1
 wait 300
@@ -69,6 +81,7 @@ wait 200
 expect alterbask 0
 expect alterbno 1
 # a MIDI CC never asks
+wait 16000
 mocopy
 ccmode 1 0
 midi B9 73 40

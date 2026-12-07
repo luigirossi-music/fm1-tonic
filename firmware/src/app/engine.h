@@ -89,6 +89,11 @@ void engine_sound_centre_drum_pans(sound_t *s);             /* every drum voice'
 void engine_drum(int kit, int voice, float vel);            /* play now (keys) */
 void engine_tonic_sidechain(int input, int intensity, int mask);   /* wip348: the SIDECHAIN (one for the project): the input voice 0-7, the intensity 0-127 (0 = none), the ducked voices (bit v) */
 #define REMOTE_NOTE0 53                                     /* wip385: the REMOTE PANEL: panel key k (0 = F3 .. 26 = G5) is MIDI note 53 + k (F3 = 53, C4 = 60) */
+#define REMOTE_BTN0 80                                      /* wip949: the REMOTE PANEL's 14 BUTTONS: note 80 + b (enum B_FX .. B_OCTUP = 80 .. 93), note on = down, note off = up */
+#define REMOTE_CC_REL0 60                                   /* wip949: the 7 KNOBS (enum EN_SELECT, EN_ALGO, EN_PRESET, EN_K1 .. EN_K4) as RELATIVE CC 60-66 (64 = still, 65 = +1, 63 = -1: Arturia 'Relative #1') */
+#define REMOTE_CC_ABS0 70                                   /* wip949: the same 7 knobs as ABSOLUTE CC 70-76 (0-127: the change from the last value is the turn) */
+#define REMOTE_CC_BTN0 80                                   /* wip949: the 14 buttons as CC 80-93 (64 or more = down); CC 94 = ACCENT, 95 = FILL, 96 = FUNC (the keys of notes 73, 75, 78) */
+#define REMOTE_IS_CC(d) (((d) >= 60 && (d) <= 66) || ((d) >= 70 && (d) <= 76) || ((d) >= 80 && (d) <= 96))
 void engine_remote_ch(int ch);                              /* wip385: the remote panel's MIDI channel 0-15, -1 = OFF */
 void engine_cc_cfg(int mode, int base);                      /* wip386: CC MODE (0 OFF, 1 SELECTED TRACK = Tonic channel, 2 CHANNELS = block of 8 from channel base + 1, 3 BOTH) */
 int engine_midi_pop(uint32_t *pkt);                         /* wip384: the next packet for the UI (control change on the Tonic's channel), 1 = got one; main loop only */

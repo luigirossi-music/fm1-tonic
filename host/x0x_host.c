@@ -945,6 +945,8 @@ static int expect(const char *what, const char *val)
         got = seq.gacc;
     else if (!strcmp(what, "zoomoff"))              /* wip321: proj.set.zoom_off (a settings row) */
         got = proj.set.zoom_off;
+    else if (!strcmp(what, "perfnum"))              /* wip952: proj.set.perf_num (GLO > PERFORM LOOK, 1 NUMBER, 0 SQUARES) */
+        got = proj.set.perf_num;
     else if (!strcmp(what, "namemanual"))           /* wip324: GLO > NAME PROJECTS: 0 GENERATE, 1 MANUAL */
         got = proj.set.name_manual;
     else if (!strcmp(what, "nmlen"))                /* wip324: MANUAL name: the letters accepted so far */
@@ -988,7 +990,7 @@ static int expect(const char *what, const char *val)
     else if (!strcmp(what, "moasame"))               /* wip933: 1 = sound A (proj.sound tn16) is what mosnap saw: ALTER B must not touch A */
         got = !memcmp(mo_snap, proj.sound.tn16, sizeof mo_snap);
     else if (!strcmp(what, "alterbno"))              /* wip933: 1 = he said NO (the question stays quiet) */
-        got = mo_noask;
+        got = (int32_t)(mo_ask_until - plat_ms()) > 0;   /* wip958: 1 = the 15 s wait after the question is running */
     else if (!strcmp(what, "autoask"))               /* wip367: FUNC + EDIT's question DELETE AUTOMATION?: 1 = open */
         got = (ui.overlay == O_ASK && ui.ask_act == ACT_AUTODEL) ? 1 : 0;
     else if (!strcmp(what, "clip"))                 /* FUNC + SEQ: the pattern copied, 1-based, 0 = none yet */
@@ -1077,6 +1079,8 @@ static int expect(const char *what, const char *val)
         got = (int)clock_out_count;
     else if (!strcmp(what, "noteons"))
         got = (int)note_ons;
+    else if (!strcmp(what, "ubtn"))                  /* wip949: the buttons held now, real and remote (bit b = button B_*) */
+        got = (int)ui.btn;
     else if (!strcmp(what, "ukeys"))                /* wip385: the keys held now, real and remote (bit k = key k) */
         got = (int)ui.keys;
     else if (!strcmp(what, "lastpot"))               /* wip386: the pot read by the last `potget V I` */
