@@ -63,7 +63,7 @@ void project_defaults(void)
     proj.set.sc_int = 0; proj.set.sc_in = 0; proj.set.sc_mask = 0;   /* wip353: no sidechain */
     proj.set.cho_send = 0;               /* wip736: no chorus */
     proj.set.cc_mode = 0; proj.set.cc_base = 0;      /* wip386: CC MODE = OFF, the channel block starts at channel 1 */
-    proj.set.clk_out = 0;                /* wip437: CLOCK OUT = OFF by default */
+    proj.set.clk_out = 1;                /* wip1025: CLOCK OUT = ON by default (wip437 had OFF); an incoming clock is followed and not echoed (clock goes out only when the sequencer runs on its own) */
     proj.set.notes_out = 0;
     /* wip437: the factory settings, written out so that a factory reset in a running unit also gives them all
      * (TONIC MIDI CH 10 = the default of 0, REMOTE MIDI CH OFF, CC MODE OFF, CC CH BASE 1-8, OUTPUT LOUD,
@@ -879,8 +879,8 @@ void project_apply_io(void)
 {
     static const uint8_t DEF[NTRACKS] = {9, 10, 3};   /* 909 10, 808 11, break 4 */
     int p;
-    seq.send_clock = proj.set.clk_out;
-    seq.send_notes = proj.set.notes_out;
+    ui_clk_out_apply(proj.set.clk_out);                /* wip1030: under USB HOST it stays ON */
+    ui_notes_out_apply(proj.set.notes_out);            /* wip1024 (N2): under USB HOST it stays OFF */
     engine_cc_cfg(proj.set.cc_mode, proj.set.cc_base);   /* wip386: CC MODE / CC CH BASE */
     if (!proj.set.swing_pp) {                            /* wip700: SWING GLOBAL: every pattern has the swing of pattern 1 */
         int q;
@@ -963,8 +963,8 @@ static int project_save_x(int manual)
     proj.set.bpm_x10 = (uint16_t)(seq.bpm * 10.0f + 0.5f);
     proj.set.accent_q7 = seq.accent_q7;
     proj.set.choke = seq.choke;                        /* wip335 */
-    proj.set.clk_out = seq.send_clock;
-    proj.set.notes_out = seq.send_notes;
+    proj.set.clk_out = ui_clk_out_value();            /* wip1030: not the forced ON of USB HOST */
+    proj.set.notes_out = ui_notes_out_value();         /* wip1022: not the forced OFF of USB HOST */
     if (save_obj(OBJ_SET, &proj.set, sizeof proj.set))
         return -1;
     engine_sound_reconcile(&proj.sound);               /* the Tonic's exact values follow the knobs */
@@ -992,8 +992,8 @@ int project_autosave_settings(void)
     proj.set.bpm_x10 = (uint16_t)(seq.bpm * 10.0f + 0.5f);
     proj.set.accent_q7 = seq.accent_q7;
     proj.set.choke = seq.choke;                        /* wip335 */
-    proj.set.clk_out = seq.send_clock;
-    proj.set.notes_out = seq.send_notes;
+    proj.set.clk_out = ui_clk_out_value();            /* wip1030: not the forced ON of USB HOST */
+    proj.set.notes_out = ui_notes_out_value();         /* wip1022: not the forced OFF of USB HOST */
     if (save_obj(OBJ_SET, &proj.set, sizeof proj.set))   /* wip858: the settings AND the sound (A, B, slider, selector, all live); the patterns stay for SAVE */
         return -1;
     engine_sound_reconcile(&proj.sound);

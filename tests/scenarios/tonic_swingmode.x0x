@@ -20,7 +20,7 @@ wait 100
 expect view 10
 tap GLO
 wait 100
-turn SELECT 18
+turn SELECT 19
 turn ALGO 1
 expect swingpp 1
 tap HOME
@@ -39,7 +39,7 @@ wait 100
 expect view 10
 tap GLO
 wait 100
-turn SELECT 18
+turn SELECT 19
 turn ALGO -1
 expect swingpp 0
 expect swingp5 20

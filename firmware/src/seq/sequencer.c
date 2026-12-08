@@ -546,9 +546,10 @@ void seq_advance(seq_t *s, uint32_t k, const seq_sink_t *o)
         s->ext = 1;
     else if (s->ext && s->ext_since > FS / 2u) {    /* clock gone for 0.5 s: back to internal */
         s->ext = 0;
-        for (t = 0; t < NTRACKS; t++)
-            if (s->playing && s->t[t].to_next == NEVER)
-                s->t[t].to_next = 0;
+        if (s->playing) {                           /* wip1020: a follower must not go on alone at its own tempo (live: a pulled cable): it STOPS (a clock out, if on, passes the stop on) */
+            do_stop(s, o);
+            s->clk_lost = 1;
+        }
     }
     if (s->req_stop) {
         s->req_stop = 0;

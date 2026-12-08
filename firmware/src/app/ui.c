@@ -31,7 +31,7 @@ static const char *const PART_S[NPARTS] = {"TNC", "808", "BRK"};   /* 4 chars: l
 enum { O_NONE, O_LIST, O_ASK, O_MEM };   /* O_MEM (wip267): GLO 3rd press, the project memory as a vertical battery */
 enum { ACT_NONE, ACT_SAVE, ACT_CLEAR_PAT, ACT_RESET, ACT_ABOUT, ACT_SONG_INS,
        ACT_SONG_DEL, ACT_SONG_CLR, ACT_PERF, ACT_PERF_TEST, ACT_PRESET, ACT_SAVEAS, ACT_CHAIN, ACT_SONGMODE, ACT_SONGEXIT,
-       ACT_CLEAR_TNPAT, ACT_CLEAR_TNTRK, ACT_PRESETGO, ACT_STOPFIRST, ACT_QSAVE, ACT_SONGKILL, ACT_SONGBAR, ACT_AUTODEL, ACT_PASTE_TNPAT, ACT_CLEAR_ALL, ACT_ALTERB };   /* ACT_ALTERB (wip933): the A / B slider moved while sound A and sound B are the same: ALTER B? OCT+ yes, OCT- no */   /* ACT_CLEAR_ALL (wip632): FUNC + PLAY held 3 s: CLEAR ALL PATTERNS? */   /* ACT_PASTE_TNPAT (wip416): FUNC + FILL on the pattern: PASTE PATTERN? yes / no */   /* ACT_AUTODEL (wip367): FUNC + EDIT let go: DELETE AUTOMATION? */   /* ACT_SONGBAR (wip357): FILL on the SONG screen: DELETE BAR? */   /* ACT_SONGKILL (wip314): FUNC + ARP: DELETE SONG? */   /* ACT_QSAVE (wip265): FUNC + SAVE on a used place: OVERWRITE PROJECT? */   /* ACT_PRESETGO: a preset chosen while playing: change it (the playing stops)? */   /* the last two: FUNC + PLAY on the Tonic (the pattern / one track) */
+       ACT_CLEAR_TNPAT, ACT_CLEAR_TNTRK, ACT_PRESETGO, ACT_STOPFIRST, ACT_QSAVE, ACT_SONGKILL, ACT_SONGBAR, ACT_AUTODEL, ACT_PASTE_TNPAT, ACT_CLEAR_ALL, ACT_ALTERB, ACT_USBWAIT, ACT_USBGONE };   /* ACT_USBGONE (wip1020): the cable was pulled: HOST OFF stays on the whole screen until OCT- (live: nobody must miss it) */   /* ACT_USBWAIT (wip1020): GLO > USB HOST ON: the full screen 'PLUG USB-C INTO THE OTHER FM-1' with the countdown; OCT- leaves */   /* ACT_ALTERB (wip933): the A / B slider moved while sound A and sound B are the same: ALTER B? OCT+ yes, OCT- no */   /* ACT_CLEAR_ALL (wip632): FUNC + PLAY held 3 s: CLEAR ALL PATTERNS? */   /* ACT_PASTE_TNPAT (wip416): FUNC + FILL on the pattern: PASTE PATTERN? yes / no */   /* ACT_AUTODEL (wip367): FUNC + EDIT let go: DELETE AUTOMATION? */   /* ACT_SONGBAR (wip357): FILL on the SONG screen: DELETE BAR? */   /* ACT_SONGKILL (wip314): FUNC + ARP: DELETE SONG? */   /* ACT_QSAVE (wip265): FUNC + SAVE on a used place: OVERWRITE PROJECT? */   /* ACT_PRESETGO: a preset chosen while playing: change it (the playing stops)? */   /* the last two: FUNC + PLAY on the Tonic (the pattern / one track) */
 #define CH_MAX 64                     /* the CHAIN screen: patterns in a chain at most */
 
 typedef struct {
@@ -231,7 +231,7 @@ static void warn(const char *a, const char *b) { say_as(a, b, ANN_NOW | ANN_KEEP
 enum { R_NONE, R_ENG, R_SWING, R_DLEN, R_DRATE, R_BRKSET,
        R_BRKSLOT, R_TEMPO, R_ACCENT, R_CLKOUT, R_NOTEOUT, R_PALETTE, R_LITE, R_KEYLED, R_KEYSOUND, R_AUTOSAVE, R_ACT, R_SBAR, R_SPAT,
        R_SLEN, R_STALLS, R_HDR, R_TAPE, R_MIDICH, R_OUTLOUD, R_SREP, R_BATT, R_USBFULL, R_CORES,
-       R_QUANT, R_FILLR, R_ZOOM, R_FIXLEN, R_SCROLL, R_FXALL, R_BEAT, R_ARPO, R_SHLO, R_SHHI, R_CLASSIC, R_NAMEMODE, R_SCINT, R_SCIN, R_CHO, R_REMCH, R_CCMODE, R_CCBASE, R_GACC, R_SWMODE, R_PERFSQ };   /* R_SHLO / R_SHHI (wip289): the track's low / high shelving cut (a = the track) */   /* R_ARPO (wip251): the ARP page's keyboard octave */   /* wip74, GLOBAL PARAMETERS: R_QUANT = the pattern's step grid (slider position 1/8 .. 1/32), R_FILLR = FILL RATE (2x 4x 8x) */   /* R_TAPE: FX's one-knob TAPE (DIGI .. worn tape) */          /* R_HDR: a list's section header (a = its group), never selected */
+       R_QUANT, R_FILLR, R_ZOOM, R_FIXLEN, R_SCROLL, R_FXALL, R_BEAT, R_ARPO, R_SHLO, R_SHHI, R_CLASSIC, R_NAMEMODE, R_SCINT, R_SCIN, R_CHO, R_REMCH, R_CCMODE, R_CCBASE, R_GACC, R_SWMODE, R_PERFSQ, R_USBHOST };   /* R_SHLO / R_SHHI (wip289): the track's low / high shelving cut (a = the track) */   /* R_ARPO (wip251): the ARP page's keyboard octave */   /* wip74, GLOBAL PARAMETERS: R_QUANT = the pattern's step grid (slider position 1/8 .. 1/32), R_FILLR = FILL RATE (2x 4x 8x) */   /* R_TAPE: FX's one-knob TAPE (DIGI .. worn tape) */          /* R_HDR: a list's section header (a = its group), never selected */
 typedef struct { uint8_t kind, a, b, c; } pref_t;
 #define PR(k, a, b, c) ((pref_t){(k), (a), (b), (c)})
 #define NONE PR(R_NONE, 0, 0, 0)
@@ -249,6 +249,81 @@ static const char *const FIXLEN_N[] = {"8", "16", "32", "64"};
 static const x0x_param_t FIXLEN_P = {"FIXED LEN", 3, 1, FIXLEN_N};   /* SEQ K1: 8 / 16 / 32 / 64 steps, the pattern is copied into the new half(s) */
 static const x0x_param_t FXALL_P = {"ALL FX", 1, 1, ONOFF_N};       /* PERFORM K4: right = all effects active, left = all off (dry signal). Not saved: ON at every switch-on */
 static uint8_t fx_all_off;
+static const x0x_param_t USBHOST_P = {"USB HOST", 1, 0, ONOFF_N};   /* wip1018 (U5): GLO > USB HOST: ON = the USB-C port is the HOST of a MIDI device (a second FM-1). Not saved: OFF at every power-on */
+static uint8_t usb_host_req;
+/* wip1022: USB HOST ON puts NOTES OUT to OFF (no stray notes to the other FM-1); every way out of host mode (row OFF, OCT- on the waiting screen, 30 s with no MIDI, cable pulled) puts it back as it was,
+   BUT ONLY IF THE USER DID NOT TOUCH THE NOTES OUT ROW meanwhile (wip1023: his own choice stays, whatever it is).
+   usb_notes_hold: 0 = not held, 1 = held, it was OFF before, 2 = held, it was ON before (1 byte of RAM). pref_set R_NOTEOUT clears it. */
+static uint8_t usb_notes_hold;
+/* wip1030: USB HOST ON also puts CLOCK OUT to ON (the host is the master: with no clock the other FM-1 never runs). usb_clk_hold: 0 = not held, 1 = held, it was OFF before (so host OFF puts it back to OFF).
+   If it was already ON nothing is held and nothing is put back. The user's own choice on the CLOCK OUT row meanwhile wins (pref_set R_CLKOUT clears it), as for NOTES OUT. 1 byte of RAM. */
+static uint8_t usb_clk_hold;
+static void usb_host_notes(int host_on)
+{
+    if (host_on) {
+        if (!usb_notes_hold) {
+            usb_notes_hold = (uint8_t)(seq.send_notes ? 2 : 1);
+            seq.send_notes = 0;
+        }
+        if (!usb_clk_hold && !seq.send_clock) {
+            usb_clk_hold = 1;
+            seq.send_clock = 1;
+        }
+    } else {
+        if (usb_notes_hold) {
+            seq.send_notes = (uint8_t)(usb_notes_hold == 2);
+            usb_notes_hold = 0;
+        }
+        if (usb_clk_hold) {
+            seq.send_clock = 0;
+            usb_clk_hold = 0;
+        }
+    }
+}
+/* wip1024 (N2): what a load does to NOTES OUT while the host holds it. project_apply_io() (power-on, a restore, a preset load) calls ui_notes_out_apply(): host holding = it stays OFF and the
+   remembered state is NOT touched (a preset carries no NOTES OUT); the user's own choice (hold 0) and no host = as before, the loaded value. A restored PROJECT carries its own NOTES OUT:
+   app_restored() then calls ui_notes_out_prev(): it becomes the state that host OFF puts back. A FACTORY RESET sets the state to put back to the default (OFF). */
+void ui_notes_out_apply(uint8_t v)
+{
+    seq.send_notes = usb_notes_hold ? 0 : v;
+}
+void ui_notes_out_prev(uint8_t v)
+{
+    if (usb_notes_hold)
+        usb_notes_hold = (uint8_t)(v ? 2 : 1);
+}
+uint8_t ui_notes_out_value(void)                  /* wip1022: what a SAVE must write as NOTES OUT: the state before the host forced it off */
+{
+    return usb_notes_hold ? (uint8_t)(usb_notes_hold == 2) : seq.send_notes;
+}
+/* wip1030: the same three for CLOCK OUT, which the host forces ON (a load keeps it ON under the host, a restore / factory reset sets what host OFF puts back, a SAVE writes the state before the host) */
+void ui_clk_out_apply(uint8_t v)
+{
+    seq.send_clock = usb_clk_hold ? 1 : v;
+}
+void ui_clk_out_prev(uint8_t v)
+{
+    if (usb_clk_hold && v)
+        usb_clk_hold = 0;                             /* the loaded one is ON: nothing to put back, the live ON stays */
+    else if (!usb_clk_hold && usb_notes_hold && !v) {  /* (host on, clock was ON by the user, the loaded one is OFF): the host keeps it ON and puts OFF back */
+        usb_clk_hold = 1;
+        seq.send_clock = 1;
+    }
+}
+uint8_t ui_clk_out_value(void)
+{
+    return usb_clk_hold ? 0 : seq.send_clock;
+}
+static void ask(int act, int arg, const char *q1, const char *q2);
+/* wip1020: the USB waiting screen goes away (the other FM-1 found, 30 s over, OCT- / HOME): back to the GLO settings list, where it was */
+static void usbwait_close(void)
+{
+    if (ui.overlay == O_ASK && (ui.ask_act == ACT_USBWAIT || ui.ask_act == ACT_USBGONE)) {
+        ui.overlay = O_NONE;
+        if (ui.view == V_GLO)
+            ui.overlay = O_LIST;
+    }
+}
 static const char *const ARPO_N[] = {"-3", "-2", "-1", "0", "+1", "+2", "+3"};
 static const x0x_param_t SHLO_P = {"LOW CUT", 127, 0, 0};       /* wip289: MIX 2 K3: 0 = 20 Hz (no OFF, wip318) .. 127 = 663 Hz */
 static const x0x_param_t SHHI_P = {"HIGH CUT", 127, 127, 0};     /* wip289: MIX 2 K4: 127 = 20 kHz (no OFF, wip318) .. 0 = 1 kHz */
@@ -421,6 +496,7 @@ static const x0x_param_t *pref_desc(pref_t r)
     case R_GACC: return &GACC_P;
     case R_SWMODE: return &SWMODE_P;
     case R_PERFSQ: return &PERFSQ_P;
+    case R_USBHOST: return &USBHOST_P;
     case R_OUTLOUD: return &OUT_P;
     case R_USBFULL: return &USBA_P;
     case R_ZOOM: return &ZOOM_P;
@@ -482,6 +558,7 @@ static int pref_get(pref_t r)
     case R_NAMEMODE: return proj.set.name_manual;
     case R_SWMODE: return proj.set.swing_pp;
     case R_PERFSQ: return !proj.set.perf_num;
+    case R_USBHOST: return usb_host_req;
     case R_SBAR: return ui.song_sel;
     case R_SPAT: {
         const song_t *sg = song();
@@ -592,6 +669,15 @@ static void pref_set(pref_t r, int v)
         return;
     }
     v = v < 0 ? 0 : v > d->max ? d->max : v;
+    if (r.kind == R_USBHOST) {                         /* wip1018: a session switch like ALL FX: not part of the project, no SAVE mark, OFF at every power-on */
+        usb_host_req = (uint8_t)v;
+        usb_host_notes(v);                             /* wip1022 */
+        plat_usb_host(v);                              /* the main loop does the switch; the blocking look for a device comes AFTER this frame, so the words are on the screen first */
+        if (v)
+            ask(ACT_USBWAIT, 0, "PLUG USB-C INTO", "THE OTHER FM-1");   /* wip1020: the waiting screen with the countdown (it closes by itself) */
+        say(v ? "HOST ON" : "HOST OFF", 0);
+        return;
+    }
     if (r.kind == R_FXALL) {                           /* a session switch: not part of the project, so no SAVE mark */
         fx_all_off = (uint8_t)!v;
         engine_fx_off(fx_all_off);
@@ -657,8 +743,8 @@ static void pref_set(pref_t r, int v)
         break;
     case R_TEMPO: seq.bpm = (float)(v + 20); break;
     case R_ACCENT: seq.accent_q7 = (uint8_t)v; break;
-    case R_CLKOUT: seq.send_clock = (uint8_t)v; break;
-    case R_NOTEOUT: seq.send_notes = (uint8_t)v; break;
+    case R_CLKOUT: seq.send_clock = (uint8_t)v; usb_clk_hold = 0; break;   /* wip1030: his own choice while the host is on wins */
+    case R_NOTEOUT: seq.send_notes = (uint8_t)v; usb_notes_hold = 0; break;   /* wip1023: the user's own choice while the host is on wins: leaving host mode does not touch it */
     case R_PALETTE: proj.set.palette = (uint8_t)(v ? 7 : 6); palette_set(proj.set.palette, (uint32_t)(proj.set.lite ? proj.set.lite - 1 : 4)); ui_redraw(); break;
     case R_LITE: proj.set.lite = (uint8_t)(v + 1); palette_set(proj.set.palette, (uint32_t)v); ui_redraw(); break;   /* wip818: the colour changes, the picture is the same: every block has to be sent again */   /* wip789: the six NEROTONIC lights draw the same picture (the colour is made on the way to the screen): every block has to be sent again */
     case R_KEYLED: proj.set.keyled = (uint8_t)v; break;
@@ -1400,6 +1486,7 @@ static void open_global(void)
     list_add(PR(R_REMCH, 0, 0, 0));                      /* wip385: REMOTE MIDI CH (OFF by default) */
     list_add(PR(R_CCMODE, 0, 0, 0));                     /* wip386: CC MODE (OFF by default) */
     list_add(PR(R_CCBASE, 0, 0, 0));                     /* wip386: CC CH BASE (channels 1-8 by default) */
+    list_add(PR(R_USBHOST, 0, 0, 0));                    /* wip1018: USB HOST OFF / ON (two FM-1 over USB-C) */
     list_rows[ui.list_n++] = PR(R_HDR, GR_AUDIO, 0, 0);
     list_add(PR(R_OUTLOUD, 0, 0, 0));
     list_add(PR(R_USBFULL, 0, 0, 0));
@@ -2204,11 +2291,7 @@ static int help_lines(int b, const char *l[HELP_LINES])
         if (tonic_part()) L("FUNC + SAVE: SAVE NOW, SAME SLOT");
         L(proj.set.autosave_off ? "AUTOSAVE IS OFF" : "STOPPED: SAVES BY ITSELF");
         break;
-    case B_SEQ:
-        L("THE PART'S STEPS: FIXED LENGTH 8 16 32 64"); L("AUTOSCROLL, FREE LENGTH, SWING"); L("HOLD A STEP + SELECT: ITS CHANCE");
-        if (tonic_part()) L("FUNC + SEQ: SONG MODE ON / OFF");
-        if (tonic_part()) L("FILL + SEQ: BACK TO THE SONG");
-        break;
+    case B_SEQ: L("HOLD: STOP THE SOUNDS"); break;   /* wip1007: SEQ has no help card since wip928; one line left for the host self-check (5 unreachable lines removed: pool headroom) */
     case B_PLAY:
         L("START / STOP");
         if (tonic_part()) { L("FUNC + PLAY: CLEAR THE PATTERN"); L("FUNC + TRACK + PLAY: CLEAR TRACK"); L("FUNC + EDIT + PLAY: RESET PAGE"); L("FUNC + ACCENT / FILL: COPY / PASTE"); }
@@ -3190,6 +3273,8 @@ static void run_action(int act, int arg)
         break;
     case ACT_RESET:
         project_defaults();
+        ui_clk_out_prev(proj.set.clk_out);       /* wip1030 */
+        ui_notes_out_prev(proj.set.notes_out);   /* wip1024 (N2): a factory reset is a factory reset: the default (OFF) is what host OFF puts back */
         engine_apply_sound(&proj.sound);
         mo_fresh();                              /* wip851 */
         engine_brk_loops();
@@ -4537,6 +4622,21 @@ static void button_tap(int b)
         return;
     }
     if (ui.overlay == O_ASK) {                        /* a question takes SEL or HOME only (a preset: OCT+ / OCT-) */
+        if (ui.ask_act == ACT_USBGONE) {                /* wip1020: HOST OFF after a pulled cable stays until OCT- (or HOME) */
+            if (b == B_OCTDN || b == B_HOME)
+                usbwait_close();
+            return;
+        }
+        if (ui.ask_act == ACT_USBWAIT) {                /* wip1020: OCT- (or HOME) = no host after all: the port is a device again, the row is OFF, we are back in the list */
+            if (b == B_OCTDN || b == B_HOME) {
+                usb_host_req = 0;
+                usb_host_notes(0);                     /* wip1022 */
+                plat_usb_host(0);
+                usbwait_close();
+                say("HOST OFF", 0);
+            }
+            return;
+        }
         if (ui.ask_act == ACT_STOPFIRST) {              /* the save was refused while playing: PLAY stops it, OCT- goes back, OCT+ tries again */
             if (b == B_PLAY && seq.playing)
                 seq_stop(&seq);
@@ -6213,6 +6313,7 @@ static void draw_home(int band)
 }
 
 #define SONG_RP 23
+#define SONG_NSC 2.0f                 /* wip1004: the SONG screen's bar numbers, patterns and repeats are drawn twice as big (a 20 px row holds the 13 px digits) */
 static void draw_song(int band);                   /* (drawn in the skin look, after psq_box) */
 
 static void draw_patinfo(int H);
@@ -6975,6 +7076,8 @@ static uint16_t footer_text(const char **a, const char **b, const char **c)
         *a = "KEYS 1-16: ADD";
         *b = "OCT-: DELETE";
         *c = "OCT+: OK";
+    } else if (ui.overlay == O_ASK && (ui.ask_act == ACT_USBWAIT || ui.ask_act == ACT_USBGONE)) {
+        *a = ui.ask_act == ACT_USBGONE ? "OCT-: OK" : "OCT-: CANCEL";
     } else if (ui.overlay == O_ASK && (ui.ask_act == ACT_PASTE_TNPAT || ui.ask_act == ACT_ALTERB)) {
         *a = "OCT-: NO";
         *b = "OCT+: YES";
@@ -9389,34 +9492,34 @@ static void draw_song(int band)
         if (k > sg->len || k >= NSONG)
             break;
         sel = k == ui.song_sel;
-        ink = sel ? (nero_on ? RGB(40, 42, 44) : RGB(255, 255, 255)) : GT_INK;   /* (NEROTONIC: the dark map turns DARK ink into white) */
+        ink = sel ? RGB(0, 0, 0) : GT_INK;   /* wip1004: black also on the highlighted row (NEROTONIC: the dark map turns DARK ink into white, as before) */
         if (sel)
             psq_pad(3, y, 234, SONG_RP - 3, 9.0f, BT, BB, BR);
         else
             gt_rr(3.0f, (float)y, 234.0f, (float)(SONG_RP - 3), 9.0f, GT_FILL, 10);
         put_i(t, k + 1);
-        gt_text(&GTF_BAR, 31.5f, (float)ym, t, ink, 1);
+        gt_text_sc(&GTF_BAR, 31.5f, (float)ym, t, ink, 1, SONG_NSC);   /* wip1004: the numbers and values twice as big */
         if (seq.song_on && seq.playing && k == seq.song_pos)
-            play_icon(50, y + 5, seq.song_rec ? RGB(255, 80, 70) : ink);
+            play_icon(56, y + 5, seq.song_rec ? RGB(255, 80, 70) : ink);
         if (k == sg->len) {                            /* one past the end: where the song grows */
             if (k)
-                gt_text(&GTF_BAR, 90.5f, (float)ym, "END", ink, 1);
+                gt_text_sc(&GTF_BAR, 90.5f, (float)ym, "END", ink, 1, SONG_NSC);
             else
-                gt_text(&GTF_BAR, 120.0f, (float)ym, "EMPTY: WHITE KEYS ADD", ink, 1);
+                gt_text_sc(&GTF_BAR, 120.0f, (float)ym, "EMPTY: WHITE KEYS ADD", ink, 1, gt_fit(&GTF_BAR, "EMPTY: WHITE KEYS ADD", 224 * 8, SONG_NSC));   /* (the long words fitted into the pad) */
             continue;
         }
         for (p = 0; p <= PART_909; p++) {
             int muted = sg->bar[k].mute >> p & 1u;
             t[0] = 'P';
             put_i(t + 1, sg->bar[k].pat[p] + 1);
-            gt_text(&GTF_BAR, 90.5f, (float)ym, muted ? "-" : t, ink, 1);
+            gt_text_sc(&GTF_BAR, 90.5f, (float)ym, muted ? "-" : t, ink, 1, SONG_NSC);
         }
         if (SONG_LOOP(&sg->bar[k]))                    /* LOOP */
-            gt_text(&GTF_BAR, 150.5f, (float)ym, "LOOP", ink, 1);
+            gt_text_sc(&GTF_BAR, 150.5f, (float)ym, "LOOP", ink, 1, SONG_NSC);
         else if (SONG_REP(&sg->bar[k]) > 1) {          /* a bar played more than once: x2 .. x16 */
             t[0] = 'X';
             put_i(t + 1, SONG_REP(&sg->bar[k]));
-            gt_text(&GTF_BAR, 150.5f, (float)ym, t, ink, 1);
+            gt_text_sc(&GTF_BAR, 150.5f, (float)ym, t, ink, 1, SONG_NSC);
         }
     }
 }
@@ -9637,9 +9740,12 @@ static void gt_page_sidechain(void)
             gt_cap(31, (int32_t)py - 1, (int32_t)py + 1, 4.0f, RGB(16, 100, 168), RGB(16, 100, 168));   /* the peak tick: a short dark blue line */
     }
     gt_wthumb(31.0f, ty);
-    ry = (float)gy0 + (float)(gy1 - gy0 - 9) * d;                                /* GR: the purple comes down from the top (empty = no ducking) */
-    if (d > 0.0f)
-        gt_cap(213, gy0, (int32_t)(ry + 9.0f), 4.0f, RGB(139, 85, 208), RGB(197, 158, 244));
+    {                                                                            /* wip1010: GR on the SAME dB scale as the threshold fader (0 dB at the top, -59 dB at the bottom): a duck of 10 dB reaches where -10.0 DB sits on the threshold. Before: the linear depth (6 dB = half the bar, 20 dB = 90 %) looked far deeper than it was */
+        float gdb = d > 0.004f ? -6.0206f * fm_log2f(1.0f - (d > 0.995f ? 0.995f : d)) : 0.0f;
+        ry = (float)gy0 + (float)(gy1 - gy0 - 9) * fm_clampf(gdb / 59.0f, 0.0f, 1.0f);
+        if (gdb > 0.3f)
+            gt_cap(213, gy0, (int32_t)(ry + 9.0f), 4.0f, RGB(139, 85, 208), RGB(197, 158, 244));
+    }
     q = t;                                                                       /* the threshold in dB, as the SENDS knob (wip620) */
     if (si >= 127)
         put_s(t, "-INF");
@@ -10769,7 +10875,7 @@ static void sp_front(int all)
             sp_cat(" ");
             sp_cat(ui.ask_q[1]);
         }
-        sp_cat(ui.ask_act == ACT_PASTE_TNPAT || ui.ask_act == ACT_ALTERB ? ". OCT+: YES. OCT-: NO" : octask() ? ". OCT+: CONFIRM. OCT-: GO BACK" : ui.ask_act == ACT_QSAVE ? ". OCT+: YES. OCT-: EXIT" : ui.ask_act == ACT_PRESETGO ? ". OCT+: YES. OCT-: NO" : ui.ask_act == ACT_PRESET ? ". OCT+: UPLOAD. OCT-: GO BACK" : ". SEL: YES. HOME: NO");
+        sp_cat(ui.ask_act == ACT_USBGONE ? ". OCT-: OK" : ui.ask_act == ACT_USBWAIT ? ". OCT-: CANCEL" : ui.ask_act == ACT_PASTE_TNPAT || ui.ask_act == ACT_ALTERB ? ". OCT+: YES. OCT-: NO" : octask() ? ". OCT+: CONFIRM. OCT-: GO BACK" : ui.ask_act == ACT_QSAVE ? ". OCT+: YES. OCT-: EXIT" : ui.ask_act == ACT_PRESETGO ? ". OCT+: YES. OCT-: NO" : ui.ask_act == ACT_PRESET ? ". OCT+: UPLOAD. OCT-: GO BACK" : ". SEL: YES. HOME: NO");
     } else if (ui.overlay == O_MEM) {
         sp_cat("PROJECT MEMORY. ");
         { char t[8]; put_i(t, project_mem_pct()); sp_cat(t); }
@@ -11164,6 +11270,8 @@ static int full_kind(void)                            /* 0 none, 1 a warning, 2 
         pc_on = 0;
         ui.msg_until = 0;                            /* wip722: let go of the step = the TRIG % is gone at once (also the header text) */
     }
+    if (ui.overlay == O_ASK && (ui.ask_act == ACT_USBWAIT || ui.ask_act == ACT_USBGONE))   /* wip1020: the USB waiting screen / the cable-pulled screen */
+        return 7;
     if (ui.overlay == O_ASK)                         /* wip205: SAVE AS and CHAIN too */
         return 2;
     if (ui.cpm && tonic_part())                      /* wip423: COPY-PASTE MODE: the instructions take the whole screen, big */
@@ -11503,6 +11611,26 @@ static void fs_body(int kind)
         fs_msg(ui.msg, 120, C_WHITE);
         return;
     }
+    if (kind == 7) {                                  /* wip1020: USB HOST waiting screen: what to do, the seconds left in a raised pad like the tempo pad (static; the plugging animation comes later in the empty band between the text and the pad), the way out */
+        static const int BT[3] = {132, 214, 250}, BB[3] = {66, 176, 238}, BR[3] = {30, 120, 190};   /* the light blue of the pattern / tempo pads */
+        char n[8];
+        const felucca_font_t *qf = tw(&FONT_M, ui.ask_q[0]) <= 216 && tw(&FONT_M, ui.ask_q[1]) <= 216 ? &FONT_M : &FONT_B;   /* the two lines as big as they fit */
+        if (ui.ask_act == ACT_USBGONE) {              /* wip1020: the cable was pulled: the two lines, then the way out; it stays until OCT- */
+            text_c(120, vc(qf, 44, 34), qf, ui.ask_q[0], C_WHITE);
+            text_c(120, vc(qf, 90, 34), qf, ui.ask_q[1], C_GRAY);
+            box(60, 160, 120, 40, purple);
+            text_c(120, vc(&FONT_B, 160, 40), &FONT_B, "OCT-  OK", C_BLACK);
+            return;
+        }
+        put_i(n, plat_usb_host_left());
+        text_c(120, vc(qf, 10, 34), qf, ui.ask_q[0], C_WHITE);
+        text_c(120, vc(qf, 46, 34), qf, ui.ask_q[1], C_WHITE);
+        psq_pad(25, 98, 190, 90, 16.0f, BT, BB, BR);                                   /* a bigger pad and a bigger number (1.6 x the pad font) */
+        gt_text_sc(&GTF_PNUM, 120.0f, 98.0f + 45.0f + 1.5f, n, RGB(255, 255, 255), 1, 1.6f);
+        frame(70, 196, 100, 32, C_GRAY);
+        text_c(120, vc(&FONT_B, 196, 32), &FONT_B, "OCT-  CANCEL", C_GRAY);
+        return;
+    }
     if (kind == 5) {                                  /* wip605: LOW BATTERY: big and red, what to do under it, how to leave */
         fs_msg("LOW BATTERY", 70, RGB(222, 58, 58));
         text_c(120, vc(&FONT_B, 104, 30), &FONT_B, "(PLUG YOUR DEVICE)", C_WHITE);
@@ -11634,6 +11762,41 @@ static void midi_queue_run(void)                       /* wip384 (S1): the queue
     uint32_t pkt;
     int guard = 32;
     int rem_on = proj.set.midi_ch[4] >= 1 && proj.set.midi_ch[4] <= 16;
+    if (engine_midi_poll() && rem_on) {                    /* wip1017: the USB MIDI session ended with keys / buttons held: all up, no knob turn left over */
+        rkeys = 0;
+        rbtn = 0;
+        rhave[0] = rhave[1] = rhave[2] = rhave[3] = rhave[4] = rhave[5] = rhave[6] = 0;
+        memset(racc, 0, sizeof racc);
+    }
+    if (seq.clk_lost) {                                /* wip1020: this unit was following an outside clock and it vanished: the sequencer stopped by itself (sequencer.c) */
+        seq.clk_lost = 0;
+        warn("CLOCK LOST: ", "STOPPED");
+    }
+    if (usb_host_req) {                                /* wip1018: the news from the USB bus, one per frame (ON / OFF were said by the row) */
+        int hm = plat_usb_host_msg();
+        if (hm == 1 || hm == 5 || hm == 6)
+            usbwait_close();                           /* wip1020: found, or given up: the waiting screen is done */
+        if (hm == 1) {
+            if (!seq.send_clock)
+                say("MIDI FOUND: ", "SET CLOCK OUT ON");   /* the master sends nothing until GLO > CLOCK OUT is ON */
+            else
+                say("MIDI FOUND", 0);
+        } else if (hm == 2)
+            say("NO MIDI", 0);
+        else if (hm == 3)
+            say("LOW SPEED", 0);
+        else if (hm == 4)
+            say("MIDI LOST", 0);
+        else if (hm == 5 || hm == 6) {                 /* wip1019: the host switched itself OFF (30 s with no MIDI device / cable pulled): the row goes back to OFF, the port is a normal USB device again */
+            usb_host_req = 0;
+            usb_host_notes(0);                         /* wip1022 */
+            plat_usb_host(0);
+            if (hm == 6 && ui.overlay != O_ASK)        /* wip1020: the cable was pulled: the words stay on the whole screen until OCT- is pressed (a toast could be missed on stage) */
+                ask(ACT_USBGONE, 0, "HOST OFF", "CABLE REMOVED");
+            else
+                say(hm == 5 ? "NO MIDI: HOST OFF" : "HOST OFF", 0);
+        }
+    }
     if (!rem_on) {
         rkeys = 0;                                     /* remote switched off with keys down: all up */
         rbtn = 0;
@@ -11827,6 +11990,8 @@ void app_restored(void)
     seq.bpm = (float)proj.set.bpm_x10 / 10.0f;
     seq.accent_q7 = proj.set.accent_q7;
     project_apply_io();
+    ui_clk_out_prev(proj.set.clk_out);                  /* wip1030 */
+    ui_notes_out_prev(proj.set.notes_out);             /* wip1024 (N2): the restored project's NOTES OUT is what host OFF puts back (the live value stays OFF under the host) */
     engine_motion_reset();
     engine_brk_loops();
     save_wait = 0;

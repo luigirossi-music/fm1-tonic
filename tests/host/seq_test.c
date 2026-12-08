@@ -355,6 +355,7 @@ static void test_ext_clock_and_midi_out(void)
     CHECK(S.ext_bpm > 119.0f && S.ext_bpm < 121.0f, "tempo estimate %.2f", (double)S.ext_bpm);
     run(44100);                                               /* clock gone: back to internal */
     CHECK(S.ext == 0, "internal again after the clock stops");
+    CHECK(S.playing == 0 && S.clk_lost == 1, "wip1020: the follower STOPPED when the clock vanished while playing (playing %d, clk_lost %d)", S.playing, S.clk_lost);
     /* MIDI clock out: 24 per quarter */
     reset();
     S.send_clock = 1;

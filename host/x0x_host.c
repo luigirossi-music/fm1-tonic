@@ -119,12 +119,35 @@ int plat_midi_in(uint32_t *pkt)
     *pkt = min_q[mi_r++ % MQ];
     return 1;
 }
-static uint32_t midi_out_count, clock_out_count, note_ons;
+static uint32_t midi_out_count, clock_out_count, note_ons, stop_out_count, start_out_count;
+static int usb_lost_flag;                       /* wip1017: the commands `usblost` / `usblink` stand in for a USB MIDI host session ending / starting */
+static uint32_t usb_links;
+int plat_midi_lost(void)
+{
+    int v = usb_lost_flag;
+    usb_lost_flag = 0;
+    return v;
+}
+uint32_t plat_midi_links(void) { return usb_links; }
+static int host_usb_req = -1, host_usb_msg;      /* wip1018: plat_usb_host() asked (-1 = never), and the news the command `usbmsg N` puts on the bus */
+void plat_usb_host(int on) { host_usb_req = on; }
+static int host_usb_left = 30;                   /* wip1020: the countdown the waiting screen shows (command `usbleft N`) */
+int plat_usb_host_left(void) { return host_usb_left; }
+int plat_usb_host_msg(void)
+{
+    int m = host_usb_msg;
+    host_usb_msg = 0;
+    return m;
+}
 void plat_midi_out(uint32_t pkt)
 {
     midi_out_count++;
     if ((((pkt >> 8) & 0xF0) == 0x90) && ((pkt >> 24) & 0x7F))
         note_ons++;                                  /* the notes the sequence sent (expect noteons) */
+    if (((pkt >> 8) & 0xFF) == 0xFC)
+        stop_out_count++;
+    else if (((pkt >> 8) & 0xFF) == 0xFA)
+        start_out_count++;
     if (((pkt >> 8) & 0xFF) == 0xF8)
         clock_out_count++;
     else if (midi_log)
@@ -1079,6 +1102,46 @@ static int expect(const char *what, const char *val)
         got = (int)clock_out_count;
     else if (!strcmp(what, "noteons"))
         got = (int)note_ons;
+    else if (!strcmp(what, "stops_out"))             /* wip1017: the 0xFC packets sent out */
+        got = (int)stop_out_count;
+    else if (!strcmp(what, "starts_out"))
+        got = (int)start_out_count;
+    else if (!strcmp(what, "usbhost"))               /* wip1018: what GLO > USB HOST asked the port for (-1 = never asked, 0 device, 1 host) */
+        got = host_usb_req;
+    else if (!strcmp(what, "usbwait"))               /* wip1020: the USB waiting screen is open */
+        got = ui.overlay == O_ASK && ui.ask_act == ACT_USBWAIT;
+    else if (!strcmp(what, "usblist"))               /* wip1020: the GLO settings list is open */
+        got = ui.overlay == O_LIST;
+    else if (!strcmp(what, "sendclock"))             /* wip1030: the live CLOCK OUT (seq.send_clock) */
+        got = seq.send_clock;
+    else if (!strcmp(what, "clkvalue"))              /* wip1030: CLOCK OUT as a SAVE writes it */
+        got = ui_clk_out_value();
+    else if (!strcmp(what, "sendnotes"))             /* wip1022: the live NOTES OUT (seq.send_notes) */
+        got = seq.send_notes;
+    else if (!strcmp(what, "notessave"))             /* wip1022: the NOTES OUT a SAVE writes (the state before USB HOST forced it OFF) */
+        got = ui_notes_out_value();
+    else if (!strcmp(what, "usbhostrow"))            /* wip1018: the row's own value */
+        got = usb_host_req;
+    else if (!strcmp(what, "msg_hoston"))
+        got = strstr(ui.msg, "HOST ON") != NULL;
+    else if (!strcmp(what, "msg_hostoff"))
+        got = strstr(ui.msg, "HOST OFF") != NULL;
+    else if (!strcmp(what, "msg_midifound"))
+        got = strstr(ui.msg, "MIDI FOUND") != NULL;
+    else if (!strcmp(what, "msg_clockhint"))
+        got = strstr(ui.msg, "CLOCK OUT") != NULL;
+    else if (!strcmp(what, "msg_nomidi"))
+        got = strstr(ui.msg, "NO MIDI") != NULL;
+    else if (!strcmp(what, "msg_lowspeed"))
+        got = strstr(ui.msg, "LOW SPEED") != NULL;
+    else if (!strcmp(what, "msg_nomidihostoff"))     /* wip1019: the words NO MIDI: HOST OFF */
+        got = strstr(ui.msg, "NO MIDI: HOST OFF") != NULL;
+    else if (!strcmp(what, "usbgone"))               /* wip1020: the cable-pulled screen (HOST OFF, until OCT-) is open */
+        got = ui.overlay == O_ASK && ui.ask_act == ACT_USBGONE;
+    else if (!strcmp(what, "msg_clocklost"))         /* wip1020: the words CLOCK LOST (a follower stopped because the outside clock vanished) */
+        got = strstr(ui.msg, "CLOCK LOST") != NULL;
+    else if (!strcmp(what, "msg_midilost"))
+        got = strstr(ui.msg, "MIDI LOST") != NULL;
     else if (!strcmp(what, "ubtn"))                  /* wip949: the buttons held now, real and remote (bit b = button B_*) */
         got = (int)ui.btn;
     else if (!strcmp(what, "ukeys"))                /* wip385: the keys held now, real and remote (bit k = key k) */
@@ -1532,6 +1595,19 @@ int main(int argc, char **argv)
             uint32_t s = (uint32_t)strtoul(a, 0, 16), d1 = (uint32_t)strtoul(b, 0, 16), d2 = (uint32_t)strtoul(c, 0, 16);
             uint32_t cin = s >= 0xF0 ? 0x0F : s >> 4;
             min_q[mi_w++ % MQ] = cin | s << 8 | d1 << 16 | d2 << 24;
+        } else if (!strcmp(cmd, "notesout")) {          /* wip1022: notesout 0/1 = GLO > NOTES OUT (as the user sets it by hand) */
+            seq.send_notes = (uint8_t)(atoi(a) ? 1 : 0);
+        } else if (!strcmp(cmd, "clkout")) {            /* wip1017: clkout 0/1 = GLO > CLOCK OUT */
+            proj.set.clk_out = (uint8_t)(atoi(a) ? 1 : 0);
+            seq.send_clock = proj.set.clk_out;
+        } else if (!strcmp(cmd, "usblost")) {           /* wip1017: a USB MIDI host session ended */
+            usb_lost_flag = 1;
+        } else if (!strcmp(cmd, "usbmsg")) {            /* wip1018: usbmsg N = news from the USB bus (1 MIDI found, 2 none, 3 low speed, 4 lost, 5 gave up after 30 s, 6 cable pulled) */
+            host_usb_msg = atoi(a);
+        } else if (!strcmp(cmd, "usbleft")) {           /* wip1020: usbleft N = the seconds the host still waits */
+            host_usb_left = atoi(a);
+        } else if (!strcmp(cmd, "usblink")) {           /* wip1017: a new USB MIDI host connection */
+            usb_links++;
         } else if (!strcmp(cmd, "wav")) {
             snprintf(out, sizeof out, "%s/%s", dir, a);
             wav_open(out);

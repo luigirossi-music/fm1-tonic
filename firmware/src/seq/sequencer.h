@@ -150,6 +150,7 @@ typedef struct {
     uint32_t ext_period;              /* smoothed samples per external clock, Q8 */
     volatile uint32_t ext_pending;    /* external clocks received, not yet consumed */
     volatile uint8_t req_start, req_stop, req_cont; /* transport requests from the UI / MIDI */
+    volatile uint8_t clk_lost;        /* wip1020: set when the external clock vanished for 0.5 s WHILE PLAYING and the sequencer stopped (the UI says it and clears it) */
 } seq_t;
 
 void seq_init(seq_t *s, pattern_t *patterns);

@@ -2,6 +2,16 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.9.10 · 8 December 2026
+
+- DONE (firmware 1.9.10, wip1016 to wip1025; manual 1.9.10.1) **Connect two FM-1 over USB-C.** GLO > USB HOST: a second FM-1 follows your tempo and play / stop, no computer needed. (Know more: manual, chapter 6, Connect two FM-1 over USB-C, English manual for now)
+- DONE (firmware 1.9.10, wip970 to wip995) **Sound closer to Microtonic.** the engine is calibrated: voices are about 3 dB quieter, velocity hits louder. (Know more: manual, chapter 8, The engine)
+- DONE (firmware 1.9.10, wip1025; manual 1.9.10.1) **CLOCK OUT on by default.** on a new unit and after a factory reset. (Know more: manual, chapter 3, GLO, The ones that are not obvious)
+- DONE (firmware 1.9.10, wip1020; manual 1.9.10.1) **A follower stops when the clock stops.** it says CLOCK LOST: STOPPED. (Know more: manual, chapter 6, Lights, MIDI and USB)
+- DONE (firmware 1.9.10, wip1006 and wip1011) **Sidechain: smoother swell, true GR bar.** (Know more: manual, chapter 3, FX, SIDECHAIN)
+- DONE (firmware 1.9.10, wip1004) **Song edit page: new look.** (Know more: manual, chapter 4, Song mode)
+- DONE (web page) **Various fixes in the web page.**
+
 ## FM1 Tonic 1.9.9 · 6 December 2026
 
 - DONE (firmware 1.9.9, wip949 / wip950; manual 1.9.9.8, all six languages) **Press the FM-1 buttons and turn its knobs from a MIDI controller.** The remote panel (GLO > REMOTE MIDI CH) now also holds the 14 buttons and the 7 knobs of the FM-1. Pads: notes 80 to 93 (or CC 80 to 93) are FX, SEL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC, OCT- and OCT+; a pad press is the press of the button, so every page change and every button combination works. ACCENT, FILL and FUNC are notes 96, 95 and 94 (and CC 96, 95, 94); the keys of notes 73, 75 and 78 still work. Knobs: CC 70 to 76 (absolute) or CC 60 to 66 (relative) are SELECT, ALGORITHM, PRESET, K1, K2, K3 and K4, and they work on every page and in every question like the real knobs. The FM-1 sends the state of its button lights back as notes, so pads that light from MIDI follow the lit buttons.

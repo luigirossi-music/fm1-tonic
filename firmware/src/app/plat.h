@@ -39,6 +39,11 @@ void plat_play_red(int red);           /* PLAY lights green; red (its other LED)
 /* USB MIDI, 4-byte USB-MIDI event packets (cable 0) */
 int plat_midi_in(uint32_t *pkt);       /* 1 = got one (called from the audio ISR) */
 void plat_midi_out(uint32_t pkt);      /* queue one (audio ISR or main loop) */
+int plat_midi_lost(void);              /* wip1017: 1 once after a USB MIDI host session ended (main loop) */
+uint32_t plat_midi_links(void);        /* wip1017: counts up at each new USB MIDI host connection */
+void plat_usb_host(int on);            /* wip1018: GLO > USB HOST: ask the port to be a MIDI host (1) or a device (0); main loop does the switch */
+int plat_usb_host_left(void);          /* wip1020: seconds the USB host still waits for a MIDI device (30 .. 0) */
+int plat_usb_host_msg(void);           /* wip1018: one status per call (0 none, 1 MIDI found, 2 no MIDI, 3 low speed, 4 lost, 5 gave up after 30 s, 6 cable pulled), main loop */
 
 /* persistent storage (Felucca storage.c objects: A/B sectors, CRC, torn-write safe) */
 int plat_store_load(uint32_t obj, void *dst, uint32_t max);   /* bytes loaded, < 0 = none / bad */

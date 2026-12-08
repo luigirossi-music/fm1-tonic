@@ -1,0 +1,103 @@
+# wip1022 / 1023: USB HOST ON puts NOTES OUT to OFF; every way out of host mode puts it back as it was, UNLESS the user changed the NOTES OUT row meanwhile (then his choice stays).
+# `notesout N` = the user sets GLO > NOTES OUT by hand. `sendnotes` = the live value, `notessave` = what a SAVE would write.
+# Route as in usb_host_row.x0x: GLO x5 = the settings list, SELECT 6 = the USB HOST row.
+wait 300
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+wait 100
+tap GLO
+wait 100
+turn SELECT 6
+# --- 1. it was ON, the user does nothing: host ON = OFF, a SAVE keeps ON, host OFF = ON again
+notesout 1
+expect sendnotes 1
+turn ALGO 1
+wait 100
+expect usbhostrow 1
+expect sendnotes 0
+expect notessave 1
+usbmsg 1
+wait 100
+expect sendnotes 0
+turn ALGO -1
+wait 100
+expect usbhostrow 0
+expect sendnotes 1
+expect notessave 1
+# --- 2. it was OFF, the user does nothing: stays OFF
+notesout 0
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+expect sendnotes 0
+turn ALGO -1
+wait 100
+expect sendnotes 0
+# --- 3. it was OFF, the USER SWITCHES IT ON by hand (NOTES OUT row = SELECT 5 up) while the host is on: his choice stays after host OFF
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+turn SELECT -5
+turn ALGO 1
+wait 100
+expect sendnotes 1
+expect notessave 1
+turn SELECT 5
+turn ALGO -1
+wait 100
+expect usbhostrow 0
+expect sendnotes 1
+expect notessave 1
+# --- 4. it was ON, the USER SWITCHES IT OFF by hand while the host is on: stays OFF after host OFF
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+expect sendnotes 0
+turn SELECT -5
+turn ALGO 1
+turn ALGO -1
+wait 100
+expect sendnotes 0
+turn SELECT 5
+turn ALGO -1
+wait 100
+expect sendnotes 0
+expect notessave 0
+# --- 5. the cable pulled (news 6), user did nothing: back as it was (ON before)
+notesout 1
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+usbmsg 6
+wait 100
+expect usbhostrow 0
+expect sendnotes 1
+tap OCT-
+wait 100
+expect sendnotes 1
+# --- 6. nothing found in 30 s (news 5): back as it was (OFF before)
+notesout 0
+turn ALGO 1
+wait 100
+expect sendnotes 0
+usbmsg 5
+wait 100
+expect usbhostrow 0
+expect sendnotes 0
+# --- 7. OCT- on the waiting screen: back as it was (ON before)
+notesout 1
+turn ALGO 1
+wait 100
+expect usbwait 1
+expect sendnotes 0
+tap OCT-
+wait 100
+expect usbhostrow 0
+expect sendnotes 1
+expect notessave 1

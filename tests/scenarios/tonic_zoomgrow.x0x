@@ -24,7 +24,7 @@ tap GLO
 tap GLO
 tap GLO
 wait 100
-turn SELECT 14
+turn SELECT 15
 turn ALGO -1
 expect zoomoff 1
 shot zg_list_off.png

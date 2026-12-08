@@ -37,6 +37,10 @@ static inline int32_t clamp(int32_t v, int32_t lo, int32_t hi) { return v < lo ?
 #define X0X_UAC 1                 /* USB audio input: the master output, recordable over the cable */
 #endif
 #define FELUCCA_UAC X0X_UAC
+#ifndef X0X_USB_HOST
+#define X0X_USB_HOST 1            /* USB MIDI host code compiled in (never switched on yet: handoff 1015, U2) */
+#endif
+#define FELUCCA_USB_HOST X0X_USB_HOST
 #ifndef FELUCCA_ID
 #define FELUCCA_ID "FM-1_900"     /* package identity (tools/build.py) */
 #endif

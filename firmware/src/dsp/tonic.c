@@ -7,7 +7,7 @@
  * export (drums 1, 2, 4: -8.2..-10.3 dB normal, -7.6..-8.6 dB accent); applied to every voice.
  * Session 4: whole-pattern check (pattern a, mono voices, vs the Export 2.0 one-shots sequenced the
  * same way) showed the engine 1.9 dB rms too quiet, so the trim was raised by 1.5 dB: -7.0 dB */
-#define TN_TRIM 0.44668f   /* 10^(-7.0/20) */
+#define TN_TRIM 0.30903f   /* 10^(-10.2/20); wip969: Microtonic's sweeps (01 osc_freq, 22 / 23 vel_osc) show a full-level oscillator 3.2 dB lower than the old -7.0 dB trim gave */
 #ifndef TN_DUR_K
 #define TN_DUR_K 2.0f
 #endif
@@ -68,7 +68,7 @@ void tonic_init(tonic_t *t, uint32_t sr)
     int v, i;
     t->sr = sr;
     t->choke = 0;
-    t->sc_in = 0; t->sc_int = 0; t->sc_mask = 0; t->sc_p = 0.0f; t->sc_e = 0.0f;   /* wip348: no sidechain */
+    t->sc_in = 0; t->sc_int = 0; t->sc_mask = 0; t->sc_p = 0.0f; t->sc_e = 0.0f; t->sc_g = 0.0f; t->sc_d = 1.0f;   /* wip348: no sidechain */
     t->sc_mp = t->sc_mpk = 0.0f; t->sc_mttl = 0;       /* wip731: the page's meter is off */
     for (v = 0; v < TN_VOICES; v++) {
         for (i = 0; i < TN_NPARAMS; i++) t->p[v][i] = INIT[i];
@@ -163,7 +163,7 @@ void tonic_set_sidechain(tonic_t *t, int input, int intensity, int mask)
     t->sc_in = (uint8_t)(input & 7);
     t->sc_int = (uint8_t)(intensity < 0 ? 0 : intensity > 127 ? 127 : intensity);
     t->sc_mask = (uint8_t)(mask & 0xFF & ~(1 << t->sc_in));
-    if (!t->sc_int || !t->sc_mask) t->sc_p = t->sc_pk = t->sc_e = 0.0f;
+    if (!t->sc_int || !t->sc_mask) { t->sc_p = t->sc_pk = t->sc_e = t->sc_g = 0.0f; t->sc_d = 1.0f; }
 }
 int tonic_duck_depth(const tonic_t *t)               /* wip352; wip619: the duck right now, 0-255 (0 = no reduction) */
 {
@@ -203,7 +203,9 @@ static void sc_meter(tonic_t *t, const float *x, float gain, int got, int m)   /
 }
 static void sc_follow(tonic_t *t, const float *x, float gain, int got, int m, float *duck)   /* the duck gain of the next m samples; x = the input's samples (got of them), 0 = silent */
 {
-    float p = t->sc_p, e = t->sc_e, thr = tonic_sc_thr_db((int)t->sc_int), tgt = e;
+    /* wip1006: the attack (1 ms) and the release (30 ms) now smooth the gain reduction IN dB, as a compressor does (before: the linear depth, which gave the gain back about twice as fast:
+     * 25 dB of reduction was down to -3.7 dB after 30 ms, now -9.2 dB): the ducked sound swells back slowly = the pump. The dB value becomes a gain every 4th sample, in between a straight line. */
+    float p = t->sc_p, g = t->sc_g, d = t->sc_d, thr = tonic_sc_thr_db((int)t->sc_int), gt = g, step = 0.0f;
     float kp = 1.0f / (0.005f * (float)t->sr), ka = 1.0f / (0.001f * (float)t->sr), kr = 1.0f / (0.030f * (float)t->sr);
     const float slope = 1.0f - 1.0f / SC_RATIO;
     int k;
@@ -212,18 +214,21 @@ static void sc_follow(tonic_t *t, const float *x, float gain, int got, int m, fl
         s *= s;
         p += kp * (s - p);                           /* RMS: the power, averaged over about 5 ms */
         if ((k & 3) == 0) {                          /* the gain computer every 4th sample (the log and the exp are the costly part) */
-            float over = 3.0103f * fm_log2f(p + 1e-12f) - thr, gr;   /* the level in dB (10 log10 of the power) over the threshold */
-            if (over <= -0.5f * SC_KNEE) gr = 0.0f;
-            else if (over >= 0.5f * SC_KNEE) gr = over * slope;
-            else { float q = over + 0.5f * SC_KNEE; gr = slope * q * q / (2.0f * SC_KNEE); }   /* the soft knee */
-            tgt = 1.0f - fm_exp2f(-gr * 0.166096405f);                /* the depth: 1 - 10^(-gr / 20) */
+            float over = 3.0103f * fm_log2f(p + 1e-12f) - thr;   /* the level in dB (10 log10 of the power) over the threshold */
+            if (over <= -0.5f * SC_KNEE) gt = 0.0f;
+            else if (over >= 0.5f * SC_KNEE) gt = over * slope;
+            else { float q = over + 0.5f * SC_KNEE; gt = slope * q * q / (2.0f * SC_KNEE); }   /* the soft knee */
+            step = (fm_exp2f(-g * 0.166096405f) - d) * 0.25f;   /* the gain for the next 4 samples: 10^(-g / 20), reached at their end */
         }
-        e += (tgt > e ? ka : kr) * (tgt - e);        /* attack 1 ms down, release 30 ms back up */
-        if (e > t->sc_pk) t->sc_pk = e;
-        duck[k] = 1.0f - e;
+        g += (gt > g ? ka : kr) * (gt - g);          /* attack 1 ms down, release 30 ms back up, in dB */
+        d += step;
+        if (1.0f - d > t->sc_pk) t->sc_pk = 1.0f - d;
+        duck[k] = d;
     }
     t->sc_p = fm_flush(p);
-    t->sc_e = fm_flush(e);
+    t->sc_g = g < 0.001f ? 0.0f : fm_flush(g);
+    t->sc_d = d;
+    t->sc_e = d >= 1.0f ? 0.0f : 1.0f - d;
 }
 
 void tonic_set(tonic_t *t, int v, int i, uint16_t val)

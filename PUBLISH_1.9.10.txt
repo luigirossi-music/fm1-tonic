@@ -1,0 +1,46 @@
+!!! ALWAYS NAME THE ZIP in every command: without a name the scripts take the HIGHEST wip number found in your home folder.
+!!! Before you start, check the version:  unzip -p ~/Desktop/fm1-tonic-wip1029.zip fm1-x0x-main/VERSION   (it must print 1.9.10)
+!!! 1.9.9 is already published (7 Dec). This is a NEW release: 1.9.10.
+
+PUBLISH FM1 TONIC 1.9.10  (read it, then do it, 8 Dec 2026 or later)
+====================================================================
+The files: fm1-tonic-wip1029.zip  (= firmware 1.9.10, manual 1.9.10.1, What's new 1.9.10, Future updates, 6 items)
+Nothing is published yet. What YOU have not tried on the FM-1 is listed at the end.
+
+BEFORE (2 minutes)
+1. Put fm1-tonic-wip1029.zip on the Desktop (~/Desktop/fm1-tonic-wip1029.zip).
+2. If the What's new date must not be 8 December 2026: after step A or B, edit line 5 of ~/fm1-x0x-main/docs/NEW.md  ("## FM1 Tonic 1.9.10 · 8 December 2026") BEFORE step C.
+
+THE COMMANDS (one at a time, wait for each to finish)
+
+A. Unpack and build the emulator, then try the unit (see 'TO TRY' below):
+   bash ~/tonic.sh ~/Desktop/fm1-tonic-wip1029.zip
+   (stop the emulator with Ctrl+C in the terminal)
+
+B. Build the firmware and the website:
+   bash ~/tonic_site.sh ~/Desktop/fm1-tonic-wip1029.zip
+   Wait until the terminal says: Install page is ready      Then press Ctrl+C ONCE.
+   !!! If it says "region RAM overflowed by NNN bytes" or does NOT say "Install page is ready": DO NOT PUBLISH. Send me the line / the number NNN. (The JieLi RAM link has not been run in any chat since wip1016; about 20 bytes were free.)
+
+C. Put it on GitHub (firmware file, release page v1.9.10, website):
+   bash ~/fm1-x0x-main/github_publish.sh "1.9.10"
+   It stops by itself if docs/NEW.md has no 1.9.10 block (it has one: 7 items).
+
+AFTER (1 to 3 minutes for GitHub Pages)
+- https://luigirossi-music.github.io/fm1-tonic/emu/ : the button says "What's new in 1.9.10"; the pop-up has 7 items on top, then 1.9.9. Each item ends with "(Know more: manual, chapter ...)".
+- "Future updates" pop-up: 6 items, the FIRST is "Web editor for FM1 Tonic (in the making)".
+- The manual says version 1.9.10.1 (six languages). ONLY ENGLISH has the USB HOST section; es / fr / it / de / pt do not yet (see TRANSLATE_MANUAL_1.9.10.1.md).
+- https://github.com/luigirossi-music/fm1-tonic/releases : release v1.9.10 with the .fwsc file and the same What's new + Future updates text.
+- The Firmware Hub card (fmhub.json) needs no change (no version text in it).
+
+IF SOMETHING GOES WRONG
+- "STOP: ..." from github_publish.sh: read the line, nothing was half-published before the STOP; run it again after fixing.
+- Not logged in to GitHub: gh auth login (GitHub.com, HTTPS, Yes, Login with a web browser).
+- Only texts changed later (What's new / manual / Future list): bash ~/whatsnew_site.sh   or   bash ~/future_site.sh
+
+TO TRY ON THE FM-1 BEFORE PUBLISHING (he decides). He installed wip1023 last. wip1024 and wip1025 CHANGED firmware code after that, so they are NOT tried: 1024 = a preset / project load / factory reset while the USB host is on no longer turns NOTES OUT back on; 1025 = CLOCK OUT is ON by default (one line)
+1. Basic: it boots, plays a preset, SAVE works, backup + update from the web page work (USB HOST OFF).
+2. Two FM-1 (powered hub): master GLO > CLOCK OUT ON, USB HOST ON: the countdown screen, plug the second in, MIDI FOUND, PLAY: the follower follows. Pull the cable: the follower stops (CLOCK LOST: STOPPED), the master shows HOST OFF / CABLE REMOVED until OCT-.
+3. NOTES OUT ON, USB HOST ON: the row reads OFF; pull the cable / host OFF: back ON. Load a preset while the host is on: still OFF. Factory reset while the host is on: OFF and stays OFF.
+4. A new unit / factory reset has CLOCK OUT ON (a unit with saved settings keeps its own: switch it by hand once).
+5. Sound: the factory presets sound right (about 3 dB quieter than 1.9.9; velocity hits louder); sidechain on kick + bass: the swell, and the purple GR bar not too big; the song edit page: big numbers, black on the highlighted bar.

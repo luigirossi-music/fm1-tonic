@@ -8,7 +8,7 @@ tap GLO
 tap GLO
 tap GLO
 # GLO 5th press = the settings list (see tonic_memory)
-turn SELECT 11
+turn SELECT 12
 shot nero_theme_row.png
 turn ALGO 1
 expect d_palette 7

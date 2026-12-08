@@ -1,0 +1,55 @@
+# wip1017 (USB host U3): what the main loop / audio side do when a USB MIDI host session ends or a new one begins.
+# `usblost` = the session ended (plat_midi_lost), `usblink` = a new connection (plat_midi_links counts up).
+# 1. A session that ends with remote keys / buttons held (a pad box on the host port) lets them all go.
+# 2. A new link sends one STOP (0xFC) while our own clock is the master and CLOCK OUT is on (it is OFF by default) and nothing else
+#    transport-like (no start); while we FOLLOW an external clock nothing is sent.
+wait 300
+remch 11
+# FX button down (note 80) and the ACCENT key (CC 96) held when the cable goes
+midi 9A 50 40
+midi BA 60 7F
+wait 200
+expect ubtn 1
+expect ukeys 1048576
+usblost
+wait 200
+expect ubtn 0
+expect ukeys 0
+# the next press works as before (nothing stuck)
+midi 9A 50 40
+wait 200
+expect ubtn 1
+midi 8A 50 00
+wait 200
+expect ubtn 0
+# a lost session with the remote OFF changes nothing and does not crash
+remch 0
+usblost
+wait 100
+remch 11
+# CLOCK OUT is ON by default since wip1025: this case sets it OFF by hand: a new link sends nothing
+clkout 0
+expect d_clkout 0
+usblink
+wait 200
+expect stops_out 0
+# CLOCK OUT on: one STOP per new link, no start
+clkout 1
+usblink
+wait 200
+expect stops_out 1
+expect starts_out 0
+usblink
+wait 200
+expect stops_out 2
+# no new link: nothing more
+wait 300
+expect stops_out 2
+# following an external clock: a new link sends nothing
+midi F8 00 00
+midi F8 00 00
+midi F8 00 00
+wait 60
+usblink
+wait 100
+expect stops_out 2

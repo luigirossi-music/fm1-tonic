@@ -251,6 +251,9 @@ static void safe_main(void)
     t0 = t_oct = fm1_ms;
     for (;;) {
         fm1_wdt_feed();
+#if FELUCCA_USB_HOST
+        usb_host_task(fm1_ms);
+#endif
         usb_retry(fm1_ms);
         if (bootguard.pending && fm1_ms - t0 > 10000u)
             bootguard.pending = 0;                  /* safe mode itself is up: not another failed boot */
@@ -500,6 +503,9 @@ static void fm1_main(void)
 
     for (;;) {
         fm1_wdt_feed();
+#if FELUCCA_USB_HOST
+        usb_host_task(fm1_ms);                      /* wip1018 (U5): the real app loop runs the host too (1016 hooked only the safe-mode loop) */
+#endif
         usb_retry(fm1_ms);
         if (fm1_ms > 30000u && bootguard.pending) {     /* a crash or hang in the first 30 s counts */
             bootguard.pending = 0;

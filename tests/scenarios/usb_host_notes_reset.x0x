@@ -1,0 +1,28 @@
+# wip1024 (N2): a FACTORY RESET while USB HOST is on: NOTES OUT stays OFF under the host, and host OFF puts back the DEFAULT (OFF), not what it was before the reset (a factory reset is a factory reset).
+# Route as in usb_host_notes.x0x: GLO x5 = the settings list, SELECT 6 = the USB HOST row; the FACTORY RESET row is 15 rows below it.
+wait 300
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+wait 100
+tap GLO
+wait 100
+turn SELECT 6
+notesout 1
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+expect sendnotes 0
+expect notessave 1
+turn SELECT 15
+tap SEL
+tap SEL
+wait 600
+expect sendnotes 0
+expect notessave 0
+usbmsg 6
+wait 100
+expect usbhostrow 0
+expect sendnotes 0

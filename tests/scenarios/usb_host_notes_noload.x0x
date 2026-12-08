@@ -1,0 +1,21 @@
+# wip1024 (N2): NO host: a restore and a preset load work as always.
+# Route as in usb_host_notes.x0x: GLO x5 = the settings list, SELECT 6 = the USB HOST row. A load changes the view, so the host is ended by the cable pulled (news 6).
+wait 300
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+wait 100
+tap GLO
+wait 100
+turn SELECT 6
+notesout 0
+savenow
+backup n2_plain.x0b
+notesout 1
+restore n2_plain.x0b
+expect restore_rc 0
+expect sendnotes 0
+notesout 1
+preset tests/fixtures/Rostoma_Hieroglycepha_121.tnp
+expect preset_rc 0

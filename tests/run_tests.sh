@@ -31,6 +31,8 @@ seq_test() {
 run sequencer seq_test
 run encoder sh -c "$CC -O2 -w -Ifirmware/hal -o $OUT/encoder_test tests/host/encoder_test.c && $OUT/encoder_test"
 run uac sh -c "$CC -O2 -w -Ifirmware/src -Ifirmware/hal -o $OUT/uac_test tests/host/uac_test.c -lm && $OUT/uac_test"
+run usb_host_build sh -c 'for h in 0 1; do for u in 0 1; do $CC -fsyntax-only -Wall -Wextra -Wno-unused-function -Wno-unused-parameter -Wno-int-to-pointer-cast -Wno-pointer-to-int-cast -Werror -DFELUCCA_USB_HOST=$h -DFELUCCA_UAC=$u -Ifirmware/src -Ifirmware/hal tests/host/usb_host_build_test.c || exit 1; done; done'   # handoff 1015 U2
+run usb_host_wire sh -c "$CC -O1 -w -Ifirmware/src -Ifirmware/hal -o $OUT/usb_host_wire_test tests/host/usb_host_wire_test.c && $OUT/usb_host_wire_test"   # handoff 1017 U3: usb.c + usb_host.c against the model of the SIE (a fake MIDI device): in / out / flush / lost / link
 run trs sh -c "$CC -O2 -w -Ifirmware/src -Ifirmware/hal -o $OUT/trs_test tests/host/trs_test.c && $OUT/trs_test"
 run undo sh -c "$CC -O2 -Wall -Wextra -Wno-unused-function -o $OUT/undo_test tests/host/undo_test.c && $OUT/undo_test"
 run bta-sim sh -c "$CC -std=c99 -O2 -Wall -Wextra -Werror -Ifirmware/src/bt -o $OUT/bta_sim_test tests/host/bta_sim_test.c firmware/src/bt/plat_bta_sim.c && $OUT/bta_sim_test"   # the Bluetooth audio stand-in (host only)

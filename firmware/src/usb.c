@@ -130,9 +130,43 @@ static volatile uint32_t so_w, so_r;
 static uint32_t midi_in_q[MQ], midi_out_q[MQ];
 static volatile uint32_t mi_w, mi_r, mo_w, mo_r;
 
+/* USB MIDI host (usb_host.c, from the Felucca BSP): 1 = compiled in. Off in the update loader. The port always starts as a
+ * device; nothing switches it to a host unless usb_host_switch(1) is called (main loop). */
+#ifndef FELUCCA_USB_HOST
+#define FELUCCA_USB_HOST 0
+#endif
+#ifdef FELUCCA_LOADER
+#undef FELUCCA_USB_HOST
+#define FELUCCA_USB_HOST 0
+#endif
+#ifndef FELUCCA_USB_HOST_NAME
+#define FELUCCA_USB_HOST_NAME 0
+#endif
+#if FELUCCA_USB_HOST
+static volatile uint8_t midi_usb_lost;                  /* the host session ended: the main loop releases what that input held */
+static volatile uint32_t midi_links;                    /* counts up at each new host connection */
+static uint32_t usb_retry_ms;                           /* usb_retry's clock; usb_host_task sets it to bring the device back at once */
+#define EP1_ROOM (16u + 8u)                             /* slots a host packet needs free in midi_in_q (16 events + 8 for TRS) */
+static int midi_enqueue(uint32_t pkt, uint32_t source)  /* a host's event into the input ring (the BSP's, without stamps) */
+{
+    (void)source;
+    if (mi_w - mi_r >= MQ)
+        return 0;
+    midi_in_q[mi_w % MQ] = pkt;
+    RING_PUBLISH();
+    mi_w++;
+    return 1;
+}
+#endif
+
+#if FELUCCA_USB_HOST
+static int usb_out_open(void);                          /* defined after usb_host.c: the computer configured us, or the host session runs */
+#else
+#define usb_out_open() (usb.config)
+#endif
 static void midi_out_event(uint32_t pkt)            /* from the audio ISR */
 {
-    if (usb.config && mo_w - mo_r < MQ) {
+    if (usb_out_open() && mo_w - mo_r < MQ) {
         midi_out_q[mo_w % MQ] = pkt;
         RING_PUBLISH();
         mo_w++;
@@ -952,9 +986,30 @@ static void uac_service(void)
 }
 #endif
 
+#if FELUCCA_USB_HOST
+#include "usb_host.c"
+static int usb_out_open(void) { return usb.config || uh.run; }   /* wip1017 (U3): the clock out / notes out ring reaches the host's OUT endpoint */
+/* The main loop's side of a host session (read by plat_midi_lost / plat_midi_links): one-shot "a session ended", and the link count. */
+static int usb_midi_lost_take(void)
+{
+    if (!midi_usb_lost)
+        return 0;
+    midi_usb_lost = 0;
+    return 1;
+}
+static uint32_t usb_midi_links(void) { return midi_links; }
+#endif
+
 static void usb_poll(void)                              /* TIMER5 ISR, 2 kHz */
 {
     uint32_t iu, it, ir;
+#if FELUCCA_USB_HOST
+    if (uh.on) {                                        /* the port is a host: usb.up stays 0, the device code stays off the SIE */
+        if (uh.run)
+            uh_poll();
+        return;
+    }
+#endif
     if (!usb.up)
         return;
     if (fm1_usb_sof_take()) {                           /* SOF pending: not a reliable "host is there", */
@@ -1061,12 +1116,18 @@ static void usb_start(void)                             /* boot, or main-loop re
 /* Powered on without a cable, the SIE does not answer and usb_start leaves
  * USB off: retry once a second from the main loop so a cable plugged in
  * later still enumerates. */
+#if !FELUCCA_USB_HOST
+static uint32_t usb_retry_ms;
+#endif
 static void usb_retry(uint32_t now_ms)
 {
-    static uint32_t t;
-    if (usb.up || usb.detached || now_ms - t < 1000u)
+#if FELUCCA_USB_HOST
+    if (uh.on)
+        return;                                         /* hosting: not a device */
+#endif
+    if (usb.up || usb.detached || now_ms - usb_retry_ms < 1000u)
         return;
-    t = now_ms;
+    usb_retry_ms = now_ms;
     usb.retries++;
     usb_start();
 }

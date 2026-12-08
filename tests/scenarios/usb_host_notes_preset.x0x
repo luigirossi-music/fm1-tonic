@@ -1,0 +1,26 @@
+# wip1024 (N2): a PRESET loaded while USB HOST is on: NOTES OUT stays OFF under the host, host OFF puts back what it was (a preset carries no NOTES OUT).
+# Route as in usb_host_notes.x0x: GLO x5 = the settings list, SELECT 6 = the USB HOST row. A load changes the view, so the host is ended by the cable pulled (news 6).
+wait 300
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+wait 100
+tap GLO
+wait 100
+turn SELECT 6
+notesout 1
+savenow                                     # (proj.set.notes_out = 1: the old load would copy it into the live value under the host)
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+expect sendnotes 0
+preset tests/fixtures/Rostoma_Hieroglycepha_121.tnp
+expect preset_rc 0
+expect sendnotes 0
+expect notessave 1
+usbmsg 6
+wait 100
+expect usbhostrow 0
+expect sendnotes 1

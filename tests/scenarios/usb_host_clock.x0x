@@ -1,0 +1,73 @@
+# wip1030: USB HOST ON puts CLOCK OUT to ON (the host is the master); host OFF puts it back as it was, UNLESS the user changed the CLOCK OUT row meanwhile (then his choice stays).
+# `clkout N` = set GLO > CLOCK OUT before the test. `sendclock` = the live value, `clkvalue` = what a SAVE would write.
+# Route as in usb_host_notes.x0x: GLO x5 = the settings list, SELECT 6 = the USB HOST row; CLOCK OUT is the row 6 above it.
+wait 300
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+wait 100
+tap GLO
+wait 100
+turn SELECT 6
+# --- 1. it was OFF: host ON = ON, a SAVE keeps OFF, host OFF = OFF again
+clkout 0
+expect sendclock 0
+turn ALGO 1
+wait 100
+expect usbhostrow 1
+expect sendclock 1
+expect clkvalue 0
+usbmsg 1
+wait 100
+expect sendclock 1
+turn ALGO -1
+wait 100
+expect usbhostrow 0
+expect sendclock 0
+expect clkvalue 0
+# --- 2. it was ON: stays ON all the way, a SAVE keeps ON
+clkout 1
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+expect sendclock 1
+expect clkvalue 1
+turn ALGO -1
+wait 100
+expect usbhostrow 0
+expect sendclock 1
+expect clkvalue 1
+# --- 3. it was OFF, the USER SWITCHES IT OFF again by hand while the host is on: his choice stays (OFF) after host OFF
+clkout 0
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+expect sendclock 1
+turn SELECT -6
+turn ALGO -1
+wait 100
+expect sendclock 0
+expect clkvalue 0
+turn SELECT 6
+turn ALGO 1
+wait 100
+usbmsg 1
+wait 100
+expect sendclock 1
+turn ALGO -1
+wait 100
+expect usbhostrow 0
+expect sendclock 0
+# --- 4. it was OFF, the host goes OFF by itself (30 s with no MIDI): CLOCK OUT goes back to OFF
+clkout 0
+turn ALGO 1
+wait 100
+expect sendclock 1
+usbmsg 5
+wait 100
+expect usbhostrow 0
+expect sendclock 0
+expect clkvalue 0

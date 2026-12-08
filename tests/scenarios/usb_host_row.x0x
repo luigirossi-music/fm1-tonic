@@ -1,0 +1,121 @@
+# wip1018 (USB host U5): GLO > USB HOST OFF / ON. The row is a session switch like ALL FX: not saved, OFF at every power-on.
+# Reached with GLO x5 (the settings list), SELECT 6 = the row after CC CH BASE (CLOCK OUT 0, NOTE OUT 1, MIDI CH 2, REMOTE 3, CC MODE 4, CC BASE 5).
+# `usbmsg N` = news from the bus (1 MIDI found, 2 none, 3 low speed, 4 lost).
+wait 300
+expect usbhost -1
+expect usbhostrow 0
+tap GLO
+tap GLO
+tap GLO
+tap GLO
+wait 100
+expect view 10
+tap GLO
+wait 100
+turn SELECT 6
+turn ALGO 1
+wait 100
+expect usbhostrow 1
+expect usbhost 1
+expect msg_hoston 1
+# wip1020: the waiting screen is open (PLUG USB-C INTO THE OTHER FM-1 + the seconds left)
+expect usbwait 1
+usbleft 17
+wait 100
+shot usbwait_17.png
+usbleft 3
+wait 100
+shot usbwait_3.png
+# no news while nothing is on the bus
+wait 200
+# MIDI found with CLOCK OUT off (set by hand: it is ON by default since wip1025): the hint that the master needs it
+clkout 0
+expect d_clkout 0
+usbmsg 1
+wait 100
+expect msg_midifound 1
+expect msg_clockhint 1
+# the other FM-1 found: the waiting screen is gone, we are in the settings list
+expect usbwait 0
+expect usblist 1
+# CLOCK OUT on: no hint
+clkout 1
+usbmsg 1
+wait 100
+expect msg_midifound 1
+expect msg_clockhint 0
+usbmsg 2
+wait 100
+expect msg_nomidi 1
+usbmsg 3
+wait 100
+expect msg_lowspeed 1
+usbmsg 4
+wait 100
+expect msg_midilost 1
+# OFF: back to the device, the words HOST OFF
+turn ALGO -1
+wait 100
+expect usbhostrow 0
+expect usbhost 0
+expect msg_hostoff 1
+# news that arrives while OFF is ignored (nothing said)
+usbmsg 1
+wait 100
+expect msg_midifound 0
+# wip1019: the host is TEMPORARY. 30 s with no MIDI device (news 5): the row goes back to OFF by itself, the port is a device again
+turn ALGO 1
+wait 100
+expect usbhostrow 1
+expect usbhost 1
+usbmsg 5
+wait 100
+expect usbhostrow 0
+expect usbhost 0
+expect usbwait 0
+expect usblist 1
+expect msg_nomidihostoff 1
+# the cable was pulled after a session (news 6): the same, the words HOST OFF
+turn ALGO 1
+wait 100
+expect usbhostrow 1
+usbmsg 6
+wait 100
+expect usbhostrow 0
+expect usbhost 0
+expect msg_nomidihostoff 0
+# wip1020: and the words STAY on the whole screen (not a toast) until OCT- is pressed, however long we wait
+expect usbgone 1
+wait 4000
+expect usbgone 1
+shot usbgone.png
+# other buttons do not close it; OCT- does (back in the settings list)
+tap PLAY
+wait 100
+expect usbgone 1
+tap OCT-
+wait 100
+expect usbgone 0
+expect usblist 1
+# wip1020: OCT- on the waiting screen = no host after all: row OFF, the port a device again, back in the settings list
+turn ALGO 1
+wait 100
+expect usbwait 1
+expect usbhost 1
+tap OCT-
+wait 100
+expect usbwait 0
+expect usblist 1
+expect usbhostrow 0
+expect usbhost 0
+expect msg_hostoff 1
+# 30 s over with no news from the bus yet: the screen stays until the host says so (news 5)
+turn ALGO 1
+wait 100
+usbleft 0
+wait 100
+expect usbwait 1
+usbmsg 5
+wait 100
+expect usbwait 0
+expect usbhostrow 0

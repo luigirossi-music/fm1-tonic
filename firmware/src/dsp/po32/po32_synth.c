@@ -35,6 +35,7 @@ static void synth_zero(void *ptr, size_t n) {
 #define lut_sinf   po32_lut_sinf
 #define lut_cosf   po32_lut_cosf
 #define lut_exp2f  po32_lut_exp2f
+#define lut_logf   po32_lut_logf
 #define lut_log2f  po32_lut_log2f
 #define lut_powf   po32_lut_powf
 #define lut_expf   po32_lut_expf
@@ -73,7 +74,10 @@ static float lut_sqrtf(float x) {
 #define SYNTH_DECAY_MAX_SECONDS 10.0f
 
 /* Precomputed: powf(10, -7/5) */
-#define SYNTH_ATTACK_SCALE_AT_ZERO 0.01995262315f
+/* wip984: the reference attack time is m * 10^((12 m - 7) / 5) seconds = 10^-1.4 * m * 10^(2.4 m);
+ * libpo32 had 10^-1.7 (half). Measured on the Linear noise attack (sweep 33): the ramp peaks at the label
+ * (300 ms -> 295 ms, 1000 ms -> 1021 ms); ours peaked at half. */
+#define SYNTH_ATTACK_SCALE_AT_ZERO 0.03981071706f
 #define SYNTH_ATTACK_EXPONENT_SPAN (12.0f / 5.0f)
 
 #define SYNTH_MIDI_MAX_VELOCITY 127.0f
@@ -100,12 +104,29 @@ static float lut_sqrtf(float x) {
 #define SYNTH_ONE_THIRD  (1.0f / 3.0f)
 #define SYNTH_TWO_THIRDS (2.0f / 3.0f)
 
-#define SYNTH_MOD_ALPHA_MIN 0.001f
+#ifndef SYNTH_MOD_ALPHA_MIN
+#define SYNTH_MOD_ALPHA_MIN 0.0001f
+#endif
+#ifndef SYNTH_EQ_SCALE
+#define SYNTH_EQ_SCALE 1.0f
+#endif
+#ifndef SYNTH_EQ_ATT
+#define SYNTH_EQ_ATT (1.0f / 40.0f)
+#endif
+#ifndef SYNTH_MOD_POLES
+#define SYNTH_MOD_POLES 2   /* wip987: sweeps 38 / 39: Microtonic's random mod is smoother than a one-pole (2 poles: roughness / decorrelation match from 30 Hz up) */
+#endif
+#ifndef SYNTH_MOD_NOISE_K
+#define SYNTH_MOD_NOISE_K 1.25f   /* wip987 (was 1.0 with one pole): std 5.9 / 5.5 / 4.3 / 2.8 / 1.7 / 1.0 sm against 5.7 / 5.2 / 3.6 / 2.6 / 1.5 / 0.9 at 30 .. 10000 Hz */
+#endif
 
-#define SYNTH_MOD_ENV_PERIOD_THRESH_S   1.5e-3f
-#define SYNTH_MOD_ENV_PERIOD_SCALE_SLOW 2.0f
-#define SYNTH_MOD_ENV_PERIOD_SCALE_FAST 8.0f
-#define SYNTH_MOD_ENV_FAST_GAIN_NUM     0.5f
+/* wip984: Mod noise envelope = a train of N bursts during the attack (each one jumps to the full level and
+ * falls about 22 dB by the end of its period), then a plain exponential decay from the full level at t = attack.
+ * Measured on sweeps 27 .. 32: attack 3 / 10 / 30 / 100 / 200 / 300 / 1000 ms -> N = 2 / 2 / 3 / 4 / 6 / 7 / 16;
+ * attack < 2 ms = no burst (plain Exp). */
+#define SYNTH_MOD_BURST_MIN_ATK_S   2.0e-3f
+#define SYNTH_MOD_BURST_LOG2_GAIN   (-3.654f)   /* log2 of -22 dB */
+#define SYNTH_MOD_BURST_MAX         64.0f
 
 #define SYNTH_LEVEL_MIN_PARAM 1.0e-4f
 #define SYNTH_GAIN_SILENCE_DB (-500.0f)
@@ -212,6 +233,17 @@ static float synth_velocity_gain(int velocity, float sensitivity) {
   return x * synth_db_to_gain(SYNTH_VELOCITY_CURVE_DB * (x - 1.0f));
 }
 
+/* wip985: pitch-mod velocity law (measured on sweep 36: the amount falls much slower than the level curve) */
+#ifndef SYNTH_MODVEL_CURVE_DB
+#define SYNTH_MODVEL_CURVE_DB 12.0f
+#endif
+static float synth_mod_velocity_gain(int velocity, float sensitivity) {
+  float normalized_inverse = (SYNTH_MIDI_MAX_VELOCITY - (float)velocity) / SYNTH_MIDI_HALF_RANGE;
+  float x = 1.0f - normalized_inverse * sensitivity;
+  x = synth_clamp(x, 0.0f, 1.0f);
+  return x * synth_db_to_gain(SYNTH_MODVEL_CURVE_DB * (x - 1.0f));
+}
+
 static float synth_mix_osc_gain(float mix) {
   float pan = mix * 2.0f - 1.0f;
   if (pan < 0.0f)
@@ -240,7 +272,7 @@ static float synth_param_to_q(float x) {
 
 static float synth_distort(float x, float amount) {
   float drive = SYNTH_DISTORT_DRIVE_SCALE * amount * amount * amount;
-  float gain, xc, xp, pos, xn, neg;
+  float gain, xc, xp, pos;
 
   if (drive <= 0.0f)
     return x;
@@ -266,11 +298,10 @@ static float synth_distort(float x, float amount) {
   xc = synth_sym_limit(xp);
   pos = xc * (synth_fabsf(xc) - xc * xc + 1.0f) - SYNTH_DISTORT_STRONG_DC_BIAS;
 
-  xn = -x * drive - SYNTH_DISTORT_CENTER_OFFSET;
-  xc = synth_sym_limit(xn);
-  neg = xc * (synth_fabsf(xc) - xc * xc + 1.0f) - SYNTH_DISTORT_STRONG_DC_BIAS;
-
-  return 0.5f * (pos - neg) * gain;
+  /* wip982 (sweep 18): Microtonic's strong distortion is SINGLE-ENDED (libpo32 averaged it with its mirror image, which cancelled the
+   * even harmonics): measured H2 = -19 / -25 / -35 / -43 / -49 dB at drive 1.6 / 13 / 43 / 102 / 200 and this shape gives -18 / -26 / -36 / -44 / -50.
+   * Its fundamental is up to 1.2 x higher than libpo32's (+1.7 dB at the top: 1 + 0.22 (1 - 1 / drive), 1.0 at drive 1). */
+  return pos * gain * (1.0f + 0.22f * (1.0f - 1.0f / drive));
 }
 
 /* ── PRNG ───────────────────────────────────────────────────────── */
@@ -334,10 +365,22 @@ static void synth_biquad_design_hp(synth_biquad_t *bq, float freq, float q, floa
   synth_biquad_reset(bq);
 }
 
+/* wip991: triangle and saw are 1.7 dB louder in the reference than a +-1 wave (sweeps 04 and 42: every harmonic of a 300 Hz saw
+ * +1.6 .. +1.8 dB at 300 .. 2400 Hz; the sine is exact). Not applied to the sine. */
+#define SYNTH_WAVE_GAIN 1.2162f  /* +1.7 dB */
+/* wip991: sweeps 42 / 44 (EQ gain, saw at 300 Hz, EQ 1000 Hz): the reference EQ is an ordinary peaking filter whose
+ * Q depends on the sign of the gain: BOOST Q 0.5 (with the -g/2 dB level drop of wip982), CUT Q 2.0 (no level change).
+ * Harmonic-by-harmonic fit: centre gain = the knob in dB, residual 0.01 dB at all 7 gains. Was one Q 0.7 for both. */
+#ifndef SYNTH_EQ_Q_BOOST
+#define SYNTH_EQ_Q_BOOST 0.5f
+#endif
+#ifndef SYNTH_EQ_Q_CUT
+#define SYNTH_EQ_Q_CUT 2.0f
+#endif
 static void synth_biquad_design_peak(synth_biquad_t *bq, float freq, float gain_db, float sr) {
   float A = lut_pow10f(gain_db / 40.0f);
   float w0 = LUT_TWO_PI * freq / sr;
-  float alpha = lut_sinf(w0) * (0.5f / SYNTH_EQ_Q);
+  float alpha = lut_sinf(w0) * (0.5f / (gain_db > 0.0f ? SYNTH_EQ_Q_BOOST : SYNTH_EQ_Q_CUT));
   float cos_w0 = lut_cosf(w0);
   float a0 = 1.0f + alpha / A;
 
@@ -347,6 +390,29 @@ static void synth_biquad_design_peak(synth_biquad_t *bq, float freq, float gain_
   bq->a1 = (-2.0f * cos_w0) / a0;
   bq->a2 = (1.0f - alpha / A) / a0;
   synth_biquad_reset(bq);
+}
+
+/* wip971: power gain of the noise filter for white noise = sum of the squared impulse response, in closed form
+ * (AR(2) autocovariance of 1/A, then the numerator taps). Microtonic keeps the filtered noise at the SAME loudness
+ * whatever the mode, cutoff and Q (his sweeps 09-12), so the noise is divided by sqrt of this. */
+#define SYNTH_NFIL_QLOW_END 0.378f  /* Q above which no extra cut (linear in Q: 3.9 dB at 0.1 .. 0 dB at 0.378) */
+#define SYNTH_NFIL_QLOW_DB 3.9f
+#define SYNTH_NOISE_K 1.3646f   /* +2.7 dB (wip972, was +2.2): absolute level of the compensated noise (fitted on the sweeps, with the -10.2 dB trim in tonic.c) */
+static float synth_biquad_noise_power(int mode, float freq, float q, float sr) {
+  /* wip995: closed form in the design parameters (c = cos w0, alpha = sin w0 / 2Q; mode 0 LP, 1 BP, 2 HP; checked against the sum of
+   * the squared impulse response, sympy):  HP (1+c)(1-c+2a) / 4a(1+a),  LP (1-c)(1+c+2a) / 4a(1+a),  BP a / (1+a).
+   * The old route (AR(2) autocovariance from a1, a2 in float32) cancelled to 0 / 8 / -4 for a 20 Hz HP (true power 1.0008): the
+   * noise of voice 8 of preset 08 was 11 dB too quiet and an HP at 50 Hz 3 dB too loud. 1-c is computed as s^2 / (1+c). */
+  float w0 = LUT_TWO_PI * freq / sr;
+  float s = lut_sinf(w0), c = lut_cosf(w0);
+  float al = s / (2.0f * q);
+  float omc = s * s / (1.0f + c);   /* 1 - cos, without the cancellation */
+  float g, den = 4.0f * al * (1.0f + al);
+  if (!(den > 1e-12f)) return 1.0f;
+  if (mode == 1) g = al / (1.0f + al);
+  else if (mode == 2) g = (1.0f + c) * (omc + 2.0f * al) / den;
+  else g = omc * (1.0f + c + 2.0f * al) / den;
+  return g < 1e-9f ? 1e-9f : g;
 }
 
 static float synth_biquad_process(synth_biquad_t *bq, float in) {
@@ -490,7 +556,7 @@ void po32_synth_voice_init(po32_synth_voice_t *v, uint32_t sample_rate,
   mix = params->Mix;
   v->dist_amt = params->DistAmt;
 
-  eq_db = (params->EQGain - 0.5f) * (2.0f * SYNTH_EQ_MAX_ABS_DB);
+  eq_db = (params->EQGain - 0.5f) * (2.0f * SYNTH_EQ_MAX_ABS_DB) * SYNTH_EQ_SCALE;
   eq_freq_hz = synth_clamp_sr_freq(synth_param_to_hz(params->EQFreq), sr);
   v->level = synth_level_gain(params->Level);
 
@@ -499,7 +565,7 @@ void po32_synth_voice_init(po32_synth_voice_t *v, uint32_t sample_rate,
   v->osc_vel_g = synth_velocity_gain(velocity, params->OscVel);
   v->noise_vel_g = synth_velocity_gain(velocity, params->NVel);
 
-  mod_vel_g = synth_velocity_gain(velocity, params->ModVel);
+  mod_vel_g = synth_mod_velocity_gain(velocity, params->ModVel);
   mod_sm *= mod_vel_g;
 
   if (params->NFilMod < SYNTH_ONE_THIRD)
@@ -509,11 +575,18 @@ void po32_synth_voice_init(po32_synth_voice_t *v, uint32_t sample_rate,
   else
     synth_biquad_design_hp(&nf, nf_freq, nf_q, sr);
   synth_biquad_to_flat(&nf, v->noise_filt);
+  v->noise_gain_mix *= SYNTH_NOISE_K / lut_sqrtf(synth_biquad_noise_power(params->NFilMod < SYNTH_ONE_THIRD ? 0 : (params->NFilMod < SYNTH_TWO_THIRDS ? 1 : 2), nf_freq, nf_q, sr));   /* wip971: level compensation */
+  if (nf_q < SYNTH_NFIL_QLOW_END) /* wip987: Microtonic is quieter at a very low filter Q (sweep 40: ours +3.9 dB at Q 0.1, +2.5 at 0.2, any mode) */
+    v->noise_gain_mix *= synth_db_to_gain(-SYNTH_NFIL_QLOW_DB * (SYNTH_NFIL_QLOW_END - nf_q) / (SYNTH_NFIL_QLOW_END - SYNTH_FILTER_Q_MIN));
 
   v->use_eq = (synth_fabsf(eq_db) > SYNTH_EQ_ENABLE_THRESH_DB);
   if (v->use_eq) {
     synth_biquad_design_peak(&ef, eq_freq_hz, eq_db, sr);
     synth_biquad_to_flat(&ef, v->eq_filt);
+    /* wip982: measured on the reference (sweeps 19 / 20): a BOOST turns the whole sound down by half its dB
+     * (amplitude x 1/A, the same at every EQ frequency: +20 dB boost = -9 dB, +40 = -20 dB); a CUT is not compensated. */
+    if (eq_db > 0.0f)
+      v->level *= lut_pow10f(-eq_db * SYNTH_EQ_ATT);
   }
 
   mod_decay_time = synth_decay_time(mod_rate);
@@ -523,6 +596,16 @@ void po32_synth_voice_init(po32_synth_voice_t *v, uint32_t sample_rate,
   v->mod_alpha_precomp = 1.0f - lut_expf(-LUT_TWO_PI * mod_rate_hz / sr);
   v->mod_alpha_precomp = synth_clamp(v->mod_alpha_precomp, SYNTH_MOD_ALPHA_MIN, 1.0f);
   v->mod_one_minus_alpha = 1.0f - v->mod_alpha_precomp;
+  /* wip981: Microtonic's random pitch mod keeps the same depth at every rate (the plain one-pole of libpo32
+   * lost the level at low rates: 0.5 sm instead of ~9 sm at 10 Hz / 24 sm). Gain = 1/sqrt(alpha). */
+  v->mod_noise_gain = SYNTH_MOD_NOISE_K / lut_sqrtf(v->mod_alpha_precomp);
+#if SYNTH_MOD_POLES == 2
+  { /* two cascaded one-poles: same output std as the single pole (variance ratio v1 / v2), smoother */
+    float a = v->mod_alpha_precomp, q = v->mod_one_minus_alpha * v->mod_one_minus_alpha;
+    float v1 = a / (2.0f - a), v2 = a * a * a * a * (1.0f + q) / ((1.0f - q) * (1.0f - q) * (1.0f - q));
+    v->mod_noise_gain *= lut_sqrtf(v1 / v2);
+  }
+#endif
 
   v->wave_sel = (params->OscWave < SYNTH_ONE_THIRD)    ? 0
                 : (params->OscWave < SYNTH_TWO_THIRDS) ? 1
@@ -552,8 +635,12 @@ void po32_synth_voice_init(po32_synth_voice_t *v, uint32_t sample_rate,
   /* Linear noise envelope: reciprocals hoisted out of the loop. The
    * attack branch is only reachable when lin_atk > 0 (t >= 0); lin_dcy
    * is always > 0 (n_dcy >= SYNTH_DECAY_MIN_SECONDS). */
-  v->lin_atk = v->n_atk * SYNTH_TWO_THIRDS;
-  v->lin_dcy = v->n_dcy * SYNTH_TWO_THIRDS;
+  /* wip977: the reference Linear envelope lasts the full decay setting
+   * (measured: t40 = 0.99 x setting at 300 and 1000 ms), libpo32's 2/3 made it
+   * 1.5 x too short. 2/3 * 1.5 = 1.0. Attack follows the same factor (not
+   * measured separately yet). */
+  v->lin_atk = v->n_atk;
+  v->lin_dcy = v->n_dcy;
   v->inv_lin_atk = (v->lin_atk > 0.0f) ? (1.0f / v->lin_atk) : 0.0f;
   v->inv_lin_dcy = 1.0f / v->lin_dcy;
 
@@ -564,22 +651,28 @@ void po32_synth_voice_init(po32_synth_voice_t *v, uint32_t sample_rate,
   v->mod_dcy_coeff = lut_powf(SYNTH_ENV_FLOOR_GAIN, inv_sr / mod_decay_time);
   po32_lut_rot_step(LUT_TWO_PI * mod_rate_hz * inv_sr, &v->mod_rot_s, &v->mod_rot_c);
 
-  v->mod_env_amp_correction = 1.0f;
-  if (v->nenv_is_ring) {
-    float dcy_param = params->NEnvDcy;
-    if (dcy_param > SYNTH_LEVEL_MIN_PARAM) {
-      v->mod_env_period = (dcy_param / sr) * lut_powf(SYNTH_FILTER_Q_MAX, dcy_param);
-      if (v->mod_env_period < SYNTH_MOD_ENV_PERIOD_THRESH_S) {
-        v->mod_env_period *= SYNTH_MOD_ENV_PERIOD_SCALE_FAST;
-        v->mod_env_amp_correction = lut_sqrtf(SYNTH_MOD_ENV_FAST_GAIN_NUM / v->mod_env_period);
-      } else {
-        v->mod_env_period *= SYNTH_MOD_ENV_PERIOD_SCALE_SLOW;
-      }
+  /* wip984: burst train of the Mod noise envelope (see SYNTH_MOD_BURST_*). N is interpolated in log(attack). */
+  v->mod_burst_inv_period = 0.0f;
+  if (v->nenv_is_ring && v->n_atk >= SYNTH_MOD_BURST_MIN_ATK_S) {
+    static const float ln_ms[7] = {1.0986123f, 2.3025851f, 3.4011974f, 4.6051702f, 5.2983174f, 5.7037825f, 6.9077553f};
+    static const float n_tab[7] = {2.0f, 2.0f, 3.0f, 4.0f, 6.0f, 7.0f, 16.0f};
+    float lx = lut_logf(v->n_atk * 1000.0f);
+    float nb;
+    int k = 0;
+    if (lx <= ln_ms[0]) {
+      nb = n_tab[0];
+    } else {
+      while (k < 5 && lx > ln_ms[k + 1])
+        ++k;
+      nb = n_tab[k] + (n_tab[k + 1] - n_tab[k]) * (lx - ln_ms[k]) / (ln_ms[k + 1] - ln_ms[k]);
     }
+    if (nb > SYNTH_MOD_BURST_MAX)
+      nb = SYNTH_MOD_BURST_MAX;
+    if (nb < 2.0f)
+      nb = 2.0f;
+    nb = (float)((int)(nb + 0.5f));
+    v->mod_burst_inv_period = nb / v->n_atk;
   }
-
-  /* Must come after mod_env_period is computed above. */
-  v->inv_mod_env_period = (v->mod_env_period > 0.0f) ? (1.0f / v->mod_env_period) : 0.0f;
 
   po32_synth_voice_reset(v);
 }
@@ -591,6 +684,7 @@ void po32_synth_voice_reset(po32_synth_voice_t *v) {
   v->samples_rendered = 0u;
   v->phase01 = 0.0f;
   v->mod_state = 0.0f;
+  v->mod_state2 = 0.0f;
   v->rand_state = 123456789u;
 
   /* Envelope and LFO recursions restart from their t = 0 seeds. */
@@ -675,16 +769,22 @@ po32_status_t po32_synth_voice_render_f32(po32_synth_voice_t *v, float *out, siz
       mod_sig = v->mod_env_v;
       v->mod_env_v *= v->mod_dcy_coeff;
     } else if (v->mod_is_sine) {
+      /* wip981: measured on the reference: the sine LFO is a COSINE (starts at +amount) and does not decay. */
       float ms = v->mod_osc_s * v->mod_rot_c + v->mod_osc_c * v->mod_rot_s;
       float mc = v->mod_osc_c * v->mod_rot_c - v->mod_osc_s * v->mod_rot_s;
-      mod_sig = v->mod_osc_s * v->mod_env_v;
-      v->mod_osc_s = ms;
-      v->mod_osc_c = mc;
-      v->mod_env_v *= v->mod_dcy_coeff;
+      float nrm = 0.5f * (3.0f - (ms * ms + mc * mc));        /* keeps the amplitude at 1 over 10 s */
+      mod_sig = v->mod_osc_c;
+      v->mod_osc_s = ms * nrm;
+      v->mod_osc_c = mc * nrm;
     } else {
       float noise_in = synth_randf(&v->rand_state) * 2.0f - 1.0f;
       v->mod_state = v->mod_state * v->mod_one_minus_alpha + noise_in * v->mod_alpha_precomp;
-      mod_sig = v->mod_state;
+#if SYNTH_MOD_POLES == 2
+      v->mod_state2 = v->mod_state2 * v->mod_one_minus_alpha + v->mod_state * v->mod_alpha_precomp;
+      mod_sig = v->mod_state2 * v->mod_noise_gain;
+#else
+      mod_sig = v->mod_state * v->mod_noise_gain;
+#endif
     }
 
     freq_mult = v->mod_pitch_active ? lut_exp2f(mod_sig * v->mod_pitch_scale) : 1.0f;
@@ -693,9 +793,9 @@ po32_status_t po32_synth_voice_render_f32(po32_synth_voice_t *v, float *out, siz
     if (v->wave_sel == 0) {
       osc_sample = po32_lut_sinf_turns01(v->phase01);
     } else if (v->wave_sel == 1) {
-      osc_sample = 2.0f * synth_fabsf(2.0f * v->phase01 - 1.0f) - 1.0f;
+      osc_sample = (2.0f * synth_fabsf(2.0f * v->phase01 - 1.0f) - 1.0f) * SYNTH_WAVE_GAIN;
     } else {
-      osc_sample = 2.0f * v->phase01 - 1.0f;
+      osc_sample = (2.0f * v->phase01 - 1.0f) * SYNTH_WAVE_GAIN;
     }
 
     osc_sample *= osc_env;
@@ -703,23 +803,17 @@ po32_status_t po32_synth_voice_render_f32(po32_synth_voice_t *v, float *out, siz
     /* n_dcy is always > 0 (synth_decay_time returns >= SYNTH_DECAY_MIN_SECONDS). */
     if (v->nenv_is_ring) {
       if (t < v->n_atk) {
-        noise_env = 1.0f;
+        /* wip984: burst train: full level at the start of every burst, falling ~22 dB by its end */
+        noise_env = (v->mod_burst_inv_period > 0.0f)
+                        ? lut_exp2f(SYNTH_MOD_BURST_LOG2_GAIN * synth_wrap_phase01(t * v->mod_burst_inv_period))
+                        : 1.0f;
       } else {
-        float dt = t - v->n_atk;
-        float decay;
         if (!v->nenv_synced) {
-          v->nenv_v = synth_exp_decay_env(dt, v->n_dcy);
+          v->nenv_v = synth_exp_decay_env(t - v->n_atk, v->n_dcy);
           v->nenv_synced = 1;
         }
-        decay = v->nenv_v;
+        noise_env = v->nenv_v;
         v->nenv_v *= v->nenv_dcy_coeff;
-        if (v->mod_env_period > 0.0f) {
-          float saw = synth_wrap_phase01(dt * v->inv_mod_env_period);
-          float tri = 1.0f - 2.0f * synth_fabsf(saw - 0.5f);
-          noise_env = lut_cosf(LUT_PI * tri) * decay * v->mod_env_amp_correction;
-        } else {
-          noise_env = decay;
-        }
       }
     } else if (v->nenv_is_linear) {
       if (t < v->lin_atk)
@@ -748,21 +842,23 @@ po32_status_t po32_synth_voice_render_f32(po32_synth_voice_t *v, float *out, siz
     sample = osc_sample * v->osc_gain_mix * v->osc_vel_g +
              noise_sample * v->noise_gain_mix * v->noise_vel_g;
 
-    /* FM1 Tonic change (fidelity to Microtonic, measured against its exports):
-     * the EQ comes BEFORE the distortion (libpo32 had it after), and the EQ
-     * is wider (Q 0.7, see SYNTH_EQ_Q). */
-    if (v->use_eq) {
-      sample = synth_biquad_process(&ef, sample);
-    }
+    /* wip992 (batch 11, drum 6: dist 31 + EQ +40 dB, Microtonic -22.7 dB loud, ours -45.2 with the EQ first, +0.2 after the change):
+     * the EQ comes AFTER the distortion, as in libpo32 (the wip9xx order EQ -> distortion was only fitted on sounds with a small EQ, where
+     * the two orders sound alike). Factory presets 02 03 05 07: mid / high bands 640 Hz .. 7 kHz -3 .. -5 dB -> -1 .. +1 dB. */
     if (v->dist_amt > SYNTH_DISTORT_MIN_AMOUNT) {
       sample = synth_distort(sample, v->dist_amt);
     }
+    if (v->use_eq) {
+      sample = synth_biquad_process(&ef, sample);
+    }
 
     sample *= v->level;
-    if (sample > 1.0f)
-      sample = 1.0f;
-    if (sample < -1.0f)
-      sample = -1.0f;
+    /* wip975: was a hard clip at +-1. The voice is scaled by the Tonic trim afterwards (-10.2 dB), and Microtonic does not
+     * clip its Level knob up to +8 dB (his 21_level sweep: +3 / +6 / +8 dB gave only +1.4 / +1.8 / +2.0 dB here). Safety limit only. */
+    if (sample > 8.0f)
+      sample = 8.0f;
+    if (sample < -8.0f)
+      sample = -8.0f;
     out[i] = sample;
   }
 

@@ -103,6 +103,30 @@ int plat_midi_in(uint32_t *pkt)
     return 1;
 }
 void plat_midi_out(uint32_t pkt) { midi_out_event(pkt); }
+#if FELUCCA_USB_HOST
+int plat_midi_lost(void) { return usb_midi_lost_take(); }
+uint32_t plat_midi_links(void) { return usb_midi_links(); }
+void plat_usb_host(int on) { usb_host_switch((uint32_t)(on != 0)); }
+int plat_usb_host_left(void) { return (int)usb_host_left(); }   /* wip1020: the countdown on the waiting screen */
+int plat_usb_host_msg(void)                         /* wip1018: ON / OFF are said by the row itself, the rest is the news from the bus */
+{
+    switch (usb_host_message()) {
+    case UH_MSG_MIDI: return 1;
+    case UH_MSG_NOMIDI: return 2;
+    case UH_MSG_LOW: return 3;
+    case UH_MSG_LOST: return 4;
+    case UH_MSG_AUTO_NOMIDI: return 5;              /* wip1019: it gave up by itself after 30 s, the port is a device again */
+    case UH_MSG_AUTO_CABLE: return 6;               /* wip1019: the cable was pulled after a session */
+    default: return 0;
+    }
+}
+#else
+int plat_midi_lost(void) { return 0; }
+uint32_t plat_midi_links(void) { return 0; }
+void plat_usb_host(int on) { (void)on; }
+int plat_usb_host_left(void) { return 0; }
+int plat_usb_host_msg(void) { return 0; }
+#endif
 
 int plat_store_load(uint32_t obj, void *dst, uint32_t max) { return flash_ok ? st_load(obj, dst, max) : -1; }
 int plat_store_save(uint32_t obj, const void *src, uint32_t len) { return flash_ok ? st_save(obj, src, len) : -9; }

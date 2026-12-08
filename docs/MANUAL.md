@@ -54,6 +54,7 @@ Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthes
 **MIDI**
 
 - MIDI channel selector, notes out on or off, clock out on or off.
+- Two FM-1 in time over one USB-C cable, with no computer (GLO > USB HOST).
 - Control changes (CC): 27 sound parameters, per selected track or per MIDI channel.
 - Remote panel: play the FM-1's own keys, press its buttons and turn its knobs from an external keyboard, a Digitakt or an Arturia BeatStep Pro.
 
@@ -222,7 +223,8 @@ Everything FM1 Tonic can do, in one place. Chapter 3 explains how.
 
 **MIDI**
 
-- MIDI channel, notes out and clock out.
+- MIDI channel, notes out and clock out (clock out is ON in a new unit).
+- USB HOST: one FM-1 drives another over USB-C: tempo, start and stop.
 - Control changes: 27 sound parameters (including CC 114 = chorus send), per selected track or per MIDI channel, and CC 115 = the A / B slider.
 - Remote panel: play the FM-1's own keys, press its 14 buttons and turn its knobs from an external MIDI keyboard, a groovebox or a pad controller (Arturia BeatStep Pro).
 
@@ -293,7 +295,7 @@ Press = VELOCITY → MIXER → COMP → GLOBAL → SETTINGS → VELOCITY (MEMORY
 | **COMP** | ATTACK · RELEASE · THRESHOLD · MAKE-UP | Master compressor, ratio 4:1, a needle shows gain reduction. Default: nothing compressed (0.0 dB / 0.0 dB). Kept only by SAVE. |
 | **GLOBAL** (GLO, after COMP) | TEMPO · QUANTIZATION (1/8 ... 1/32) · FILL RATE (2x, 4x, 8x) | ALGORITHM right: the MEMORY page. GLO again: the SETTINGS list. The TEMPO is the big number on a raised pad in the middle of the page. Knob 4 is not used. SWING is no longer on this page: it is on SEQ (knob 4), one value for all patterns (unless the SWING setting is PER PATTERN). |
 | **MEMORY** (GLOBAL, ALGORITHM right) | - | A battery shows how full the project memory is (patterns, song, motion, ARP notes). Purple from 90 %, FULL at 100 %: a save is then refused. ALGORITHM left: back to GLOBAL. GLO again: the SETTINGS list. |
-| **SETTINGS** | list (SELECT moves) | Rows: clock out, notes out, Tonic MIDI channel, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC or NEROTONIC), screen colour, perform look (squares / number), zoom knob, Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. The non-obvious ones are explained just below. Changes are kept by themselves about a second and a half after you stop touching things (the sequencer must be stopped). |
+| **SETTINGS** | list (SELECT moves) | Rows: clock out, notes out, Tonic MIDI channel, USB host, output level, USB audio, key light, 4/4 LED, colour theme (GRIGIOTONIC or NEROTONIC), screen colour, perform look (squares / number), zoom knob, Tonic Engine, name projects, swing, save, autosave, clear pattern, factory reset, performance, cores, about, battery. The non-obvious ones are explained just below. Changes are kept by themselves about a second and a half after you stop touching things (the sequencer must be stopped). |
 
 Random and alter are explained in full, with a cheat sheet, in chapter 4 (Random and alter).
 
@@ -303,6 +305,9 @@ Settings are in the GLO list (SELECT moves up and down, ALGORITHM changes the va
 
 | Setting | Choices | What it does |
 |---|---|---|
+| **CLOCK OUT** | OFF / **ON** | ON (the factory setting of a new unit): when the FM-1 runs on its own clock it sends MIDI clock and start / stop, so another unit can follow it. When it follows an outside clock it does not send it on again. |
+| **NOTES OUT** | **OFF** / ON | ON: the pattern is sent as MIDI notes. USB HOST ON switches it off by itself (see Connect two FM-1). |
+| **USB HOST** | **OFF** / ON | ON: the USB-C socket becomes the host of a second FM-1 (see Connect two FM-1 over USB-C). It is never saved: it is OFF at every power-on. |
 | **OUTPUT** | NORMAL / **LOUD** | LOUD (the factory setting) makes the FM-1's outputs 6 dB hotter (the codec's full scale) and adds another 6 dB of gain in front of the master limiter, which keeps the peaks from clipping (with LIMIT on). NORMAL keeps 6 dB of headroom: use it if the sound is too loud, and watch the compressor and the limiter. |
 | **USB AUDIO** | **FOLLOWS KNOB** / FULL | FOLLOWS KNOB: the computer receives what the headphones hear, after the MASTER knob. FULL: the computer always receives the full level, and MASTER only changes the FM-1's own outputs (speaker, headphones, line out). Use FULL to record at full level and still monitor quietly. |
 | **GLOBAL ACCENT** | **+3**, from +1 to +10 | How strong the accent from the TOTAL accent row (the AC track on SEQ) is: +10 = full (every track that hits on that step plays at full velocity), +3 = three tenths of the boost over a normal step, +1 = one tenth. A track's own accent stays full. Saved with the project. |
@@ -732,7 +737,7 @@ Turn **PRESETS** through the 30 places: 01 and 02 are demo presets, 03 to 30 are
 
 - **Lights.** PLAY lights on every 4th step (red while recording). REC: off when not recording; steady while stopped (quantized) and blinking with the beat while playing; two fast and one slow blinks for unquantized. The button of the current page is lit. White keys show the selected track's steps (the playing step flips); 1, 5, 9 and 13 can glow faintly (GLO > 4/4 LED). Black keys 1 to 8: the selected track bright (blinking when muted), tracks with notes dim, and while playing a track's key blinks for each of its hits (not on ARP, PERFORM, the pattern page and the GLO mixer, where the black keys show mute and solo and stay steady). With FUNC held the keys show which patterns and tracks have notes; the playing pattern's key blinks slowly, a muted track's key faster and a soloed track's key fastest (by the clock, so they stay even whatever the screen is doing). On the SONG screen the white keys show the patterns (see Song mode).
 - **Battery.** The top right corner of the screen shows the battery in three stages: 3 green segments = full, 2 amber, 1 = one red segment that blinks (nearly empty); 3 blue segments = powered over USB. The stage goes down at once and comes up only after it has stayed up for 3 seconds. When it falls to stage 1 a full-screen **LOW BATTERY (PLUG YOUR DEVICE)** message appears: plug in, or press **HOME** to close it. The music keeps playing under it, and until you press HOME the keys, buttons and knobs are not heard. It comes back only after the battery has been higher again (or on USB) and falls to stage 1 once more.
-- **MIDI.** Over USB or the TRS MIDI IN, channel 10 by default plays the voices with General MIDI drum notes in voice order: 36, 38, 41, 45, 50, 37, 39, 42, 46, 49, 51 (velocity = loudness). An incoming clock is followed; Start, Stop and Continue control the pattern. GLO settings: TONIC MIDI CH (or OFF), REMOTE MIDI CH (or OFF, see below), CC MODE and CC CH BASE (control changes, see below), CLOCK OUT (clock and start / stop), NOTES OUT (the pattern as notes).
+- **MIDI.** Over USB or the TRS MIDI IN, channel 10 by default plays the voices with General MIDI drum notes in voice order: 36, 38, 41, 45, 50, 37, 39, 42, 46, 49, 51 (velocity = loudness). An incoming clock is followed; Start, Stop and Continue control the pattern. If the clock stops arriving for half a second while the FM-1 is playing (a pulled cable, a master that died without a Stop), the FM-1 stops and says CLOCK LOST: STOPPED; it starts again on the next Start or with PLAY. GLO settings: TONIC MIDI CH (or OFF), REMOTE MIDI CH (or OFF, see below), CC MODE and CC CH BASE (control changes, see below), CLOCK OUT (clock and start / stop), NOTES OUT (the pattern as notes).
 - **Remote panel.** GLO > REMOTE MIDI CH (OFF by default) makes a second MIDI channel play the FM-1's own keys. The 27 keys of the panel are the 27 notes from F3 to G5 (MIDI notes 53 to 79, middle C = 60), laid out like a piano keyboard: the first key, F3, is note 53, the last, G5, is note 79. A note on presses the key, a note off lets it go, so a long note holds the key down. Everything a key does on the panel works the same: black keys 1 to 8 select or mute the tracks, white keys 1 to 16 are the steps or the patterns, and the black keys 9, 10 and 11 are ACCENT (note 73), FILL (note 75) and FUNC (note 78; they also answer to notes 96, 95 and 94, see Remote panel: buttons and knobs). A chord is fine in any note order: ACCENT, FILL and FUNC are always applied first, so FUNC + ACCENT + a white key works when the three notes arrive together. All Notes Off (controller 123) lets every key go. Notes on the remote channel do not play the voices; give it a channel different from TONIC MIDI CH. Notes outside 53 to 79 are ignored.
 
 | Key | Notes |
@@ -818,6 +823,24 @@ The notes and CC 94 to 96 are in the order ACCENT, FILL, FUNC from the top. The 
 - The knobs work on every page and in every question, like the real ones (the PRESET knob chooses the preset in a question, ACCENT + ALGORITHM moves the A / B slider, and so on). Any page's knob labels (K1 to K4) are the same as on the panel.
 - All Notes Off (controller 123) on the remote channel lets every key and every button go.
 
+### Connect two FM-1 over USB-C (USB HOST)
+
+Two FM-1 can play in time with only one USB-C cable between them and no computer. The first one, the **master**, becomes the USB host and sends its clock; the second one, the **follower**, needs nothing set: it follows the tempo and the start and stop like it does for a DAW. This was tried between two FM-1 units; other USB MIDI devices have not been tried.
+
+You need a USB-C cable and a **powered** USB hub or powered adapter between the two FM-1: the FM-1 does not give 5 V on its USB-C socket.
+
+1. On the master: nothing to set. USB HOST = ON (next step) switches CLOCK OUT ON by itself.
+2. On the master: GLO settings, USB HOST = ON. The whole screen says **PLUG USB-C INTO THE OTHER FM-1** and counts down from 30 seconds. OCT- cancels.
+3. Plug the follower in (through the powered hub or adapter). When the master finds it the screen says **MIDI FOUND** and you are back in the list.
+4. Press PLAY on the master: the follower follows the tempo and starts and stops with it. If the master was already playing when the cable went in, stop it and start it again.
+
+**The rules**
+
+- **It switches itself off, so nobody stays stuck.** USB HOST is never saved: it is OFF at every power-on. If nothing is found for 30 seconds the master says **NO MIDI: HOST OFF** and the row goes back to OFF.
+- **Backup, restore and update need USB HOST OFF.** While it is ON the connection to the computer is gone: put the row back to OFF, or switch the FM-1 off and on.
+- **Cable pulled.** About 3 seconds after the cable goes, the master shows a whole-screen **HOST OFF, CABLE REMOVED** that stays until you press OCT- (or HOME); the music keeps playing under it. The follower stops by itself after half a second without a clock and says **CLOCK LOST: STOPPED**, so nothing keeps playing on its own in a live set.
+- **NOTES OUT.** Switching USB HOST ON switches CLOCK OUT ON (the master must send the clock) and NOTES OUT OFF, so no stray notes go to the other FM-1. When USB HOST goes off CLOCK OUT comes back as it was; if you change CLOCK OUT yourself while USB HOST is ON, your choice stays. When USB HOST goes off (the row, OCT-, the 30 seconds, the cable) NOTES OUT comes back as it was: OFF stays OFF, ON comes back ON. If you change NOTES OUT yourself while USB HOST is ON, your choice stays and nothing changes it afterwards. A SAVE keeps the value from before the host. Loading a project or a preset does not turn NOTES OUT back on under the host, and a factory reset puts it to its default, OFF.
+
 ### Connect a Digitakt or Digitone
 
 The USB socket of the FM-1 and the one of the Digitakt or Digitone are both "device" sockets, so they cannot talk to each other. Use the MIDI OUT (5-pin) of the Digitakt or Digitone into the TRS MIDI IN of the FM-1, with a 5-pin to 3.5 mm TRS MIDI adapter (type A or B: if nothing arrives, try the other type).
@@ -856,7 +879,7 @@ That is 17 pads for 16 places: leave out the one you use least (the Pro's own PL
 
 ### Connect a MIDI keyboard
 
-The FM-1 cannot be the host of a USB keyboard. Use a keyboard with a 5-pin MIDI OUT (with a 5-pin to TRS adapter into the TRS MIDI IN), or send a USB keyboard through a computer or a USB MIDI host box to the FM-1's USB socket.
+GLO > USB HOST is made for a second FM-1 (next section); USB keyboards have not been tried with it. Use a keyboard with a 5-pin MIDI OUT (with a 5-pin to TRS adapter into the TRS MIDI IN), or send a USB keyboard through a computer or a USB MIDI host box to the FM-1's USB socket.
 
 1. On the FM-1: GLO settings, REMOTE MIDI CH = the channel the keyboard sends on (1 is the usual one).
 2. Play the notes F3 to G5 (53 to 79). Hold one key for FUNC (note 78, F#5), ACCENT (note 73, C#5) or FILL (note 75, D#5) and press the others: copy, paste, pattern change, mute and solo work as on the panel. A 49-key keyboard covers the whole panel; on a smaller one, move it with the octave buttons.

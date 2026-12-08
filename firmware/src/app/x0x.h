@@ -107,6 +107,12 @@ int ui_midi_seen(int what);            /* wip384 (host tests): 0 = packets the U
 void ui_input_only(void);
 void ui_leds_tick(void);                 /* wip615: between the frames: the blinking keys by the clock */
 int ui_dirty(void);
+void ui_notes_out_apply(uint8_t v);     /* wip1024 (N2): project_apply_io: the loaded NOTES OUT, except that it stays OFF while USB HOST holds it */
+void ui_notes_out_prev(uint8_t v);      /* wip1024 (N2): while USB HOST holds it: the state host OFF puts back */
+uint8_t ui_notes_out_value(void);      /* wip1022: NOTES OUT as a SAVE must keep it (USB HOST ON forces the live value to OFF) */
+void ui_clk_out_apply(uint8_t v);       /* wip1030: project_apply_io: the loaded CLOCK OUT, except that it stays ON while USB HOST holds it */
+void ui_clk_out_prev(uint8_t v);        /* wip1030: while USB HOST holds it: the state host OFF puts back */
+uint8_t ui_clk_out_value(void);         /* wip1030: CLOCK OUT as a SAVE must keep it (USB HOST ON forces the live value to ON) */
 int ui_msmode(void);                  /* wip606: 0 = MUTE mode, 1 = SOLO mode */
 int ui_lowbatt(void);                 /* wip605: the LOW BATTERY screen is up */
 void ui_say(const char *a, const char *b);

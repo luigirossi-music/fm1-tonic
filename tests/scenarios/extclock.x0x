@@ -35,3 +35,16 @@ shot 12_extclock.png
 midi FC 00 00
 wait 100
 expect playing 0
+# wip1020: a follower must not go on alone. Start again from the outside clock, then the clock vanishes (pulled cable, no stop sent):
+# after 0.5 s the sequencer STOPS and says CLOCK LOST.
+midi FA 00 00
+midi F8 00 00
+wait 18
+midi F8 00 00
+wait 18
+midi F8 00 00
+wait 18
+expect playing 1
+wait 900
+expect playing 0
+expect msg_clocklost 1

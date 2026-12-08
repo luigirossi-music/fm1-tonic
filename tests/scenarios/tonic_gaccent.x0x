@@ -9,7 +9,7 @@ tap GLO
 tap GLO
 tap GLO
 # rows (headers skipped): CLOCK OUT, NOTES OUT, TONIC MIDI CH, REMOTE MIDI CH, CC MODE, CC CH BASE, OUT LOUD, USB, GLOBAL ACCENT = 8 down
-turn SELECT 8
+turn SELECT 9
 shot gaccent_3.png
 turn ALGO 1
 wait 100

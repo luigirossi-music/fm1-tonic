@@ -14,10 +14,10 @@
 #define TN_VOICES   8
 #define TN_NPARAMS  21                 /* po32_patch_params_t, in its field order */
 #define TN_MAX_BLOCK 256
-/* velocities that reproduce Microtonic: an accented step plays at full velocity, a normal step at
- * about a third of it (fitted on the Rostoma export: accent-vs-normal level gaps of all 8 drums
- * agree within 1.2 dB rms at 42; libpo32's own velocity law is otherwise unchanged) */
-#define TN_VEL_NORMAL 42
+/* velocities that reproduce Microtonic: an accented step plays at full velocity, a normal step at 64 (wip972: his velocity
+ * sweeps 22-25, amount 0-200 %, fit the engine's velocity law at 64 within 0.4 dB at 25-150 %; the old 42 came from the Rostoma
+ * export and made every normal hit with a velocity amount too quiet: -2 dB at 25 %, -15 dB at 125 %) */
+#define TN_VEL_NORMAL 64
 #define TN_VEL_ACCENT 127
 
 enum { TNP_OSCWAVE, TNP_OSCFREQ, TNP_OSCATK, TNP_OSCDCY, TNP_MODMODE, TNP_MODRATE, TNP_MODAMT,
@@ -27,7 +27,6 @@ enum { TNP_OSCWAVE, TNP_OSCFREQ, TNP_OSCATK, TNP_OSCDCY, TNP_MODMODE, TNP_MODRAT
 typedef struct {
     po32_synth_voice_t vc[TN_VOICES];
     uint16_t p[TN_VOICES][TN_NPARAMS];  /* the sound: 0..65535 */
-    int16_t  gain_q8[TN_VOICES];        /* extra per-voice gain, 1/256 steps (Microtonic's strip level) */
     uint8_t  pan[TN_VOICES];            /* 0..127, 64 = centre (x0x_pan_gains) */
     float    pan_l[TN_VOICES], pan_r[TN_VOICES];
     float    vgain[TN_VOICES];
@@ -37,6 +36,7 @@ typedef struct {
     float    sc_pk;                      /* wip356: the highest sc_p since the screen last looked (the dot pulses at any tempo) */
     float    sc_p;                       /* ... the follower of the input's sound (its power, smoothed) */
     float    sc_e;                       /* wip619: the duck depth 0..1 (1 - the gain), after the 1 ms attack / 30 ms release */
+    float    sc_g, sc_d;                 /* wip1006: the smoothed gain reduction in dB (attack / release run in dB, like a compressor) and the duck gain it gives (1 = none) */
     float    sc_mp, sc_mpk;              /* wip731: the SIDECHAIN page's level meter: the input's power (5 ms average, as the detector) and its highest since the screen last looked */
     int16_t  sc_mttl;                    /* ... blocks the meter still runs for (the screen keeps asking; 0 = the page is not shown, no cost) */
     int16_t  kill[TN_VOICES];           /* wip328: samples of the choke fade still to run (0 = not being choked) */

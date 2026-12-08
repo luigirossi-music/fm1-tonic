@@ -96,6 +96,7 @@ void engine_tonic_sidechain(int input, int intensity, int mask);   /* wip348: th
 #define REMOTE_IS_CC(d) (((d) >= 60 && (d) <= 66) || ((d) >= 70 && (d) <= 76) || ((d) >= 80 && (d) <= 96))
 void engine_remote_ch(int ch);                              /* wip385: the remote panel's MIDI channel 0-15, -1 = OFF */
 void engine_cc_cfg(int mode, int base);                      /* wip386: CC MODE (0 OFF, 1 SELECTED TRACK = Tonic channel, 2 CHANNELS = block of 8 from channel base + 1, 3 BOTH) */
+int engine_midi_poll(void);                                 /* wip1017 (USB host U3): main loop, once a frame: 1 = a USB MIDI host session ended (the UI releases the remote panel's keys / buttons / knobs); a NEW connection makes the audio side send a clean STOP (0xFC) to it */
 int engine_midi_pop(uint32_t *pkt);                         /* wip384: the next packet for the UI (control change on the Tonic's channel), 1 = got one; main loop only */
 void engine_set_chorus(int value);                         /* wip735: the master CHORUS send, 0 .. 127 (SENDS K3) */
 int engine_tonic_sc_level(void);                            /* wip731: the sidechain INPUT track's level, tenths of dB (0 = full scale, -1200 = silence): the SIDECHAIN page's meter, also with the sidechain off */

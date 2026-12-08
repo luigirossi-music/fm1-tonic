@@ -1,0 +1,3 @@
+wip995: noise-filter power compensation fixed (float32 cancellation at low cutoff). Sweep 50 (ours minus MT, loud over 300 ms):
+drum 1 -11.0 -> +1.0 | 2 -10.7 -> +1.2 | 3 -6.1 -> +0.9 | 4 -10.7 -> +1.4 | 5 +0.3 -> +0.3 | 6 -11.7 -> +0.3 | 7 -1.8 -> -1.8 | 8 -2.8 -> -2.8
+Sweep 11 drum 1 (HP 50 Hz): MT -23.4, ours -20.1 -> -23.1.  All other sweeps: <= 0.2 dB change (09 LP) or float rounding.

@@ -6,8 +6,8 @@
 # To remove an item (done, or dropped) delete its line. To add one, add a line.
 # Keep the " | " (a space, a bar, a space) between the title and the text.
 
+Web editor for FM1 Tonic (in the making) | a pure editor in the browser: edit your sounds and patterns on a big screen, keep them in sound banks, and send them to the FM-1 and get them back with MIDI SysEx. More ideas are on the list; nothing is final yet.
 Wi-Fi / Bluetooth (in research) | the team is exploring wireless connections. Nothing is confirmed yet.
-Better engine calibration | the sound engine gets a finer calibration so FM1 Tonic and Microtonic sound closer to each other. Make a patch on the FM1 and bring it into Microtonic, or take a preset from Patternarium (.mtpreset), change it on the FM1 and carry it back. You edit your sounds on the FM1 knowing they will sound the same in Microtonic.
 PO-32 data send via audio | send patterns and sounds to a Pocket Operator PO-32 by audio, the same way Microtonic does it.
 Second processor core (being studied) | the FM-1 has two processor cores and the sound engine of the FM1 Tonic uses only one of them. We are studying how to share the work between the two to give the machine more headroom: fewer risks of crackles on the heaviest patterns and room for more features. Nothing is confirmed yet.
 Keyboard notes: true length (to fix) | on the ARP keyboard the note on and note off of every key will keep its true length: the sound lasts as long as you hold the key, and the length is stored with the recorded note so the sequencer plays it back the same way.

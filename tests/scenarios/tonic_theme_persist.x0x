@@ -5,7 +5,7 @@ tap GLO
 tap GLO
 tap GLO
 tap GLO
-turn SELECT 11
+turn SELECT 12
 turn ALGO 1
 expect d_palette 7
 turn SELECT 1

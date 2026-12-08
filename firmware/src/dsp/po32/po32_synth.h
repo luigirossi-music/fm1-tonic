@@ -56,6 +56,7 @@ typedef struct po32_synth_voice {
   /* persistent DSP state */
   float phase01;
   float mod_state;
+  float mod_state2;      /* wip987: second pole of the random pitch mod smoothing */
   uint32_t rand_state;
   float noise_filt[7]; /* biquad: b0 b1 b2 a1 a2 z1 z2 */
   float eq_filt[7];
@@ -84,8 +85,9 @@ typedef struct po32_synth_voice {
   float nenv_atk_coeff, nenv_dcy_coeff;
   float mod_dcy_coeff, mod_rot_s, mod_rot_c;
   float mod_alpha_precomp, mod_one_minus_alpha;
+  float mod_noise_gain;  /* wip981: random pitch mod level compensation */
   float lin_atk, lin_dcy, inv_lin_atk, inv_lin_dcy;
-  float mod_env_period, inv_mod_env_period, mod_env_amp_correction;
+  float mod_burst_inv_period; /* wip984: Mod noise envelope burst train, 0 = none */
   float dist_amt, level;
   float osc_gain_mix, noise_gain_mix;
   float osc_vel_g, noise_vel_g;

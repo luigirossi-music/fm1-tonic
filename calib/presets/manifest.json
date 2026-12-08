@@ -1,0 +1,1081 @@
+{
+ "tempo": 40,
+ "window": 6.0,
+ "presets": {
+  "01_osc_freq": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "OscFreq",
+   "values": [
+    40,
+    80,
+    160,
+    320,
+    640,
+    1280,
+    2560,
+    5120
+   ]
+  },
+  "02_osc_decay": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "OscDcy",
+   "values": [
+    20,
+    50,
+    120,
+    300,
+    700,
+    1500,
+    2500,
+    3500
+   ]
+  },
+  "03_osc_attack": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "OscAtk",
+   "values": [
+    0,
+    0.3,
+    1,
+    3,
+    10,
+    30,
+    100,
+    300
+   ]
+  },
+  "04_osc_wave": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "modes",
+   "values": [
+    {
+     "OscWave": "Sine",
+     "OscFreq": 100
+    },
+    {
+     "OscWave": "Triangle",
+     "OscFreq": 100
+    },
+    {
+     "OscWave": "Saw",
+     "OscFreq": 100
+    },
+    {
+     "OscWave": "Sine",
+     "OscFreq": 1000
+    },
+    {
+     "OscWave": "Triangle",
+     "OscFreq": 1000
+    },
+    {
+     "OscWave": "Saw",
+     "OscFreq": 1000
+    },
+    {
+     "OscWave": "Saw",
+     "OscFreq": 3000
+    },
+    {
+     "OscWave": "Triangle",
+     "OscFreq": 3000
+    }
+   ]
+  },
+  "05_mod_amt": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "ModAmt",
+   "values": [
+    -96,
+    -48,
+    -12,
+    0,
+    12,
+    24,
+    48,
+    96
+   ]
+  },
+  "06_mod_rate_decay": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "ModRate",
+   "values": [
+    5,
+    10,
+    25,
+    60,
+    150,
+    400,
+    1000,
+    3000
+   ]
+  },
+  "07_mod_rate_sine": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "ModRate",
+   "values": [
+    2,
+    5,
+    10,
+    25,
+    50,
+    100,
+    250,
+    1000
+   ]
+  },
+  "08_mod_rate_noise": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "ModRate",
+   "values": [
+    10,
+    30,
+    100,
+    300,
+    1000,
+    3000,
+    10000,
+    20000
+   ]
+  },
+  "09_nfil_freq_lp": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NFilFrq",
+   "values": [
+    50,
+    120,
+    300,
+    700,
+    1500,
+    3500,
+    8000,
+    16000
+   ]
+  },
+  "10_nfil_freq_bp": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NFilFrq",
+   "values": [
+    50,
+    120,
+    300,
+    700,
+    1500,
+    3500,
+    8000,
+    16000
+   ]
+  },
+  "11_nfil_freq_hp": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NFilFrq",
+   "values": [
+    50,
+    120,
+    300,
+    700,
+    1500,
+    3500,
+    8000,
+    16000
+   ]
+  },
+  "12_nfil_q": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NFilQ",
+   "values": [
+    0.3,
+    0.7,
+    1.5,
+    4,
+    10,
+    30,
+    100,
+    500
+   ]
+  },
+  "13_nenv_decay_exp": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvDcy",
+   "values": [
+    10,
+    30,
+    80,
+    200,
+    500,
+    1000,
+    2000,
+    3500
+   ]
+  },
+  "14_nenv_decay_lin": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvDcy",
+   "values": [
+    10,
+    30,
+    80,
+    200,
+    500,
+    1000,
+    2000,
+    3500
+   ]
+  },
+  "15_nenv_attack": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvAtk",
+   "values": [
+    0,
+    0.5,
+    2,
+    8,
+    30,
+    100,
+    300,
+    1000
+   ]
+  },
+  "16_nenv_mode": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "modes",
+   "values": [
+    {
+     "NEnvMod": "Mod",
+     "NEnvName": "Modulated",
+     "NEnvDcy": 300
+    },
+    {
+     "NEnvMod": "Mod",
+     "NEnvName": "Mod",
+     "NEnvDcy": 300
+    },
+    {
+     "NEnvMod": "Mod",
+     "NEnvName": "Ring",
+     "NEnvDcy": 300
+    },
+    {
+     "NEnvMod": "Lin",
+     "NEnvName": "Linear",
+     "NEnvDcy": 300
+    },
+    {
+     "NEnvMod": "Mod",
+     "NEnvName": "Modulated",
+     "NEnvDcy": 1000
+    },
+    {
+     "NEnvMod": "Mod",
+     "NEnvName": "Mod",
+     "NEnvDcy": 1000
+    },
+    {
+     "NEnvMod": "Mod",
+     "NEnvName": "Ring",
+     "NEnvDcy": 1000
+    },
+    {
+     "NEnvMod": "Lin",
+     "NEnvName": "Linear",
+     "NEnvDcy": 1000
+    }
+   ]
+  },
+  "17_mix": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "Mix",
+   "values": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    100
+   ]
+  },
+  "18_dist": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "DistAmt",
+   "values": [
+    0,
+    5,
+    10,
+    20,
+    40,
+    60,
+    80,
+    100
+   ]
+  },
+  "19_eq_freq": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "EQFreq",
+   "values": [
+    60,
+    150,
+    400,
+    1000,
+    2500,
+    5000,
+    9000,
+    14000
+   ]
+  },
+  "20_eq_gain": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "EQGain",
+   "values": [
+    -40,
+    -24,
+    -12,
+    -6,
+    6,
+    12,
+    24,
+    40
+   ]
+  },
+  "21_level": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "Level",
+   "values": [
+    -40,
+    -24,
+    -12,
+    -6,
+    0,
+    3,
+    6,
+    8
+   ]
+  },
+  "22_vel_osc_normal": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "OscVel",
+   "values": [
+    0,
+    25,
+    50,
+    75,
+    100,
+    125,
+    150,
+    200
+   ]
+  },
+  "23_vel_osc_accent": {
+   "accent": true,
+   "accent_drums": [],
+   "knob": "OscVel",
+   "values": [
+    0,
+    25,
+    50,
+    75,
+    100,
+    125,
+    150,
+    200
+   ]
+  },
+  "24_vel_noise_normal": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NVel",
+   "values": [
+    0,
+    25,
+    50,
+    75,
+    100,
+    125,
+    150,
+    200
+   ]
+  },
+  "25_vel_noise_accent": {
+   "accent": true,
+   "accent_drums": [],
+   "knob": "NVel",
+   "values": [
+    0,
+    25,
+    50,
+    75,
+    100,
+    125,
+    150,
+    200
+   ]
+  },
+  "26_nenv_mod": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvDcy",
+   "values": [
+    10,
+    30,
+    80,
+    200,
+    500,
+    1000,
+    2000,
+    3500
+   ]
+  },
+  "27_nenv_mod_atk": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvAtk",
+   "values": [
+    0.3,
+    1,
+    3,
+    10,
+    30,
+    100,
+    300,
+    1000
+   ]
+  },
+  "28_nenv_mod_atk_300": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvAtk",
+   "values": [
+    0.3,
+    1,
+    3,
+    10,
+    30,
+    100,
+    200,
+    300
+   ]
+  },
+  "29_nenv_mod_dcy_atk10": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvDcy",
+   "values": [
+    10,
+    30,
+    80,
+    200,
+    500,
+    1000,
+    2000,
+    3500
+   ]
+  },
+  "30_nenv_mod_dcy_atk100": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvDcy",
+   "values": [
+    150,
+    300,
+    500,
+    800,
+    1000,
+    1500,
+    2500,
+    3500
+   ]
+  },
+  "31_nenv_mod_mix": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "Mix",
+   "values": [
+    0,
+    15,
+    30,
+    45,
+    60,
+    75,
+    90,
+    100
+   ]
+  },
+  "32_nenv_mod_filters": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "modes",
+   "values": [
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 500,
+     "NFilQ": 1
+    },
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 4000,
+     "NFilQ": 1
+    },
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 16000,
+     "NFilQ": 1
+    },
+    {
+     "NFilMod": "BP",
+     "NFilFrq": 1000,
+     "NFilQ": 3
+    },
+    {
+     "NFilMod": "BP",
+     "NFilFrq": 4000,
+     "NFilQ": 3
+    },
+    {
+     "NFilMod": "HP",
+     "NFilFrq": 1000,
+     "NFilQ": 1
+    },
+    {
+     "NFilMod": "HP",
+     "NFilFrq": 4000,
+     "NFilQ": 1
+    },
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 4000,
+     "NFilQ": 10
+    }
+   ]
+  },
+  "33_nenv_lin_atk": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvAtk",
+   "values": [
+    0.3,
+    1,
+    3,
+    10,
+    30,
+    100,
+    300,
+    1000
+   ]
+  },
+  "34_osc_atk_long": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "OscAtk",
+   "values": [
+    30,
+    60,
+    100,
+    200,
+    300,
+    500,
+    1000,
+    2000
+   ]
+  },
+  "35_nenv_exp_atk_long": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "NEnvAtk",
+   "values": [
+    30,
+    60,
+    100,
+    200,
+    300,
+    500,
+    1000,
+    2000
+   ]
+  },
+  "36_vel_mod_normal": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "ModVel",
+   "values": [
+    0,
+    25,
+    50,
+    75,
+    100,
+    125,
+    150,
+    200
+   ]
+  },
+  "37_vel_mod_accent": {
+   "accent": true,
+   "accent_drums": [],
+   "knob": "ModVel",
+   "values": [
+    0,
+    25,
+    50,
+    75,
+    100,
+    125,
+    150,
+    200
+   ]
+  },
+  "38_mod_noise_long": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "ModRate",
+   "values": [
+    5,
+    10,
+    30,
+    100,
+    300,
+    1000,
+    3000,
+    10000
+   ]
+  },
+  "39_mod_noise_amt": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "ModAmt",
+   "values": [
+    3,
+    6,
+    12,
+    24,
+    36,
+    48,
+    72,
+    96
+   ]
+  },
+  "40_nfil_q_low": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "modes",
+   "values": [
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 500,
+     "NFilQ": 0.1
+    },
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 4000,
+     "NFilQ": 0.1
+    },
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 16000,
+     "NFilQ": 0.1
+    },
+    {
+     "NFilMod": "BP",
+     "NFilFrq": 1000,
+     "NFilQ": 0.1
+    },
+    {
+     "NFilMod": "BP",
+     "NFilFrq": 4000,
+     "NFilQ": 0.1
+    },
+    {
+     "NFilMod": "HP",
+     "NFilFrq": 1000,
+     "NFilQ": 0.1
+    },
+    {
+     "NFilMod": "HP",
+     "NFilFrq": 4000,
+     "NFilQ": 0.1
+    },
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 4000,
+     "NFilQ": 0.2
+    }
+   ]
+  },
+  "41_dist_osc": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "OscFreq",
+   "values": [
+    40,
+    80,
+    160,
+    320,
+    640,
+    1280,
+    2560,
+    5120
+   ]
+  },
+  "42_eq_gain_osc": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "EQGain",
+   "values": [
+    -38,
+    -24,
+    -12,
+    0,
+    6,
+    12,
+    24,
+    40
+   ]
+  },
+  "43_eq_gain_noise": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "EQGain",
+   "values": [
+    -38,
+    -24,
+    -12,
+    0,
+    6,
+    12,
+    24,
+    40
+   ]
+  },
+  "44_eq_gain_both": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "EQGain",
+   "values": [
+    -38,
+    -24,
+    -12,
+    0,
+    6,
+    12,
+    24,
+    40
+   ]
+  },
+  "45_eq_gain_low": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "EQGain",
+   "values": [
+    -38,
+    -24,
+    -12,
+    0,
+    6,
+    12,
+    24,
+    40
+   ]
+  },
+  "46_dist_mix": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "DistAmt",
+   "values": [
+    0,
+    10,
+    20,
+    30,
+    41,
+    60,
+    80,
+    100
+   ]
+  },
+  "47_level_hi": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "Level",
+   "values": [
+    0,
+    4,
+    6,
+    8,
+    9,
+    10,
+    {
+     "Level": 10,
+     "Mix": 0
+    },
+    {
+     "Level": 10,
+     "Mix": 100
+    }
+   ]
+  },
+  "48_eq40_features": {
+   "accent": false,
+   "accent_drums": [
+    2
+   ],
+   "knob": "modes",
+   "values": [
+    {},
+    {
+     "OscVel": 29,
+     "NVel": 27
+    },
+    {
+     "OscVel": 29,
+     "NVel": 27
+    },
+    {
+     "Level": -20
+    },
+    {
+     "NFilMod": "HP",
+     "NFilFrq": 3688,
+     "NFilQ": 0.37
+    },
+    {
+     "DistAmt": 31
+    },
+    {
+     "OscWave": "Triangle",
+     "OscFreq": 20,
+     "OscDcy": 8500
+    },
+    {
+     "NEnvMod": "Mod",
+     "NEnvAtk": 3110,
+     "NEnvDcy": 10000
+    }
+   ]
+  },
+  "49_eq_ring": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "modes",
+   "values": [
+    {},
+    {
+     "Level": -24
+    },
+    {
+     "Level": -36
+    },
+    {
+     "Level": 0
+    },
+    {
+     "EQGain": 24
+    },
+    {
+     "EQGain": 12
+    },
+    {
+     "EQFreq": 2000
+    },
+    {}
+   ]
+  },
+  "50_v8_ablation": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "modes",
+   "values": [
+    {},
+    {
+     "EQGain": 0
+    },
+    {
+     "OscAtk": 0
+    },
+    {
+     "ModAmt": 0
+    },
+    {
+     "NFilMod": "LP",
+     "NFilFrq": 4000,
+     "NFilQ": 1
+    },
+    {
+     "Mix": 0
+    },
+    {
+     "Mix": 100
+    },
+    {
+     "NEnvMod": "Exp"
+    }
+   ]
+  },
+  "51_v5v7_ablation": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "modes",
+   "values": [
+    {},
+    {
+     "EQGain": 0
+    },
+    {
+     "NEnvMod": "Exp"
+    },
+    {
+     "Level": 0
+    },
+    {
+     "OscWave": "Saw",
+     "OscFreq": 1467.361,
+     "OscAtk": 0.0024,
+     "OscDcy": 91.923,
+     "ModMode": "Sine",
+     "ModRate": 1877.0428,
+     "ModAmt": 24.6757,
+     "NFilMod": "HP",
+     "NFilFrq": 1290.1588,
+     "NFilQ": 0.2653,
+     "NEnvMod": "Exp",
+     "NEnvAtk": 0.101,
+     "NEnvDcy": 39.2276,
+     "Mix": 47.4,
+     "DistAmt": 10.7027,
+     "EQFreq": 6884.9917,
+     "EQGain": 23.9792,
+     "Level": -7.9568,
+     "OscVel": 65.1774,
+     "NVel": 40.0397,
+     "ModVel": 35.938
+    },
+    {
+     "OscWave": "Saw",
+     "OscFreq": 1467.361,
+     "OscAtk": 0.0024,
+     "OscDcy": 91.923,
+     "ModMode": "Sine",
+     "ModRate": 1877.0428,
+     "ModAmt": 24.6757,
+     "NFilMod": "HP",
+     "NFilFrq": 1290.1588,
+     "NFilQ": 0.2653,
+     "NEnvMod": "Exp",
+     "NEnvAtk": 0.101,
+     "NEnvDcy": 39.2276,
+     "Mix": 47.4,
+     "DistAmt": 10.7027,
+     "EQFreq": 6884.9917,
+     "EQGain": 0,
+     "Level": -7.9568,
+     "OscVel": 65.1774,
+     "NVel": 40.0397,
+     "ModVel": 35.938
+    },
+    {
+     "OscWave": "Saw",
+     "OscFreq": 1467.361,
+     "OscAtk": 0.0024,
+     "OscDcy": 91.923,
+     "ModMode": "Sine",
+     "ModRate": 1877.0428,
+     "ModAmt": 24.6757,
+     "NFilMod": "HP",
+     "NFilFrq": 1290.1588,
+     "NFilQ": 0.2653,
+     "NEnvMod": "Exp",
+     "NEnvAtk": 0.101,
+     "NEnvDcy": 39.2276,
+     "Mix": 47.4,
+     "DistAmt": 0,
+     "EQFreq": 6884.9917,
+     "EQGain": 23.9792,
+     "Level": -7.9568,
+     "OscVel": 65.1774,
+     "NVel": 40.0397,
+     "ModVel": 35.938
+    },
+    {
+     "OscWave": "Saw",
+     "OscFreq": 1467.361,
+     "OscAtk": 0.0024,
+     "OscDcy": 91.923,
+     "ModMode": "Sine",
+     "ModRate": 1877.0428,
+     "ModAmt": 24.6757,
+     "NFilMod": "LP",
+     "NFilFrq": 4000,
+     "NFilQ": 1,
+     "NEnvMod": "Exp",
+     "NEnvAtk": 0.101,
+     "NEnvDcy": 39.2276,
+     "Mix": 47.4,
+     "DistAmt": 10.7027,
+     "EQFreq": 6884.9917,
+     "EQGain": 23.9792,
+     "Level": -7.9568,
+     "OscVel": 65.1774,
+     "NVel": 40.0397,
+     "ModVel": 35.938
+    }
+   ]
+  },
+  "52_dist_eq_order": {
+   "accent": false,
+   "accent_drums": [],
+   "knob": "modes",
+   "values": [
+    {
+     "DistAmt": 10
+    },
+    {
+     "DistAmt": 60
+    },
+    {
+     "DistAmt": 100
+    },
+    {
+     "DistAmt": 31,
+     "EQGain": 12
+    },
+    {
+     "DistAmt": 31,
+     "EQGain": 24
+    },
+    {
+     "DistAmt": 31,
+     "EQFreq": 695,
+     "EQGain": -17
+    },
+    {
+     "DistAmt": 60,
+     "EQFreq": 10100,
+     "EQGain": -38
+    },
+    {
+     "DistAmt": 31,
+     "EQGain": 0
+    }
+   ]
+  }
+ }
+}

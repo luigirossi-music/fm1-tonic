@@ -552,6 +552,24 @@ static const seq_sink_t SINK = {s_drum_seq, s_brk, s_brkstop, s_midi, s_step, 0}
 
 /* ---------------------------------------------------------------- MIDI in --- */
 
+/* wip1017 (USB host U3): the USB MIDI host session (the other FM-1 or a controller on the USB-C port). The main loop sees a session end /
+ * a new link (engine_midi_poll, from the UI frame) and only leaves a request; drain() (the audio ISR) acts on it, because every MIDI out
+ * packet is written by the ISR (one writer for the ring) and breaks_live belongs to that side. */
+static volatile uint8_t midi_lost_req, midi_link_req;
+int engine_midi_poll(void)
+{
+    static uint32_t links_seen;
+    uint32_t l = plat_midi_links();
+    int lost = plat_midi_lost();
+    if (lost)
+        midi_lost_req = 1;                               /* what that input held (break keys) is released */
+    if (l != links_seen) {
+        links_seen = l;
+        midi_link_req = 1;                               /* a new link: the other end starts from a clean transport */
+    }
+    return lost;
+}
+
 static void midi_in(uint32_t pkt)
 {
     uint8_t st = (uint8_t)(pkt >> 8), d1 = (uint8_t)(pkt >> 16) & 0x7F, d2 = (uint8_t)(pkt >> 24) & 0x7F;
@@ -622,6 +640,17 @@ static void drain(void)
     cq_r = r;
     while (guard-- && plat_midi_in(&pkt))
         midi_in(pkt);
+    if (midi_lost_req) {                                  /* wip1017: the USB MIDI session ended: nothing that its notes held stays down */
+        int kk;
+        midi_lost_req = 0;
+        for (kk = 0; kk < 8; kk++)
+            breaks_live(&brk, kk, 0);
+    }
+    if (midi_link_req) {                                  /* wip1017: a new USB MIDI link: STOP (only with CLOCK OUT on and our own clock), so a follower is not left running */
+        midi_link_req = 0;
+        if (!seq.ext && seq.send_clock)
+            s_midi(0, 0xFC, 0, 0);
+    }
 }
 
 static float part_peak[NPARTS];
