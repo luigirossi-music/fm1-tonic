@@ -1,13 +1,11 @@
 !!! ALWAYS NAME THE ZIP in every command.
-!!! Check the version first:  unzip -p ~/Desktop/fm1-tonic-wip1145.zip fm1-x0x-main/VERSION   (it must print 1.9.12)
+!!! Check the version first:  unzip -p ~/Desktop/fm1-tonic-wip1147.zip fm1-x0x-main/VERSION   (it must print 1.9.12: NO new version this time)
 
-PUBLISH FM1 TONIC 1.9.12  (13 Dec 2026 or later) = 1.9.11 + the Firmware Hub card (picture + editor link). Web only: the firmware is the same.
+HUB CARD (1.9.12 stays 1.9.12): fmhub.json keeps the 'editor' key (the hub shows it), card.png is 640 x 640.
 
-1. bash ~/tonic.sh ~/Desktop/fm1-tonic-wip1145.zip          (Ctrl+C when the emulator opens)
-2. bash ~/tonic_site.sh ~/Desktop/fm1-tonic-wip1145.zip     (wait for "Install page is ready", Ctrl+C once)
-3. bash ~/fm1-x0x-main/github_publish.sh "1.9.12"
+1. bash ~/tonic.sh ~/Desktop/fm1-tonic-wip1147.zip          (Ctrl+C when the emulator opens)
+2. bash ~/tonic_site.sh ~/Desktop/fm1-tonic-wip1147.zip     (wait for "Install page is ready", Ctrl+C once)
+3. bash ~/fm1-x0x-main/github_publish.sh "hub card"
 
-AFTER (a few minutes)
-- https://github.com/luigirossi-music/fm1-tonic/releases : the Latest release is v1.9.12 with fm1-tonic-1.9.12.fwsc (the script prints OK or WRONG at its end).
-- The Firmware Hub card: the picture and the 3rd button (editor). If the picture shows but the editor button does not, the KEY NAME 'editor' in fmhub.json is wrong (it was a guess).
-- The emulator page: the button says "What's new in 1.9.12".
+AFTER: the hub re-reads about every 3 hours. Look at the card after that. If the picture is STILL not there, the hub reads the files of the release tag: then a new release (1.9.13) is needed.
+Check the two files on GitHub first: raw.githubusercontent.com/luigirossi-music/fm1-tonic/main/fmhub.json (with the "editor" line) and .../main/docs/card.png.
