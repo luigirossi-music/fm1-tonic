@@ -2,6 +2,10 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.9.12 · 13 December 2026
+
+- DONE (web) **Firmware Hub card.** The FM1 Tonic card shows its picture and has a link to the web editor.
+
 ## FM1 Tonic 1.9.11 · 13 December 2026
 
 - DONE (web) **New: the FM1 Tonic web editor.** Drop, choose or paste presets (also from Patternarium), see the 30 places of the FM-1, send them over USB with SEND TO FM1.
