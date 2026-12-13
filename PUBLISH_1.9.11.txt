@@ -1,13 +1,13 @@
 !!! ALWAYS NAME THE ZIP in every command (without a name the scripts take the HIGHEST wip number in your home folder).
-!!! Check the version first:  unzip -p ~/Desktop/fm1-tonic-wip1142.zip fm1-x0x-main/VERSION   (it must print 1.9.11)
+!!! Check the version first:  unzip -p ~/Desktop/fm1-tonic-wip1143.zip fm1-x0x-main/VERSION   (it must print 1.9.11)
 
 PUBLISH FM1 TONIC 1.9.11  (web editor + preset packs; 13 Dec 2026 or later)
 ===========================================================================
-The files: fm1-tonic-wip1142.zip. Nothing is published yet.
+The files: fm1-tonic-wip1143.zip. Nothing is published yet.
 What is in it (docs/NEW.md): the web editor, preset packs (Ibiza Old School, Berlin Spots, Technostalgia), a tidier emulator page, minor bug fixes. All items are WEB.
 
 TRY FIRST (10 minutes, NOT done by Claude: only you have the FM-1 and the ears)
-1. bash ~/tonic_site.sh ~/Desktop/fm1-tonic-wip1142.zip   (it also builds the new kit_web.wasm; wait for "Install page is ready", Ctrl+C once)
+1. bash ~/tonic_site.sh ~/Desktop/fm1-tonic-wip1143.zip   (it also builds the new kit_web.wasm; wait for "Install page is ready", Ctrl+C once)
    Open /editor/ : PACKS > Technostalgia > PLAY each of the 4 presets. They must sound like on the FM-1 (the ARP notes are new in 1141).
 2. Plug in the FM-1, SEND TO FM1 the Technostalgia pack: the 4 presets must land on FREE places and nothing of yours is replaced
    (the old doubt of 9 Dec: places 4 / 6 said, 1 / 2 written, was never explained). Play them on the FM-1: song-less, ARP notes as before.
@@ -27,4 +27,4 @@ AFTER (1 to 3 minutes)
 - https://luigirossi-music.github.io/fm1-tonic/editor/ : packs, PLAY, SEND TO FM1.
 - Firmware Hub card: no change needed.
 
-NOT DONE, NOT NEEDED TO PUBLISH (in Future updates / handoff): votes on packs, song + knob moves + A/B slider in the editor player, the stale test editor_j20d3b (old Classics pack checks), card picture docs/card.png is not in the slim zip.
+NOT DONE, NOT NEEDED TO PUBLISH (in Future updates / handoff): votes on packs, song + knob moves + A/B slider in the editor player, the stale test editor_j20d3b (old Classics pack checks), (the hub card picture docs/card.png IS in the zip now: it is needed).
