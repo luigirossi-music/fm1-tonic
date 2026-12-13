@@ -2,6 +2,16 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.9.11 · 13 December 2026
+
+- DONE (web) **New: the FM1 Tonic web editor.** Drop, choose or paste presets (also from Patternarium), see the 30 places of the FM-1, send them over USB with SEND TO FM1.
+- DONE (web) **Preset packs in the editor.** PACKS opens a pack on the FM-1 screen; PLAY hears each preset; send one preset or the whole pack.
+- DONE (web) **Added Pack: Ibiza Old School**
+- DONE (web) **Added Pack: Berlin Spots**
+- DONE (web) **Added Pack: Technostalgia**
+- DONE (web) **A tidier emulator page:** new header menu, shorter instructions, Read more triangles.
+- DONE (web) **Minor bug fixes.**
+
 ## FM1 Tonic 1.9.10 · 8 December 2026
 
 - DONE (firmware 1.9.10, wip1016 to wip1025; manual 1.9.10.1) **Connect two FM-1 over USB-C.** GLO > USB HOST: a second FM-1 follows your tempo and play / stop, no computer needed. (Know more: manual, chapter 6, Connect two FM-1 over USB-C, English manual for now)

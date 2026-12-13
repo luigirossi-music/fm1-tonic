@@ -2,18 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Make the Tonic site for GitHub Pages (https://luigirossi-music.github.io/fm1-tonic/):
 
-  index.html                  what Tonic is, and the three ways in: install, manual, source
+  index.html                  only a redirect to emu/ (the emulator page is the front door; wip1102)
   emu/                        Tonic in the browser (web/emu: build/emu, from web/emu/build.sh), with the screen reader
                               (words.js, words/ below, and fm1-reader's voice in emu/reader/)
-  install/index.html          the web installer (web/x0x_installer.html, with fm1pkg.js, fm1ota.js
-                              and the package's metadata inlined; Chrome or Edge, Web MIDI)
-  breaks/index.html           your own break loops onto the FM-1 (web/x0x_breaks.html with
-                              x0x_breaks.js inlined; Chrome or Edge, Web MIDI)
-  backup/index.html           the project to a file and back (web/backup/index.html; Chrome or Edge, Web MIDI)
-  manual/index.html, img/     the manual (tools/manual_html.py, from docs/MANUAL.md)
-  new/index.html, img/new/    what's new in each version (the same, from docs/NEW.md)
-  firmware/x0x-VERSION.fwsc   the package the installer writes; also the download
-  version.json, fm1check.js   the newest version and the version check pop-up (web/fm1check.js), included by every page above
+  editor/index.html           the editor page (web/editor/index.html, wip1035: a shell for now; loads ../emu/fm1tools.js). NOT on the hub card yet.
+  firmware/x0x-VERSION.fwsc   the package the emulator page installs; also the download
+  version.json, fm1check.js   the newest version and the version check pop-up (web/fm1check.js), included by both pages above
+  emu/kofi.js                 the Buy me a coffee pop-up (web/kofi.js, wip1120): copied to build/emu by web/emu/build.sh, loaded by both pages
 
   tools/make_pages.py build/x0x-0.1-beta.fwsc 0.1-beta OUT_DIR
 
@@ -39,58 +34,15 @@ LANDING = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FM1 Tonic for the FM-1</title>
-<meta name="description" content="FM1 TONIC: an 8-voice drum synthesizer for the M-VAVE FM-1, inspired by Microtonic VST by Sonic Charge.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
-<style>
-:root { --ground: #2e2e32; --ink: #ececee; --muted: #b9b9be; --rule: #5a5a5e; --accent: #8fb8e0; --card: #38383c; color-scheme: dark; }
-body { background: radial-gradient(1200px 500px at 50% -120px, #3b3b41, var(--ground) 70%) no-repeat, var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 48px 64px;
-       font: 400 17px/1.6 "Barlow", "Helvetica Neue", Arial, sans-serif; }
-main { max-width: 40rem; margin: 0 auto; }
-h1 { font: 700 2.2rem/1.1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0 0 1rem; display: inline-block; background: linear-gradient(#cdcdcd, #a9a9a9); padding: .2em .55em; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
-h1 .fm { color: #3d6f9e; } h1 .tn { color: #2f2f2f; }
-.lede { color: var(--muted); margin: 0 0 1.6rem; max-width: 34rem; }
-.status { border: 1px solid var(--rule); background: var(--card); border-radius: 8px; padding: 12px 16px; margin: 0 0 2rem; }
-.ways { display: grid; gap: 12px; margin: 0 0 2rem; }
-.ways a { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--rule);
-          border-radius: 10px; padding: 14px 18px; }
-.ways a:hover { border-color: var(--accent); }
-.ways a:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
-.ways .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; }
-.ways .card a { color: var(--accent); text-decoration: none; border: 0; padding: 0; background: none; display: inline; }
-.ways .card a:hover, .ways .card a:focus-visible { text-decoration: underline; }
-.ways .card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ways .card a.new { font: 400 .95rem "Barlow", sans-serif; margin-left: .5rem; }
-.ways strong { font: 600 1.25rem "Barlow Semi Condensed", "Barlow", sans-serif; color: var(--accent); display: block; }
-.ways span { color: var(--muted); font-size: .95rem; }
-p.small { color: var(--muted); font-size: .9rem; }
-a { color: var(--accent); }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-</style>
+<meta http-equiv="refresh" content="0; url=emu/">
+<link rel="canonical" href="emu/">
+<script>location.replace("emu/" + location.search + location.hash);</script>
 </head>
 <body>
-<main>
-<h1><span class="fm">FM1</span> <span class="tn">TONIC</span></h1>
-<p class="lede">FM1 TONIC is an 8-voice drum synthesizer for the M-VAVE FM-1, inspired by Microtonic VST by Sonic Charge.
-Patterns, song mode, recorded knob moves, reverb, delay, chorus and sidechain.</p>
-<div class="status">The installer can put M-VAVE's own firmware back. Installing is at your own risk.</div>
-<nav class="ways" aria-label="Get FM1 Tonic">
-  <a href="emu/"><strong>Try it in the browser</strong><span>The same code the FM-1 runs, with sound. Mouse, touch or keyboard; no FM-1 needed.</span></a>
-  <div class="card"><strong><a href="install/">Install v__VERSION__</a> <a class="new" href="new/">What's new?</a></strong><span>From Chrome or Edge, with the FM-1 connected by USB. Nothing to install on the computer.</span></div>
-  <a href="manual/"><strong>User manual</strong><span>Getting started, then everything else, in six languages.</span></a>
-  <a href="backup/"><strong>Back up your projects</strong><span>Save your projects to files and restore them later. Keep as many as you like.</span></a>
-  <a href="emu/"><strong>Microtonic and Patternarium presets</strong><span>Load presets into the FM-1, or export yours back. The sound can be slightly different.</span></a>
-  <a href="firmware/__PKG__"><strong>Download __PKG__</strong><span>For the command-line installer: <code>python3 tools/fm1_install.py __PKG__</code></span></a>
-  <a href="__REPO__"><strong>Source</strong><span>GitHub, GPL-3.0. Built on Felucca by Hügelton Instruments.</span></a>
-</nav>
-<p class="small">To go back to the official firmware, use M-VAVE's updater, M-UPGRADE, from
-<a href="https://www.m-vave.com/download">m-vave.com/download</a>. M-VAVE and FM-1 are trademarks of their owners.</p>
-</main>
+<p><a href="emu/">FM1 Tonic</a></p>
 </body>
 </html>
 """
-
 
 def main(pkg, version, out):
     pkg, out = Path(pkg), Path(out)
@@ -103,41 +55,28 @@ def main(pkg, version, out):
     name = f"fm1-tonic-{re.sub(r'[^A-Za-z0-9.-]', '-', version)}.fwsc"
     if out.exists():
         shutil.rmtree(out)
-    for d in ("install", "manual", "firmware", "breaks", "backup", "new"):
+    for d in ("firmware", "editor"):
         (out / d).mkdir(parents=True)
     shutil.copy(pkg, out / "firmware" / name)
-    # the installer
-    page = (SRC / "web" / "x0x_installer.html").read_text(encoding="utf-8")
+    # the installer code (fm1pkg + fm1ota: Updater, productOf) goes into the emulator page below; there is no separate install page any more (wip1111)
     ota_lib = strip_module((SRC / "web" / "fm1pkg.js").read_text(encoding="utf-8")) + "\n" + \
-        strip_module((SRC / "web" / "fm1ota.js").read_text(encoding="utf-8"))   # installer code: fm1pkg + fm1ota (Updater, productOf)
-    meta = json.dumps({"version": version, "product": product, "pkg": "../firmware/" + name})
-    for mark in ("/*LIB*/", "/*META*/"):
-        if page.count(mark) != 1:
-            raise SystemExit(f"x0x_installer.html must contain {mark} once")
-    (out / "install" / "index.html").write_text(page.replace("/*LIB*/", ota_lib).replace("/*META*/", meta), encoding="utf-8")
-    # the break loop uploader
-    page = (SRC / "web" / "x0x_breaks.html").read_text(encoding="utf-8")
-    if page.count("/*LIB*/") != 1:
-        raise SystemExit("x0x_breaks.html must contain /*LIB*/ once")
-    breaks_lib = strip_module((SRC / "web" / "x0x_breaks.js").read_text(encoding="utf-8"))
-    (out / "breaks" / "index.html").write_text(page.replace("/*LIB*/", breaks_lib), encoding="utf-8")
-    # the backup page (self-contained)
-    shutil.copy(SRC / "web" / "backup" / "index.html", out / "backup" / "index.html")
-    # the manual (a complete page; its images beside it)
-    subprocess.run([sys.executable, str(SRC / "tools" / "manual_html.py"), str(SRC / "docs" / "MANUAL.md"),
-                    str(out / "manual" / "index.html")], check=True, capture_output=True)
-    shutil.copytree(SRC / "docs" / "img", out / "manual" / "img")
-    # what's new (the same converter; its pictures beside it)
-    subprocess.run([sys.executable, str(SRC / "tools" / "manual_html.py"), str(SRC / "docs" / "NEW.md"),
-                    str(out / "new" / "index.html")], check=True, capture_output=True)
-    shutil.copytree(SRC / "docs" / "img" / "new", out / "new" / "img" / "new")
+        strip_module((SRC / "web" / "fm1ota.js").read_text(encoding="utf-8"))
+    # the editor page (wip1035): self-contained except fm1tools.js, which the emulator copy in emu/ provides
+    shutil.copy(SRC / "web" / "editor" / "index.html", out / "editor" / "index.html")
+    # the kit bank (wip1046): the kits are checked (tools/kits_index.py rewrites kits/index.json) and copied beside editor/; the editor reads ../kits/index.json
+    subprocess.run([sys.executable, str(SRC / "tools" / "kits_index.py"), str(SRC / "kits")], check=True)
+    shutil.copytree(SRC / "kits", out / "kits", dirs_exist_ok=True)
+    # the packs (wip1070): checked (tools/packs_index.py rewrites packs/index.json) and copied beside editor/; the editor reads ../packs/index.json
+    subprocess.run([sys.executable, str(SRC / "tools" / "packs_index.py"), str(SRC / "packs")], check=True)
+    shutil.copytree(SRC / "packs", out / "packs", dirs_exist_ok=True)
     # the landing page
-    (out / "index.html").write_text(LANDING.replace("__VERSION__", html.escape(version)).replace("__PKG__", name)
-                                    .replace("__REPO__", REPO), encoding="utf-8")
+    (out / "index.html").write_text(LANDING, encoding="utf-8")
     emu = SRC / "build" / "emu"
     if not (emu / "x0x.wasm").exists():
         raise SystemExit("no build/emu/x0x.wasm: run web/emu/build.sh (needs Emscripten)")
     shutil.copytree(emu, out / "emu")
+    if not (emu / "kit_web.wasm").exists():   # wip1049: the editor's kit player (web/emu/build.sh makes it; its failure only warns there)
+        print("WARNING: no build/emu/kit_web.wasm: the editor's kit Play buttons will not work on this site")
     # the emulator page is the webapp: it carries the installer (Put FM1 Tonic on your FM-1)
     ep = out / "emu" / "index.html"
     page = ep.read_text(encoding="utf-8")
@@ -145,6 +84,13 @@ def main(pkg, version, out):
     if page.count("/*LIB*/") != 1 or page.count("/*META*/null/*END*/") != 1:
         raise SystemExit("web/emu/index.html must contain /*LIB*/ and /*META*/null/*END*/ once")
     ep.write_text(page.replace("/*LIB*/", ota_lib).replace("/*META*/null/*END*/", emeta), encoding="utf-8")
+    # old address /install/ (bookmarks, old scripts that check build/pages/install, wip1114): a small page that sends on to the emulator page
+    (out / "install").mkdir()
+    (out / "install" / "index.html").write_text(
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>FM1 Tonic</title>\n'
+        '<meta http-equiv="refresh" content="0; url=../emu/">\n</head>\n<body>\n<main>\n'
+        '<p>The installer is now on the <a href="../emu/">emulator page</a>.</p>\n</main>\n</body>\n</html>\n', encoding="utf-8")
     # the screen reader's words files (fm1-reader): every one ever made, for the devices that point at them
     shutil.copytree(SRC / "web" / "words", out / "words")
     (out / "reader").mkdir()                     # (the screen reader's first test address: moved)
@@ -157,7 +103,7 @@ def main(pkg, version, out):
     # the version check (web/fm1check.js): version.json = the newest version; the script goes into every page (relative path)
     (out / "version.json").write_text(json.dumps({"version": version, "product": product}), encoding="utf-8")
     shutil.copy(SRC / "web" / "fm1check.js", out / "fm1check.js")
-    for rel in ("index.html", "install/index.html", "manual/index.html", "new/index.html", "breaks/index.html", "backup/index.html", "emu/index.html"):
+    for rel in ("editor/index.html", "emu/index.html"):
         pf = out / rel
         t = pf.read_text(encoding="utf-8")
         tag = '<script src="' + "../" * rel.count("/") + 'fm1check.js"></script>\n'
@@ -166,7 +112,7 @@ def main(pkg, version, out):
         i = t.rindex("</body>")
         pf.write_text(t[:i] + tag + t[i:], encoding="utf-8")
     (out / ".nojekyll").write_text("")
-    print(f"site: {out}: index.html, install/ ({product}), manual/, breaks/, backup/, new/, firmware/{name} ({len(raw)} B)")
+    print(f"site: {out}: index.html (redirect), emu/ ({product}), editor/, firmware/{name} ({len(raw)} B)")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1274 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     The FM1 Tonic editor (wip1035, job J2): the page shell only. It will get the drawn FM-1 (J3), drop and paste of presets (J4),
+     the USB connection (J5) and the upload (J6). The shared code (PB, Link) is ../emu/fm1tools.js, the same file the emulator page uses. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor · FM1 Tonic</title>
+<meta name="description" content="The FM1 Tonic editor: put presets on your FM-1 from the browser. It works in Chrome or Edge.">
+<style>
+  :root { --bg: #fff; --fg: #000; --dim: #6b6b6b; --rule: #ddd; --accent: #a35a08; --bad: #d33; --ok: #1f7a45; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #000; --fg: #fff; --dim: #888; --rule: #333; --accent: #f0a043; --bad: #f55; --ok: #5bd68a; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #000; --fg: #fff; --dim: #888; --rule: #333; --accent: #f0a043; --bad: #f55; --ok: #5bd68a; color-scheme: dark; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding-inline: 16px; padding-block: 48px; }
+  a { color: inherit; }
+  a.home { display: inline-block; margin: 0 0 24px; font-size: 14px; color: var(--dim); }
+  /* J16-1 (wip1090) + wip1116: the top bar. Every entry is a lit blue pill (the look of PACKS when it is lit); Buy me a coffee is the same pill in yellow. Wraps on a narrow screen. */
+  #topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 8px; margin: 0 0 16px; font-size: 14px; }
+  #topbar a, #topbar button.packspill { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 11px; border-radius: 19px; border: 2px solid #8cc8ff; background: #2b7de9; color: #fff; font: 700 14px/1 system-ui, sans-serif; letter-spacing: .3px; text-decoration: none; cursor: pointer; box-shadow: 0 0 9px #3aa3ff; }
+  #topbar a.home { margin: 0 4px 0 0; padding: .2em .55em; height: auto; gap: .28em; border: 0; border-radius: 10px; background: linear-gradient(#cdcdcd, #a9a9a9); box-shadow: 0 2px 10px rgba(0,0,0,.35); font: 700 1.6rem/1.1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; color: #2f2f2f; }      /* wip1131: only the words FM1 TONIC, the same as the emulator title (no drawing) */
+  #topbar a.home .fm { color: #3d6f9e; } #topbar a.home .tn { color: #2f2f2f; }
+  #topbar button.packspill { padding: 0 18px 0 13px; font-size: 15px; letter-spacing: 1.2px; }
+  #topbar button.packspill { border-color: #c77dff; box-shadow: 0 0 10px 1px #b44cff, 0 0 3px #e3b8ff; }      /* wip1118: PACKS = neon glow with a purple contour */
+  #topbar button.packspill svg rect { fill: #fff; }
+  #topbar button.packspill svg .c1 { opacity: .4; } #topbar button.packspill svg .c2 { opacity: .7; }
+  /* wip1119: the glow of PACKS breathes (slow in / out); a pack open = a deeper, brighter breath; no movement with prefers-reduced-motion (the steady glow stays) */
+  @keyframes packbreath { from { box-shadow: 0 0 4px 0 #b44cff, 0 0 2px #e3b8ff; } to { box-shadow: 0 0 20px 5px #b44cff, 0 0 5px #f0d4ff; } }
+  @keyframes packbreathopen { from { box-shadow: 0 0 10px 2px #b44cff, 0 0 3px #fff; } to { box-shadow: 0 0 28px 8px #c77dff, 0 0 7px #fff; } }
+  @keyframes playinvite { from { opacity: .3; } to { opacity: 1; } }      /* wip1132: the green ring round PLAY while pasted presets wait to be heard */
+  .playinvite { animation: playinvite .8s ease-in-out infinite alternate; }
+  @media (prefers-reduced-motion: reduce) { .playinvite { animation: none; opacity: 1; } }
+  #topbar button.packspill { animation: packbreath .9s ease-in-out infinite alternate; }
+  #topbar button.packspill[aria-pressed="true"] { animation-name: packbreathopen; }
+  @media (prefers-reduced-motion: reduce) { #topbar button.packspill, #topbar button.packspill[aria-pressed="true"] { animation: none; } }
+  #topbar a:hover, #topbar button.packspill:hover { color: #fff; text-decoration: none; filter: brightness(1.12); }
+  #topbar a.coffee:hover { color: #000; }
+  #topbar button.packspill[aria-pressed="true"] { border-color: #ecd0ff; box-shadow: 0 0 18px 4px #b44cff, 0 0 4px #fff; }      /* a pack is open: the same pill, glowing more */
+  #topbar a.coffee { margin-left: auto; color: #1c1c1e; background: #ffdd00; border-color: #fff1a0; box-shadow: 0 0 9px rgba(255, 221, 0, .65); }
+  #topbar a.coffee:hover { color: #000; }
+  #topbar a:focus-visible, #topbar button.packspill:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0 0 16px; }
+  p { margin: 0 0 16px; }
+  .small { color: var(--dim); font-size: 13px; }
+  #stage { margin: 0 0 20px; }
+  #fm1 { display: block; width: 100%; height: auto; }
+  #fm1 text { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; user-select: none; }
+  #statusBox { border-left: 3px solid var(--rule); padding: 4px 0 4px 12px; margin: 0 0 20px; min-height: 2.2em; font-size: 15px; }
+  #statusBox.ask { border-left-color: var(--accent); }
+  #statusBox.err { border-left-color: var(--bad); }
+  #statusBox p { margin: 0; }
+  /* wip1140: the row of buttons under the panel is not shown any more (the panel does it: CONNECT FM1, SEND TO FM1, drop, Ctrl+V / right-click Paste); it stays in the page, out of sight, and appears while a keyboard user tabs into it */
+  .bar.offrow:not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 16px; }
+  button, label.pick { font: inherit; font-size: 14px; background: var(--fg); color: var(--bg); border: 0; padding: 6px 16px; cursor: pointer; display: inline-block; line-height: 1.6; }
+  label.pick { background: none; color: var(--fg); border: 1px solid var(--rule); padding: 5px 15px; }
+  #pastemenu { position: fixed; z-index: 1000; background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 22px rgba(0,0,0,.45); padding: 4px; }
+  #pastemenu[hidden] { display: none; }
+  #pastemenu button { display: block; min-width: 120px; text-align: left; background: none; color: var(--fg); border-radius: 5px; padding: 6px 14px; }
+  #pastemenu button:hover, #pastemenu button:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
+  button.pastebtn { background: none; color: var(--fg); border: 1px solid var(--rule); padding: 5px 15px; }
+  label.pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  label.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  button:disabled { opacity: .3; cursor: default; }
+  #list { margin: 0 0 20px; border-top: 1px solid var(--rule); }
+  #list .row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; border-bottom: 1px solid var(--rule); padding: 8px 0; font-size: 15px; }
+  #list .nm { font-weight: 600; }
+  #list .tag { font-size: 12px; border: 1px solid var(--rule); padding: 0 6px; color: var(--dim); }
+  #list .tag.enh { border-color: var(--accent); color: var(--accent); }
+  #list .more { color: var(--dim); font-size: 13px; }
+  #list .skip { color: var(--bad); font-size: 13px; padding: 6px 0; }
+  #list .pvnew { color: var(--ok); }
+  #list .pvrep { color: var(--accent); }
+  #list .pvno { color: var(--bad); }
+  #list .pvhave { color: var(--dim); }
+  #list button.again { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 13px; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  #list .allhave { color: var(--dim); font-size: 13px; padding: 6px 0; }
+  #catalogue { margin: 0 0 32px; } #catalogue h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  #catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px; margin-top: 14px; }
+  #catgrid .card { display: block; text-align: left; background: var(--rule); color: var(--fg); border: 0; border-radius: 10px; padding: 12px; cursor: pointer; font: inherit; }
+  #catgrid .card:hover, #catgrid .card:focus-visible { outline: 2px solid var(--accent); }
+  #catgrid .cv { width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; object-fit: cover; display: block; margin-bottom: 10px; background: #344955; }
+  #catgrid .ct { font-size: 15px; font-weight: 600; margin: 0 0 2px; overflow-wrap: anywhere; } #catgrid .cn { font-size: 12px; opacity: .7; } #catgrid .cb { height: 4px; border-radius: 2px; margin-top: 10px; }
+  #kits { margin: 0 0 24px; } #kits h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; } #kits h3 { font-size: 15px; font-weight: 600; margin: 14px 0 8px; display: flex; gap: 12px; align-items: center; }
+  #kits .kitrow { display: inline-block; white-space: nowrap; margin: 0 8px 8px 0; } #kits .kitplay { margin-left: 2px; background: none; color: var(--fg); border: 1px solid var(--rule); padding: 5px 12px; min-width: 4.2em; } #kits .kitplay.on { background: var(--accent); color: var(--bg); border-color: var(--accent); } #kits .kitlights { display: inline-flex; gap: 5px; margin-left: 8px; vertical-align: middle; } #kits .kitlights i { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); display: block; } #kits .kitlights i.on { background: var(--accent); } #kits .kit small { opacity: .7; font-size: 12px; margin-left: 6px; }
+  #bar { display: block; width: 100%; height: 8px; margin: 0 0 12px; accent-color: var(--accent); }
+  #legend { margin: -8px 0 20px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: baseline; background: #4aa8ff; }
+  .dot.fresh { background: var(--ok); }
+  .dot.repl { background: var(--accent); }
+  dialog#confirm { background: var(--bg); color: var(--fg); border: 1px solid var(--rule); padding: 20px 24px; max-width: 560px; width: calc(100% - 32px); box-sizing: border-box; }
+  dialog#confirm::backdrop { background: rgba(0,0,0,.55); }
+  #confirm h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+  #confirm .cfrow { display: flex; flex-wrap: wrap; gap: 2px 10px; border-bottom: 1px solid var(--rule); padding: 6px 0; font-size: 15px; }
+  #confirm .cfrow .pl { font-weight: 600; min-width: 4.5em; }
+  #confirm .cfrow .pvnew { color: var(--ok); } #confirm .cfrow .pvrep { color: var(--accent); } #confirm .cfrow .pvno { color: var(--bad); }
+  #confirm fieldset { border: 1px solid var(--rule); margin: 14px 0; padding: 8px 12px; }
+  #confirm fieldset label { display: block; margin: 4px 0; font-size: 15px; }
+  #confirm .warn { border-left: 3px solid var(--bad); padding: 2px 0 2px 12px; margin: 14px 0; font-size: 15px; }
+  #confirm .foot { display: flex; gap: 12px; justify-content: flex-end; margin-top: 16px; }
+  #confirm .foot button.plain { background: none; color: var(--fg); border: 1px solid var(--rule); }
+</style>
+</head>
+<body>
+<main>
+  <nav id="topbar" aria-label="FM1 Tonic tools">
+    <a class="home" href="../" aria-label="FM1 Tonic, home" title="FM1 Tonic"><span class="fm">FM1</span><span class="tn">TONIC</span></a>
+    <a data-tool="emu" href="../emu/">Try in browser</a>
+    <a data-tool="backup" href="../emu/#pbk-go">Back up projects</a>
+    <a data-tool="install" href="../emu/#flash-h">Install / update firmware</a>
+    <button class="packspill" type="button" data-tool="packs" id="fm1-packsbtn" aria-label="Packs" aria-pressed="false" title="Packs"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect class="c1" x="1" y="1" width="15" height="15" rx="3.5"/><rect class="c2" x="4" y="4" width="15" height="15" rx="3.5"/><rect class="c3" x="8" y="8" width="15" height="15" rx="3.5"/></svg><span>PACKS</span></button>
+    <a class="coffee" id="coffee" href="https://ko-fi.com/luigirossi" target="_blank" rel="noopener">&#9749; Buy me a coffee</a><!-- DONATE_URL: the one place to set your address (also on emu/) -->
+  </nav>
+  <h1 class="sr">Editor</h1>
+  <div id="stage"><svg id="fm1" viewBox="60 100 1164 690" role="img" aria-label="An FM-1 seen from the front"></svg></div>
+  <div class="bar offrow"><label class="pick">Choose files<input id="pick" type="file" multiple accept=".mtpreset,.tnp,.zip"></label><label class="pick">Choose a folder<input id="pickdir" type="file" webkitdirectory multiple></label><button id="pastebtn" type="button" class="pastebtn" title="Paste a preset copied in Patternarium (or press Ctrl+V)">Paste</button><button id="connect" type="button">Connect your FM-1</button><button id="disconnect" type="button" hidden>Disconnect</button><button id="send" type="button" disabled>Send to the FM-1</button><button id="clear" type="button" disabled>Clear</button></div>
+  <!-- wip1140: the status line sits right under the panel (the button row is hidden) -->
+  <progress id="bar" max="100" value="0" hidden></progress>
+  <div id="statusBox" role="status" aria-live="polite"><p id="status">Checking the browser.</p></div>
+  <div id="list" hidden></div>
+  <p id="legend" class="small" hidden><span class="dot used"></span>in use on the FM-1 &nbsp; <span class="dot fresh"></span>a preset goes here (empty place) &nbsp; <span class="dot repl"></span>a preset replaces what is there</p>
+  <p id="demonote" class="small" hidden>Places 1 and 2 hold the demo presets until you send something there. Places 3 to 30 are empty until you fill them.</p>
+  <section id="catalogue" hidden><h2>Packs</h2><p class="small">Press a pack to open it on the FM-1 screen above.</p><div id="catgrid"></div></section>
+  <section id="kits" hidden><h2>Kits</h2><p class="small">Press a kit to add it to the list, then send it to your FM-1 like any preset.</p><div id="kitlist"></div></section>
+  <dialog id="confirm" aria-labelledby="cf-title"><div id="cf-body"></div></dialog>
+  <p class="small">FM1 Tonic is free software (GPL-3.0).
+    <a href="https://github.com/luigirossi-music/fm1-tonic">github.com/luigirossi-music/fm1-tonic</a></p>
+</main>
+<script src="../emu/fm1tools.js"></script>
+<script src="../emu/kofi.js"></script>
+<script>
+// J3a (wip1036): the FM-1 drawn as SVG, traced by eye from web/editor/fm1_front_picture.jpg (his own artwork), with the FM1 Tonic labels
+// (the emulator's: FX SEL ENV LFO EDIT GLO / HOME SAVE ARP SEQ PLAY REC). Coordinates are the picture's pixels (1280 x 853).
+// J3b (wip1037): the 30 places as blue lights on the screen + the hint (FM1Panel.setPlaces / setHint). J4 on: drop, paste.
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("fm1");
+  function el(tag, attrs, parent, txt) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (txt !== undefined) n.textContent = txt;
+    (parent || svg).appendChild(n); return n;
+  }
+  var defs = el("defs", {});
+  function grad(id, kind, attrs, stops) {
+    var g = el(kind, Object.assign({ id: id }, attrs), defs);
+    stops.forEach(function (s) { el("stop", { offset: s[0], "stop-color": s[1] }, g); });
+  }
+  grad("g-knob", "radialGradient", { cx: ".38", cy: ".32", r: ".8" }, [[0, "#4a4a4c"], [.55, "#161617"], [1, "#050505"]]);
+  grad("g-halo", "radialGradient", { cx: ".5", cy: ".5", r: ".5" }, [[.6, "#f1ede4"], [1, "#d8d2c4"]]);
+  grad("g-key", "linearGradient", { x1: "0", y1: "0", x2: "0", y2: "1" }, [[0, "#3c3d42"], [1, "#25262a"]]);
+  grad("g-btn", "linearGradient", { x1: "0", y1: "0", x2: "0", y2: "1" }, [[0, "#47484c"], [1, "#2e2f32"]]);
+  grad("g-lcd", "linearGradient", { x1: "0", y1: "0", x2: "0", y2: "1" }, [[0, "#d8dde3"], [1, "#b9c2cd"]]);
+  var clip = el("clipPath", { id: "c-body" }, defs);
+  el("rect", { x: 80, y: 122, width: 1124, height: 626, rx: 56 }, clip);
+  var blur = el("filter", { id: "f-shadow", x: "-5%", y: "-5%", width: "110%", height: "125%" }, defs);
+  el("feGaussianBlur", { stdDeviation: 14 }, blur);
+
+  // body, art panel and the abstract art
+  el("ellipse", { cx: 642, cy: 752, rx: 540, ry: 22, fill: "#000", opacity: .22, filter: "url(#f-shadow)" });
+  el("rect", { x: 80, y: 122, width: 1124, height: 628, rx: 56, fill: "#cfc8b9" });
+  el("rect", { x: 84, y: 124, width: 1116, height: 618, rx: 53, fill: "#e6e2d8" });
+  var art = el("g", { "clip-path": "url(#c-body)" });
+  [[205, 150, 48, "#e8bd2f", .95], [340, 168, 34, "#8d9db3", .55], [850, 190, 95, "#9fb0c6", .5], [1172, 318, 17, "#e8bd2f", .95],
+   [1165, 410, 52, "#8d9db3", .6], [622, 450, 10, "#e8bd2f", .95], [654, 448, 9, "#6d7f99", .9], [105, 634, 13, "#e8bd2f", .95],
+   [1180, 524, 11, "#6d7f99", .9]].forEach(function (c) { el("circle", { cx: c[0], cy: c[1], r: c[2], fill: c[3], opacity: c[4] }, art); });
+  [[1150, 150, 50, 7], [90, 452, 30, 6], [88, 522, 26, 6], [100, 572, 26, 6], [1150, 242, 46, 5]].forEach(function (b) {
+    for (var i = 0; i < 5; i++) el("rect", { x: b[0] - (i % 2) * 6, y: b[1] + i * (b[3] + 6), width: b[2] - (i % 2) * 10, height: b[3], fill: "#5f7592", opacity: .8 }, art);
+  });
+  [["M640 170 H760", 0], ["M1020 175 V230", 0], ["M700 462 H1130", 0]].forEach(function (l) {
+    el("path", { d: l[0], fill: "none", stroke: "#2a3a55", "stroke-width": 1.2, opacity: .55 }, art);
+  });
+
+  // screen
+  el("rect", { x: 368, y: 160, width: 272, height: 266, rx: 38, fill: "#0b0b0c" });
+  el("rect", { x: 372, y: 164, width: 264, height: 258, rx: 34, fill: "none", stroke: "#3a3a3d", "stroke-width": 2 });
+  el("rect", { id: "fm1-screen", x: 402, y: 196, width: 204, height: 196, rx: 6, fill: "url(#g-lcd)" });
+  var breath = el("rect", { id: "fm1-breath", x: 402, y: 196, width: 204, height: 196, rx: 6, fill: "#cfe8ff", opacity: 0, "pointer-events": "none" });
+  el("rect", { x: 412, y: 207, width: 184, height: 24, fill: "#aab5c2", opacity: .6 });
+  el("path", { d: "M440 213 l-6 4 6 4z M560 213 l6 4 -6 4z", fill: "#33404f" });
+  var brand = el("text", { id: "fm1-title", x: 504, y: 148, "text-anchor": "middle", "font-family": "system-ui, sans-serif", "font-size": 19, "font-weight": 800, "letter-spacing": 1, "pointer-events": "none" });   // wip1102: FM1 TONIC on the plastic, above the screen
+  var bt1 = el("tspan", { fill: "#3d6f9e" }, brand, "FM1"); var bt2 = el("tspan", { fill: "#2f2f2f", dx: 6 }, brand, "TONIC");
+  [["#2a63c8", 443], ["#9aa6b4", 504], ["#9aa6b4", 565]].forEach(function (w, i) {
+    el("circle", { cx: w[1], cy: 252, r: 22, fill: i ? "#d4dae1" : "#3f7bea", stroke: i ? "#8e99a8" : "#7fb0ff", "stroke-width": 2 });
+    el("path", { d: i === 0 ? "M432 253 q5 -16 10 0 t11 0" : i === 1 ? "M494 261 l8 -18 l8 18" : "M556 243 l18 18", fill: "none", stroke: i ? "#4b5666" : "#fff", "stroke-width": 3, "stroke-linecap": "round" });
+  });
+  // J14a (wip1057): 'Paste from Patternarium' at the TOP of the screen (in the grey bar above the waveforms: text, then waveforms, then the 30 places), breathing slowly (4 s, the same breath as the screen).
+  // Shown while the page waits for presets (idle); it fades out when presets are loaded or a file is dragged over the page.
+  var pasteBar = el("rect", { id: "fm1-pastebar", x: 412, y: 207, width: 184, height: 24, fill: "#aab5c2", opacity: 0, "pointer-events": "none" });   // hides the two small arrows while the text shows
+  var pasteHint = el("g", { id: "fm1-pastehint", "pointer-events": "none", opacity: 0 });
+  // J19e (wip1086): the text moved to the BOTTOM of the screen (the 30 lights are gone, J19d-1), bigger, 4 lines: 'DRAG AND DROP YOUR PRESETS HERE OR PASTE FROM PATTERNARIUM'. The grey bar on top keeps its two small arrows.
+  var pasteTx = el("text", { x: 504, "text-anchor": "middle", "font-size": 15.5, "font-weight": 800, "font-family": "system-ui, sans-serif", fill: "#143f80" }, pasteHint);
+  ["DRAG AND DROP ", "YOUR PRESETS HERE ", "OR PASTE FROM ", "PATTERNARIUM"].forEach(function (ln, i) { el("tspan", { x: 504, y: 298 + i * 19.5 }, pasteTx, ln); });
+  function pasteOp(v) { pasteHint.setAttribute("opacity", v); }      // J19e: the bar no longer hides the arrows (stays at opacity 0)
+  // the 30 places (J3b): 3 rows of 10 round lights on the screen; used = blue, empty = dark. FM1Panel.setPlaces([30 booleans]) lights them.
+  // J19d-1 (wip1084): the 30 lights are NO LONGER SHOWN on the screen (the keyboard shows the same, J19a / J19b). The group stays in the page, hidden, as the mirror the plan and the tests read; setPlaces still fills it.
+  var places = el("g", { id: "fm1-places", role: "img", "aria-label": "The 30 places. Not read yet.", visibility: "hidden" }), lamps = [];
+  for (var n = 0; n < 30; n++) {
+    var g = el("g", {}, places), cx = 424 + (n % 10) * 17.6, cy = 308 + Math.floor(n / 10) * 19;
+    var tt = el("title", {}, g, "Place " + (n + 1));
+    var halo = el("circle", { cx: cx, cy: cy, r: 8, fill: "#3fa0ff", opacity: 0 }, g);
+    var dot = el("circle", { cx: cx, cy: cy, r: 6, fill: "#2a2d33", stroke: "#0d0e10", "stroke-width": 1.2 }, g);
+    var num = el("text", { x: cx, y: cy + 2.4, "text-anchor": "middle", "font-size": 6.6, "font-family": "system-ui, sans-serif", "font-weight": 700, fill: "#7d8794", "pointer-events": "none" }, g, String(n + 1));   // J13: the place number inside its light
+    lamps.push({ tt: tt, halo: halo, dot: dot, num: num });
+  }
+  // J4a (wip1038): the blue light around the screen frame + the breathing of the screen.
+  // idle ('waiting for files'): a medium snake (25 % of the frame) runs counter-clockwise (right to left on the top edge), the screen breathes (4 s).
+  // loaded: the snake grows until its head meets its tail (1.2 s), flashes (0.3 s), eases to a steady blue frame (1 s); the breathing stops.
+  var FX = 362, FY = 154, FW = 284, FH = 278, FR = 44;
+  var ringD = "M" + (FX + FW - FR) + " " + FY + " H" + (FX + FR) + " A" + FR + " " + FR + " 0 0 0 " + FX + " " + (FY + FR) +
+              " V" + (FY + FH - FR) + " A" + FR + " " + FR + " 0 0 0 " + (FX + FR) + " " + (FY + FH) +
+              " H" + (FX + FW - FR) + " A" + FR + " " + FR + " 0 0 0 " + (FX + FW) + " " + (FY + FH - FR) +
+              " V" + (FY + FR) + " A" + FR + " " + FR + " 0 0 0 " + (FX + FW - FR) + " " + FY + " Z";
+  var frame = el("g", { id: "fm1-frame", "pointer-events": "none", display: "none", style: "filter: drop-shadow(0 0 4px #3aa3ff)" });      // wip1134: the blue snake / frame round the screen is not drawn any more (code kept, display none)
+  var steady = el("path", { d: ringD, pathLength: 100, fill: "none", stroke: "#4aa8ff", "stroke-width": 3.5, opacity: 0 }, frame);
+  var layers = el("g", {}, frame), NL = 10, segs = [];
+  for (var q = 0; q < NL; q++) segs.push(el("path", { d: ringD, pathLength: 100, fill: "none", stroke: "#4aa8ff", "stroke-width": 3.5, opacity: 0.2 }, layers));
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var st = { mode: "idle", t0: 0, head: 0, len: 25, last: 0 };
+  function paintSnake(head, len) {
+    segs.forEach(function (sg, k) {
+      var L = Math.max(0.01, Math.min(100, len * (k + 1) / NL));
+      sg.setAttribute("stroke-dasharray", L + " " + (100 - L));
+      sg.setAttribute("stroke-dashoffset", L - head);
+    });
+  }
+  function ease(x) { return x * x * (3 - 2 * x); }
+  function frameStep(now) {
+    var dt = st.last ? Math.min(0.1, (now - st.last) / 1000) : 0; st.last = now;
+    var t = (now - st.t0) / 1000;
+    if (st.mode === "idle") {
+      st.head = (st.head + 25 * dt) % 100; st.len = 25;
+      layers.setAttribute("opacity", 1); steady.setAttribute("opacity", 0);
+      breath.setAttribute("opacity", 0.1 * (1 - Math.cos(t * 2 * Math.PI / 1.6)));      // 0 .. 0.2, wip1134: one breath = 1.6 s (was 4 s)
+      pasteOp(0.55 - 0.45 * Math.cos(t * 2 * Math.PI / 1.6));  // 0.1 .. 1, same breath
+    } else {
+      breath.setAttribute("opacity", Math.max(0, parseFloat(breath.getAttribute("opacity")) - dt * 0.4));
+      pasteOp(Math.max(0, parseFloat(pasteHint.getAttribute("opacity")) - dt * 3));
+      if (t < 1.2) { st.head = (st.head + 25 * dt) % 100; st.len = 25 + 75 * ease(t / 1.2); layers.setAttribute("opacity", 1); steady.setAttribute("opacity", 0); }
+      else if (t < 1.5) { var f = (t - 1.2) / 0.3; st.len = 100; layers.setAttribute("opacity", 1 - f); steady.setAttribute("opacity", f); frame.style.filter = "drop-shadow(0 0 " + (4 + 6 * f) + "px #5db4ff)"; }
+      else if (t < 2.5) { var g = ease((t - 1.5) / 1); layers.setAttribute("opacity", 0); steady.setAttribute("opacity", 1 - 0.4 * g); frame.style.filter = "drop-shadow(0 0 " + (10 - 6 * g) + "px #5db4ff)"; }
+      else { layers.setAttribute("opacity", 0); steady.setAttribute("opacity", 0.6); frame.style.filter = "drop-shadow(0 0 4px #3aa3ff)"; st.run = false; breath.setAttribute("opacity", 0); pasteOp(0); return; }
+    }
+    paintSnake(st.head, st.len);
+    st.id = requestAnimationFrame(frameStep);
+  }
+  function setState(mode) {
+    showSend(mode === "loaded");
+    if (st.id) cancelAnimationFrame(st.id);
+    st.mode = mode; st.t0 = performance.now(); st.last = 0; st.run = true;
+    if (calm) {                                    // reduced motion: no movement, no breathing: a dim (waiting) or a steady (loaded) frame
+      layers.setAttribute("opacity", 0); steady.setAttribute("opacity", mode === "idle" ? 0.3 : 0.6); breath.setAttribute("opacity", 0); pasteOp(mode === "idle" ? 0.9 : 0); st.id = 0; return;
+    }
+    frame.style.filter = "drop-shadow(0 0 4px #3aa3ff)";
+    if (mode === "idle") st.len = 25;
+    st.id = requestAnimationFrame(frameStep);
+  }
+  window.FM1Panel = {
+    // used: an array of 30 booleans (place 1 first), or null = not read: all dark
+    // preview (optional, J6a): an array of 30 entries, "new" (a preset goes into this empty place: green) or "replace" (it replaces a used place: amber), else null
+    setPlaces: function (used, preview) {
+      var count = 0, pn = 0, pr = 0;
+      lamps.forEach(function (l, i) {
+        var on = !!(used && used[i]), pv = preview && preview[i]; if (on) count++;
+        var fill = on ? "#4aa8ff" : "#2a2d33", edge = on ? "#1f6fc4" : "#0d0e10", halo = on ? 0.4 : 0;
+        if (pv === "new") { fill = "#5bd68a"; edge = "#2f9e5b"; halo = 0.55; pn++; }
+        else if (pv === "replace") { fill = "#f0a043"; edge = "#a35a08"; halo = 0.55; pr++; }
+        l.dot.setAttribute("fill", fill); l.dot.setAttribute("stroke", edge);
+        l.num.setAttribute("fill", on || pv ? "#06162b" : "#8a94a1");
+        l.halo.setAttribute("fill", pv === "new" ? "#5bd68a" : pv === "replace" ? "#f0a043" : "#3fa0ff"); l.halo.setAttribute("opacity", halo);
+        l.tt.textContent = "Place " + (i + 1) + (used ? (pv === "new" ? ": empty, a preset goes here" : pv === "replace" ? ": used, a preset replaces it" : on ? ": used" : ": empty") : "");
+        var kl = keyLamps[i];                // J19b (wip1062): the slot line of the key lights like the light on the screen (blue used, green new, amber replaced, dark empty)
+        if (kl) {
+          var lit = on || !!pv;
+          kl.slot.setAttribute("fill", lit ? fill : "#18181a"); kl.slot.setAttribute("stroke", lit ? edge : "#484a50");
+          kl.slot.style.filter = lit ? "drop-shadow(0 0 5px " + fill + ")" : "";
+          kl.num.setAttribute("fill", lit ? "#ffffff" : "#a3a7af");
+          kl.g.firstChild.textContent = l.tt.textContent;
+        }
+      });
+      places.setAttribute("aria-label", used ? "The 30 places: " + count + " used, " + (30 - count) + " empty." + (pn + pr ? " " + pn + " will get a preset in an empty place, " + pr + " will be replaced." : "") : "The 30 places. Not read yet.");
+    },
+    setHint: function (txt) { document.getElementById("fm1-hint").textContent = txt; },
+    // "idle" = waiting for files (snake + breathing), "loaded" = files are in (the snake closes into a steady blue frame)
+    setState: setState,
+    // a file is dragged over the page: the frame lights up fully; on = false puts it back (loaded: steady frame, else the snake)
+    setDrag: function (on) {
+      if (on) { if (st.id) cancelAnimationFrame(st.id); st.id = 0; layers.setAttribute("opacity", 0); steady.setAttribute("opacity", 1); frame.style.filter = "drop-shadow(0 0 10px #5db4ff)"; breath.setAttribute("opacity", 0.12); pasteOp(0); }
+      else if (st.mode === "loaded") { layers.setAttribute("opacity", 0); steady.setAttribute("opacity", 0.6); frame.style.filter = "drop-shadow(0 0 4px #3aa3ff)"; breath.setAttribute("opacity", 0); }
+      else setState("idle");
+    },
+    info: function () { return { mode: st.mode, head: st.head, len: st.len, ringD: ringD }; },
+    showSend: function (on) { showSend(on); },
+    setYoursMode: function (on) { yoursMode = !!on; refreshSend(); },
+    showPackSend: function (on) { showPackSend(on); }      // J20c: a pack is open = both big buttons
+  };
+  setState("idle");
+  el("text", { id: "fm1-hint", x: 504, y: 385, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: "#33404f" }, null, "Drop presets here");
+  // J15a (wip1060): the connection LED ABOVE THE SCREEN, centred, straight on the body (no background): red 'FM1 DISCONNECTED' (the start state) / green 'FM1 CONNECTED'.
+  // FM1Panel.setConnected(true | false) switches it. J15b wires it to Connect / Disconnect / a lost cable.
+  var led = el("g", { id: "fm1-led", role: "status", "aria-label": "FM1 disconnected", "pointer-events": "none", transform: "translate(0 312)" });      // wip1139: x 0 = centred on the screen (was -34, too far left)   // wip1102: under the screen (the top is the title now)
+  var ledHalo = el("circle", { cx: 0, cy: 139, r: 11, fill: "#ff3b30", opacity: 0.3 }, led);
+  var ledDot = el("circle", { cx: 0, cy: 139, r: 6.8, fill: "#ff3b30", stroke: "#8a1410", "stroke-width": 1.2 }, led);
+  var ledGlint = el("circle", { cx: 0, cy: 136.8, r: 2.1, fill: "#fff", opacity: 0.6 }, led);
+  var ledTxt = el("text", { x: 0, y: 144, "font-size": 14, "font-weight": 800, "letter-spacing": 0.5, "font-family": "system-ui, sans-serif", fill: "#9c1c14" }, led, "FM1 DISCONNECTED");
+  // wip1136: disconnected = a FLASHING pill CONNECT FM1 in the place of the red text (click / Enter / Space = the Connect your FM-1 button); connected = the green dot + FM1 CONNECTED, the pill is gone
+  var ledBtn = el("g", { id: "fm1-connectbtn", role: "button", tabindex: 0, "aria-label": "Connect your FM-1", "pointer-events": "all", style: "cursor:pointer" }, led);
+  el("rect", { x: 434, y: 125, width: 140, height: 27, rx: 13.5, fill: "#2b7de9", stroke: "#8cc8ff", "stroke-width": 2, style: "filter: drop-shadow(0 0 7px #3aa3ff)" }, ledBtn);
+  el("text", { x: 504, y: 144, "text-anchor": "middle", "font-size": 14, "font-weight": 800, "letter-spacing": 0.8, fill: "#fff", "font-family": "system-ui, sans-serif", "pointer-events": "none" }, ledBtn, "CONNECT FM1");
+  // wip1140: connected = the same pill in GREEN, steady (no glow, no flash), no LED; the dot / red text stay in the drawing but are never shown
+  var okBtn = el("g", { id: "fm1-connectedpill", "pointer-events": "none", display: "none" }, led);
+  el("rect", { x: 424, y: 125, width: 160, height: 27, rx: 13.5, fill: "#1f9d45", stroke: "#7fdc9b", "stroke-width": 2 }, okBtn);
+  el("text", { x: 504, y: 144, "text-anchor": "middle", "font-size": 14, "font-weight": 800, "letter-spacing": 0.8, fill: "#fff", "font-family": "system-ui, sans-serif" }, okBtn, "FM1 CONNECTED");
+  var cst = document.createElement("style"); cst.textContent = "@keyframes fm1connflash{0%,100%{opacity:1}50%{opacity:.3}}#fm1-connectbtn{animation:fm1connflash .9s ease-in-out infinite}#fm1-connectbtn:focus-visible{outline:2px solid #fff}@media (prefers-reduced-motion:reduce){#fm1-connectbtn{animation:none}}"; document.head.appendChild(cst);
+  function pressConnect() { var b = document.getElementById("connect"); if (b && !b.disabled) b.click(); }
+  ledBtn.addEventListener("click", pressConnect);
+  ledBtn.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pressConnect(); } });
+  function setConnected(on) {
+    ledBtn.setAttribute("display", on ? "none" : "");
+    [ledDot, ledHalo, ledGlint, ledTxt].forEach(function (n) { n.setAttribute("display", "none"); });
+    okBtn.setAttribute("display", on ? "" : "none");
+    var col = on ? "#27c04f" : "#ff3b30", edge = on ? "#126b2a" : "#8a1410";
+    ledTxt.textContent = on ? "FM1 CONNECTED" : "FM1 DISCONNECTED";
+    ledDot.setAttribute("fill", col); ledDot.setAttribute("stroke", edge); ledHalo.setAttribute("fill", col); ledTxt.setAttribute("fill", on ? "#14702f" : "#9c1c14");
+    led.setAttribute("aria-label", on ? "FM1 connected" : "FM1 disconnected"); led.setAttribute("data-connected", on ? "1" : "0");
+    var w = ledTxt.getBBox().width, x0 = 504 - (w + 20) / 2;      // the LED (14 wide + 6 gap) and the text, centred over the screen
+    ledHalo.setAttribute("cx", x0 + 7); ledDot.setAttribute("cx", x0 + 7); ledGlint.setAttribute("cx", x0 + 5.8); ledTxt.setAttribute("x", x0 + 20);
+  }
+  setConnected(false);
+  window.FM1Panel.setConnected = setConnected;
+
+  // knobs: four at the left, four at the right
+  var knobsPA = [];                                       // the Presets and Algorithm knobs: hidden while the purple button is there
+  function knob(x, y, r, name) {
+    var g = el("g", {});
+    el("title", {}, g, name);
+    el("circle", { cx: x, cy: y, r: r + 15, fill: "url(#g-halo)", stroke: "#c9c2b2", "stroke-width": 1 }, g);
+    el("circle", { cx: x, cy: y + 2, r: r + 2, fill: "#000", opacity: .35 }, g);
+    var k = el("circle", { cx: x, cy: y, r: r, fill: "url(#g-knob)", stroke: "#000", "stroke-width": 1.5 }, g);
+    for (var i = 0; i < 36; i++) {
+      var a = i * Math.PI / 18;
+      el("line", { x1: x + Math.cos(a) * (r - 3), y1: y + Math.sin(a) * (r - 3), x2: x + Math.cos(a) * (r + 1), y2: y + Math.sin(a) * (r + 1), stroke: "#555", "stroke-width": 1.2 }, g);
+    }
+    el("circle", { cx: x, cy: y, r: r - 7, fill: "url(#g-knob)", stroke: "#2a2a2c", "stroke-width": 1 }, g);
+    el("line", { x1: x, y1: y - r + 9, x2: x, y2: y - r + 17, stroke: "#9a9a9a", "stroke-width": 2, "stroke-linecap": "round" }, g);
+    return g;
+  }
+  [[182, 218, "Master volume"], [296, 218, "Select: page or track"], [182, 324, "Presets"], [296, 324, "Algorithm"]].forEach(function (k) { var g = knob(k[0], k[1], 27, k[2]); if (k[2] === "Presets" || k[2] === "Algorithm") knobsPA.push(g); });
+  [715, 838, 961, 1084].forEach(function (x, i) { knob(x, 219, 27, "Knob " + (i + 1)); });
+
+  // buttons
+  function btn(x, y, w, h, label, lit) {
+    var g = el("g", { "data-btn": label });      // J20a: the pack view finds GLO / REC / ARP / SEQ / PLAY by this
+    el("title", {}, g, label);
+    el("rect", { x: x, y: y + 3, width: w, height: h, rx: 13, fill: "#000", opacity: .4 }, g);
+    el("rect", { x: x, y: y, width: w, height: h, rx: 13, fill: "url(#g-btn)", stroke: "#1c1c1e", "stroke-width": 1.5 }, g);
+    el("rect", { x: x + 2, y: y + 2, width: w - 4, height: h * .4, rx: 11, fill: "#fff", opacity: .06 }, g);
+    var t = el("text", { x: x + w / 2, y: y + h / 2 + 5, "text-anchor": "middle", "font-size": label.length > 4 ? 14 : 15.5, "font-weight": 600, fill: lit === "white" ? "#f4f4f4" : lit ? "#6cc2ff" : label === "OCT+" ? "#8d8d92" : "#cfcfd2" }, g, label);
+    if (lit === true) t.setAttribute("style", "filter: drop-shadow(0 0 4px #3aa3ff)");
+    return g;
+  }
+  el("rect", { x: 672, y: 298, width: 446, height: 152, rx: 24, fill: "#2a2b2d", stroke: "#18181a", "stroke-width": 2 });
+  var X = [687, 759, 830, 901, 972, 1043];
+  var coveredKeys = [];                                   // J20b (wip1068): the SEND button now takes the place of OCT- / OCT+ (the 12 keys stay as they are)
+  ["FX", "SEL", "ENV", "LFO", "EDIT", "GLO"].forEach(function (l, i) { btn(X[i], 312, 64, 56, l, false); });
+  ["HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC"].forEach(function (l, i) { btn(X[i], 382, 64, 56, l, l === "HOME"); });
+  // J14b1 (wip1058) -> J20b (wip1068) -> J20c (wip1069): TWO big buttons of the same size (176 x 54):
+  //   BLUE   'SEND PACK TO FM1'   FIRST, in the place of the Presets + Algorithm knobs (x 152..328, y 297..351): shown while presets are loaded (setState 'loaded') or a pack is open; press = event 'fm1panel-send'
+  //   PURPLE 'SEND PRESET TO FM1' SECOND, in the place of OCT- / OCT+ (x 152..328, y 393..447): shown while a pack is open; press = event 'fm1panel-sendpreset' (nothing wired yet). No frame round them any more.
+  function bigBtn(id, y, label, c1, c2, edge, evt, aria) {
+    grad("g-" + id, "linearGradient", { x1: "0", y1: "0", x2: "0", y2: "1" }, [[0, c1], [1, c2]]);
+    var g = el("g", { id: id, role: "button", tabindex: 0, "aria-label": aria, display: id === "fm1-sendbtn" ? "none" : "inline", visibility: id === "fm1-sendbtn" ? "visible" : "hidden", style: "outline: none; cursor: pointer" });
+    el("rect", { x: 152, y: y + 3, width: 176, height: 54, rx: 14, fill: "#000", opacity: .4 }, g);
+    el("rect", { id: id + "-face", x: 152, y: y, width: 176, height: 54, rx: 14, fill: "url(#g-" + id + ")", stroke: edge, "stroke-width": 2 }, g);
+    el("rect", { x: 155, y: y + 3, width: 170, height: 22, rx: 11, fill: "#fff", opacity: .12 }, g);
+    el("text", { x: 240, y: y + 34, "text-anchor": "middle", "font-size": 15, "font-weight": 800, "letter-spacing": .3, "font-family": "system-ui, sans-serif", fill: "#fff", "pointer-events": "none" }, g, label);
+    function fire() { document.dispatchEvent(new CustomEvent(evt)); }
+    g.addEventListener("click", fire);
+    g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } });
+    return g;
+  }
+  var sendBtn = bigBtn("fm1-sendbtn", 297, "SEND PACK TO FM1", "#3d8df0", "#1f5fb8", "#123c78", "fm1panel-send", "Send pack to your FM1");
+  var presetBtn = bigBtn("fm1-presetbtn", 393, "SEND PRESET TO FM1", "#a869f2", "#6e38bd", "#45227d", "fm1panel-sendpreset", "Send preset to your FM1");
+  var sendOn = false, packOn = false, yoursMode = false;
+  function refreshSend() {
+    if (!sendBtn) return;                                 // setState("idle") runs once before the buttons are drawn
+    var blue = sendOn || packOn, solo = packOn && yoursMode;      // wip1132: pasted presets in the pack player = ONE button 'SEND TO FM1' (no pack, no single-preset button)
+    var lab = packOn && !yoursMode ? "SEND PACK TO FM1" : "SEND TO FM1", tx = sendBtn.querySelector("text"); if (tx) tx.textContent = lab;
+    sendBtn.setAttribute("aria-label", packOn && !yoursMode ? "Send pack to your FM1" : "Send to your FM1");
+    sendBtn.setAttribute("display", blue ? "inline" : "none");
+    knobsPA.forEach(function (g) { g.setAttribute("display", blue ? "none" : "inline"); });             // blue = first, in the place of the Presets + Algorithm knobs
+    presetBtn.setAttribute("visibility", packOn && !yoursMode ? "visible" : "hidden");      // visibility: the j14b1 test counts hidden (display none) top-level groups
+    coveredKeys.forEach(function (g) { g.setAttribute("display", packOn && !yoursMode ? "none" : "inline"); });      // purple = second, in the place of OCT- / OCT+
+  }
+  function showSend(on) { sendOn = on; refreshSend(); }
+  function showPackSend(on) { packOn = on; refreshSend(); }
+  coveredKeys.push(btn(152, 393, 80, 54, "OCT-", "white")); coveredKeys.push(btn(248, 393, 80, 54, "OCT+", false));
+
+  // J19a (wip1061): the keyboard is now the 30 PLACES: the rubber plate with 2 rows of 15 keys (row 1 = places 1 to 15, row 2 = places 16 to 30), the place number at the bottom of each key.
+  // The dark slot line of each key is what will light blue / green / amber like the lights of the screen (J19b); for now the keys are drawn unlit.
+  el("rect", { x: 128, y: 476, width: 1030, height: 252, rx: 36, fill: "#2b2c2f", stroke: "#151517", "stroke-width": 2 });
+  var keyLamps = [];
+  function key(x, y, h, n) {
+    var g = el("g", { "data-place": n });
+    el("title", {}, g, "Place " + n);
+    el("rect", { x: x - 28, y: y - h / 2 + 4, width: 56, height: h, rx: 28, fill: "#000", opacity: .35 }, g);
+    el("rect", { x: x - 28, y: y - h / 2, width: 56, height: h, rx: 28, fill: "url(#g-key)", stroke: "#18181a", "stroke-width": 1.5 }, g);
+    var slot = el("rect", { x: x - 4.5, y: y - h / 2 + 15, width: 9, height: 44, rx: 4.5, fill: "#18181a", stroke: "#484a50", "stroke-width": 1 }, g);
+    var num = el("text", { x: x, y: y + h / 2 - 13, "text-anchor": "middle", "font-size": 17, "font-weight": 700, "font-family": "system-ui, sans-serif", fill: "#a3a7af", "pointer-events": "none" }, g, String(n));
+    keyLamps.push({ g: g, slot: slot, num: num });
+    // J19c-1 (wip1085): the key is a button: click, Enter or Space = the event 'fm1panel-key' {place: n} (nothing listens yet: J19c-2 makes it choose the place of the loaded preset)
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.style.cursor = "pointer";
+    g.addEventListener("click", function () { window.FM1Panel.pressKey(n); });
+    g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.FM1Panel.pressKey(n); } });
+  }
+  window.FM1Panel.pressKey = function (n) { n = n | 0; if (n < 1 || n > 30) return false; document.dispatchEvent(new CustomEvent("fm1panel-key", { detail: { place: n } })); return true; };
+  for (var r = 0; r < 2; r++) for (var i = 0; i < 15; i++) key(186 + i * 65.3, r ? 640 : 530, 96, r * 15 + i + 1);
+  // like the emulator (a thin white rectangle round the keys with ONE label inside at the bottom): here the label says PRESETS
+  el("rect", { x: 140, y: 480, width: 1006, height: 240, rx: 24, fill: "none", stroke: "#fff", "stroke-width": 1.6, opacity: .8, "pointer-events": "none" });
+  el("text", { id: "fm1-keylabel", x: 643, y: 709, "text-anchor": "middle", "font-size": 14, "font-weight": 700, "letter-spacing": 1.2, "font-family": "Arial, Helvetica, sans-serif", fill: "#fff", "pointer-events": "none" }, null, "PRESETS");
+})();
+</script>
+<script>
+// J20a (wip1067): THE GRAPHICAL SIDE of the PACKS (his idea of 9 Dec, plan in HANDOFF_1066): a PACKS button on top; pressed, the pack comes INSIDE the screen:
+// the pack's colour as background (text white on dark, black on bright), the pack title on top (scrolls like a CD player when too long), all preset titles below;
+// GLO = arrow up, REC = arrow down, ARP = previous pack |<<, SEQ = next pack >>|; PLAY blinks green; keys: space = play / stop, arrow up / down = GLO / REC (only while a pack is open).
+// The 4 packs below are the DEMO fallback; the real ones come from ../packs/index.json (J20d-1, end of this block). FM1Panel.setPack(null | {title, color, presets[]}), FM1Panel.packInfo().
+(function () {
+  "use strict";
+  if (!window.FM1Panel) return;
+  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("fm1");
+  function el(tag, attrs, parent, txt) { var n = document.createElementNS(NS, tag); for (var k in attrs) n.setAttribute(k, attrs[k]); if (txt !== undefined) n.textContent = txt; (parent || svg).appendChild(n); return n; }
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DEMO = [
+    { title: "MICROTONIC CLASSICS", color: "#1b2a4a", presets: ["Marchiav", "Omm e Night", "Stai bell", "We Masanie", "Tiemp e Uerr", "Waie e not", "Robba bell", "Piccerill po po po", "Hieroglycepha", "Rostoma", "Dark Matter", "Rimshot Rain", "Tin Can Ghost", "Last Train"] },
+    { title: "SUNNY DAY KITS: HANDCRAFTED DRUMS FOR LOUD SPEAKERS", color: "#f2c230", presets: ["Sunny Kick", "Lemon Snare", "Honey Hat", "Gold Clap", "Mango Tom", "Banana Rim", "Citrus Crash", "Sand Shaker", "Daylight"] },
+    { title: "ACID RAIN", color: "#0f6b5e", presets: ["Drip 303", "Puddle", "Storm Cell", "Wet Concrete", "Neon Gutter", "Thunder Pad", "Mist", "Umbrella", "Gray Sky", "Last Drop", "After Rain"] },
+    { title: "PAPER MOON", color: "#e9e4d8", presets: ["Folded Kick", "Crease", "Origami Hat", "Pulp", "Moon Snare", "Ink Tom", "Staple", "Envelope"] }
+  ];
+  // ---- the PACKS button is in the top bar of the page (wip1115, #fm1-packsbtn, a real button); it opens / closes the pack on the drawn FM-1
+  var packsBtn = document.getElementById("fm1-packsbtn");
+  // ---- the pack inside the screen
+  var defs = svg.querySelector("defs");
+  var cp = el("clipPath", { id: "c-lcd" }, defs); el("rect", { x: 402, y: 196, width: 204, height: 196, rx: 6 }, cp);
+  var ct = el("clipPath", { id: "c-ptitle" }, defs); el("rect", { x: 408, y: 199, width: 192, height: 26 }, ct);
+  var scr = el("g", { id: "fm1-pack", visibility: "hidden", "clip-path": "url(#c-lcd)" });      // visibility, not display: the other tests count hidden top-level groups
+  var bg = el("rect", { x: 402, y: 196, width: 204, height: 196, fill: "#1b2a4a" }, scr);
+  var tg = el("g", { "clip-path": "url(#c-ptitle)" }, scr);
+  var t1 = el("text", { x: 408, y: 217, "font-size": 16, "font-weight": 800, "font-family": "system-ui, sans-serif" }, tg, "");
+  var t2 = el("text", { x: 408, y: 217, "font-size": 16, "font-weight": 800, "font-family": "system-ui, sans-serif", display: "none" }, tg, "");
+  var rule = el("rect", { x: 408, y: 228, width: 192, height: 1, opacity: .45 }, scr);
+  var sub = el("text", { x: 408, y: 241, "font-size": 9.5, "font-weight": 700, "letter-spacing": .6, "font-family": "system-ui, sans-serif", opacity: .8 }, scr, "");
+  var rowsG = el("g", {}, scr), bar = el("rect", { x: 601, y: 248, width: 3, height: 10, rx: 1.5, opacity: .55 }, scr), barT = el("rect", { x: 601, y: 248, width: 3, height: 140, rx: 1.5, opacity: .15 }, scr);
+  var ROWS = 7, RH = 20, RY = 248, S = { open: false, pack: 0, sel: 0, top: 0, playing: true, packs: DEMO, fg: "#fff", gap: 40, tw: 0, t0: 0 };
+  function lum(hex) { var h = hex.replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); var r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; }
+  function fgFor(hex) { return lum(hex) < 0.55 ? "#ffffff" : "#000000"; }      // white on darker colours, black on brighter ones
+  function clamp() { var P = S.packs[S.pack]; S.sel = Math.max(0, Math.min(P.presets.length - 1, S.sel)); if (S.sel < S.top) S.top = S.sel; if (S.sel >= S.top + ROWS) S.top = S.sel - ROWS + 1; S.top = Math.max(0, Math.min(Math.max(0, P.presets.length - ROWS), S.top)); }
+  function ell(txt) { return txt.length > 17 ? txt.slice(0, 16) + "\u2026" : txt; }
+  function paint() {
+    var P = S.packs[S.pack]; clamp(); S.fg = fgFor(P.color);
+    bg.setAttribute("fill", P.color);
+    [t1, t2, rule, sub, bar, barT].forEach(function (n) { n.setAttribute("fill", S.fg); });
+    t1.textContent = P.title; t2.textContent = P.title; t2.setAttribute("display", "none"); t1.setAttribute("x", 408);
+    S.tw = t1.getBBox().width; S.t0 = performance.now();
+    if (calm && S.tw > 192) { var s2 = P.title; while (s2.length > 3 && (t1.textContent = s2 + "\u2026", t1.getBBox().width > 192)) s2 = s2.slice(0, -1); }
+    else if (S.tw > 192) t2.setAttribute("display", "inline");
+    sub.textContent = (P.yours ? "READY TO SEND" : "PACK " + (S.pack + 1) + " OF " + S.packs.length) + "   " + P.presets.length + (P.presets.length === 1 ? " PRESET" : " PRESETS");
+    if (window.FM1Panel && FM1Panel.setYoursMode) FM1Panel.setYoursMode(!!P.yours);
+    if (typeof kDl !== "undefined" && kDl) kDl.setAttribute("display", P.yours ? "none" : "inline");
+    rowsG.textContent = "";
+    for (var i = 0; i < ROWS; i++) {
+      var k = S.top + i; if (k >= P.presets.length) break;
+      var y = RY + i * RH, on = k === S.sel;
+      if (on) { el("rect", { x: 404, y: y + 1, width: 194, height: RH - 2, rx: 4, fill: S.fg, opacity: .24, "data-sel": 1 }, rowsG); el("path", { d: "M409 " + (y + 6) + " l6 4 -6 4z", fill: S.fg }, rowsG); }
+      el("text", { x: 420, y: y + 14.5, "font-size": 8.5, "font-weight": 700, "font-family": "system-ui, sans-serif", fill: S.fg, opacity: .7 }, rowsG, (k < 9 ? "0" : "") + (k + 1));
+      el("text", { x: 440, y: y + 14.5, "font-size": 13, "font-weight": on ? 800 : 600, "font-family": "system-ui, sans-serif", fill: S.fg, "data-name": 1 }, rowsG, ell(P.presets[k]));
+    }
+    var n = P.presets.length, th = 140; bar.setAttribute("height", Math.max(10, th * Math.min(1, ROWS / n))); bar.setAttribute("y", RY + (n > ROWS ? (th - parseFloat(bar.getAttribute("height"))) * S.top / (n - ROWS) : 0));
+    barT.setAttribute("display", n > ROWS ? "inline" : "none"); bar.setAttribute("display", n > ROWS ? "inline" : "none");
+  }
+  // CD-player title: stays 1.4 s at the start, then slides left (34 px / s) until the copy arrives, loops
+  function marquee(now) {
+    if (S.open && S.tw > 192 && !calm) {
+      var span = S.tw + S.gap, run = span / 34, t = ((now - S.t0) / 1000) % (run + 1.4), dx = t < 1.4 ? 0 : (t - 1.4) * 34;
+      t1.setAttribute("x", 408 - dx); t2.setAttribute("x", 408 - dx + span);
+    }
+    requestAnimationFrame(marquee);
+  }
+  requestAnimationFrame(marquee);
+  // ---- the buttons while a pack is open (his layout of 9 Dec, J20b):
+  //  row 1:  [FX SEL ENV] = the two LABELS 'PREVIOUS PACK' / 'NEXT PACK'   [LFO EDIT + SEQ PLAY] = ONE BIG GREEN PLAY button (2 x 2 keys)   GLO = arrow up
+  //  row 2:  [HOME SAVE ARP] = the two buttons PREVIOUS |<<  and  NEXT >>|                                                                    REC = arrow down
+  function B(name) { var g = svg.querySelector('[data-btn="' + name + '"]'); return g && { g: g, t: g.querySelector("text"), tt: g.querySelector("title"), n: name, x: +g.querySelectorAll("rect")[1].getAttribute("x"), y: +g.querySelectorAll("rect")[1].getAttribute("y") }; }
+  var BT = {}; ["GLO", "REC"].forEach(function (k) { BT[k] = B(k); });
+  var HIDE = ["FX", "SEL", "ENV", "LFO", "EDIT", "HOME", "SAVE", "ARP", "SEQ", "PLAY", "GLO", "REC"].map(B);      // the twelve keys the pack layout replaces (wip1112: GLO and REC too)
+  var BLUE = "#6cc2ff", icons = {};
+  var icons = {};      // wip1107: GLO / REC keep their own look now; the arrows are the keys of the pack layout
+  var lay = el("g", { id: "fm1-packkeys", visibility: "hidden" });
+  function key(id, x, y, w, h, label) {
+    var g = el("g", { "data-btn": id, role: "button", tabindex: 0, "aria-label": label, style: "outline: none; cursor: pointer" }, lay);
+    el("title", {}, g, label);
+    el("rect", { x: x, y: y + 3, width: w, height: h, rx: 14, fill: "#000", opacity: .4 }, g);
+    el("rect", { x: x, y: y, width: w, height: h, rx: 14, fill: "url(#g-btn)", stroke: "#1c1c1e", "stroke-width": 1.5 }, g);
+    el("rect", { x: x + 2, y: y + 2, width: w - 4, height: h * .4, rx: 12, fill: "#fff", opacity: .06 }, g);
+    return g;
+  }
+  function tri(g, cx, cy, dir) {      // wip1107: the blue arrow sign on a key: dir "u" "d" "l" "r"
+    var d = { u: "M" + (cx - 13) + " " + (cy + 9) + " L" + cx + " " + (cy - 11) + " L" + (cx + 13) + " " + (cy + 9) + " Z", d: "M" + (cx - 13) + " " + (cy - 9) + " L" + cx + " " + (cy + 11) + " L" + (cx + 13) + " " + (cy - 9) + " Z",
+             l: "M" + (cx + 9) + " " + (cy - 13) + " L" + (cx - 11) + " " + cy + " L" + (cx + 9) + " " + (cy + 13) + " Z", r: "M" + (cx - 9) + " " + (cy - 13) + " L" + (cx + 11) + " " + cy + " L" + (cx - 9) + " " + (cy + 13) + " Z" }[dir];
+    el("path", { d: d, fill: BLUE, style: "filter: drop-shadow(0 0 4px #3aa3ff)", "pointer-events": "none" }, g);
+  }
+  // wip1107: the player layout. PLAY on the LEFT (x 687..822, y 312..438); the 4 arrows on the RIGHT like the PC keyboard: UP on top, LEFT DOWN RIGHT under it (x 834..1036).
+  // UP / DOWN = previous / next PACK, LEFT / RIGHT = previous / next PRESET.
+  var kUp = key("UP", 904, 312, 62, 56, "Previous pack (arrow up)"), kLeft = key("LEFT", 834, 382, 62, 56, "Previous preset (arrow left)");
+  var kDown = key("DOWN", 904, 382, 62, 56, "Next pack (arrow down)"), kRight = key("RIGHT", 974, 382, 62, 56, "Next preset (arrow right)");
+  [[kLeft, 865, "PREV"], [kRight, 1005, "NEXT"]].forEach(function (c) {      // wip1134: car-stereo labels over the preset arrows
+    el("text", { x: c[1], y: 354, "text-anchor": "middle", "font-size": 10, "font-weight": 700, "letter-spacing": 1.6, fill: "#9aa3b0", "pointer-events": "none" }, c[0], "PRESET");
+    el("text", { x: c[1], y: 372, "text-anchor": "middle", "font-size": 15, "font-weight": 800, "letter-spacing": 1, fill: "#e8edf3", "pointer-events": "none" }, c[0], c[2]);
+  });
+  tri(kUp, 935, 340, "u"); tri(kLeft, 865, 410, "l"); tri(kDown, 935, 410, "d"); tri(kRight, 1005, 410, "r");
+  var kDl = key("DOWNLOAD", BT.REC.x, BT.REC.y, 64, 56, "Download: send the highlighted preset to the FM-1");      // wip1112: in the place of REC: arrow down onto a line = the same as the purple SEND PRESET TO FM1
+  el("path", { d: "M" + (BT.REC.x + 26) + " " + (BT.REC.y + 12) + " h12 v12 h9 l-15 16 l-15 -16 h9 z M" + (BT.REC.x + 17) + " " + (BT.REC.y + 44) + " h30 v4 h-30 z", fill: BLUE, style: "filter: drop-shadow(0 0 4px #3aa3ff)", "pointer-events": "none" }, kDl);
+  var kPlay = key("PLAYBIG", 687, 312, 135, 126, "Play / stop");      // the big PLAY: FX SEL ENV / HOME SAVE ARP area, left side
+  var plGlow = el("g", { "data-playglow": 1, "pointer-events": "none", style: "filter: drop-shadow(0 0 10px #2fd464)" }, kPlay);
+  el("rect", { x: 687, y: 312, width: 135, height: 126, rx: 14, fill: "#2fd464" }, plGlow);
+  el("path", { d: "M735 346 v58 l44 -29 z", fill: "#06361a" }, plGlow);
+  el("path", { d: "M735 346 v58 l44 -29 z", fill: "#2fd464", opacity: .9, "data-stoptri": 1 }, kPlay);      // shows when the green is off (stopped): a green sign on the dark button
+  var css = document.createElement("style"); css.textContent = "@keyframes fm1playblink{0%,48%{opacity:.95}52%,100%{opacity:.12}}#fm1 [data-playglow]{animation:fm1playblink 1s linear infinite}@media (prefers-reduced-motion:reduce){#fm1 [data-playglow]{animation:none;opacity:.8}}#fm1 [data-playglow].stop{animation:none;opacity:0}"; document.head.appendChild(css);
+  var invite = el("rect", { x: 683, y: 308, width: 143, height: 134, rx: 17, fill: "none", stroke: "#2fd464", "stroke-width": 4, "pointer-events": "none", display: "none", "class": "playinvite", style: "filter: drop-shadow(0 0 8px #2fd464)" }, kPlay);      // wip1132: lit while pasted presets wait to be heard
+  var names = { GLO: "Arrow up (GLO)", REC: "Arrow down (REC)" }, orig = {};
+  Object.keys(BT).forEach(function (k) { orig[k] = BT[k].tt.textContent; });
+  function playLook() { plGlow.setAttribute("class", S.playing ? "" : "stop"); var P = S.packs[S.pack]; invite.setAttribute("display", S.open && P && P.yours && !S.playing ? "inline" : "none"); }
+  // J17c1 (wip1081): the big green PLAY (click, Enter / Space on it, or the SPACE key) plays / stops the highlighted preset of a REAL pack through FM1Panel.playHighlighted / stopPlaying
+  // (J17b2); the green blink = the real state (FM1Panel.nowPlaying()). A DEMO pack (no files) or a page without the kit player keeps the old demo toggle of the blink.
+  function realMode() { var P = S.packs[S.pack]; return !!(P && P.files && window.KitPlayer && KitPlayer.playBuffer); }
+  function syncPlay() { S.playing = realMode() ? !!FM1Panel.nowPlaying() : S.playing; playLook(); }
+  function playPress() {
+    if (!realMode()) { S.playing = !S.playing; playLook(); return; }
+    var f = S.packs[S.pack].files[S.sel];
+    var job = f && FM1Panel.nowPlaying() === f ? Promise.resolve(FM1Panel.stopPlaying()) : FM1Panel.playHighlighted();      // the preset that plays: Stop; else play the highlighted one
+    job.then(syncPlay, syncPlay);
+  }
+  window.FM1Panel.syncPlay = syncPlay;
+  function show(on) {
+    if (!on && S.open && FM1Panel.stopPlaying) FM1Panel.stopPlaying();      // J17c2: closing the pack stops its sound
+    S.open = on; scr.setAttribute("visibility", on ? "visible" : "hidden");
+    packsBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    HIDE.forEach(function (b) { b.g.setAttribute("display", on ? "none" : "inline"); });
+    FM1Panel.showPackSend(on);
+    lay.setAttribute("visibility", on ? "visible" : "hidden");
+    if (on) { S.playing = realMode() ? !!(FM1Panel.nowPlaying && FM1Panel.nowPlaying()) : true; playLook(); }      // J17c1: a real pack blinks only while it really plays; the demo packs keep the old blink
+  }
+  // J17c2 (wip1082): while a REAL pack preset plays, moving the highlight (GLO / REC) switches the sound to the new preset after the move (one retry if another call was still busy);
+  // changing pack (PREV / NEXT) and closing the pack stop the pack sound (a playing KIT is never touched); the blink follows the real sound by itself (event 'kitplayer-state').
+  function switchTo(n) {
+    FM1Panel.playHighlighted().then(function () {
+      syncPlay(); var np = FM1Panel.nowPlaying();
+      if (n > 0 && S.open && realMode() && np && np !== S.packs[S.pack].files[S.sel]) switchTo(n - 1);
+    }, syncPlay);
+  }
+  function move(d) {
+    var P = S.packs[S.pack], old = S.sel, to = S.sel + d, n = S.packs.length;
+    if ((to < 0 || to >= P.presets.length) && n > 1) {      // wip1108: past the first / last preset = the previous / next pack (its last / first preset); a sound that plays goes on with the new preset
+      var was = realMode() && FM1Panel.nowPlaying();
+      S.pack = (S.pack + (d < 0 ? -1 : 1) + n) % n; S.sel = d < 0 ? S.packs[S.pack].presets.length - 1 : 0; S.top = 0; paint();
+      if (was && realMode()) switchTo(1); else { if (FM1Panel.stopPlaying) FM1Panel.stopPlaying(); syncPlay(); }
+      return;
+    }
+    S.sel = Math.max(0, Math.min(P.presets.length - 1, to)); paint(); if (S.sel !== old && realMode() && FM1Panel.nowPlaying()) switchTo(1);
+  }
+  function pack(d) { var n = S.packs.length; if (FM1Panel.stopPlaying) FM1Panel.stopPlaying(); S.pack = (S.pack + d + n) % n; S.sel = 0; S.top = 0; paint(); syncPlay(); }
+  document.addEventListener("kitplayer-state", function () { if (S.open) syncPlay(); });
+  function toggle() { show(!S.open); if (S.open) paint(); }
+  var ALIAS = { ARP: "UP", SEQ: "DOWN", PREV: "UP", NEXT: "DOWN", GLO: "LEFT", REC: "RIGHT", PLAY: "PLAYBIG" };      // wip1107: the old names still work (PREV / NEXT = pack, GLO / REC = preset)
+  function press(name) { name = ALIAS[name] || name; if (!S.open) return false; if (name === "LEFT") move(-1); else if (name === "RIGHT") move(1); else if (name === "UP") pack(-1); else if (name === "DOWN") pack(1); else if (name === "PLAYBIG") playPress(); else if (name === "DOWNLOAD") document.getElementById("fm1-presetbtn").dispatchEvent(new MouseEvent("click", { bubbles: true })); return true; }
+  [["UP", kUp], ["DOWN", kDown], ["LEFT", kLeft], ["RIGHT", kRight], ["PLAYBIG", kPlay], ["DOWNLOAD", kDl]].forEach(function (k) {
+    k[1].addEventListener("click", function () { press(k[0]); }); k[1].style.cursor = "pointer";
+    k[1].addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); press(k[0]); } });
+  });
+  packsBtn.addEventListener("click", function () {      // Enter / Space on the focused button = a click too (Space while a pack is open = PLAY, below)
+    toggle();
+    if (S.open) { var st = document.getElementById("stage"); if (st && st.scrollIntoView) st.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }); }      // the pack shows on the drawn FM-1
+  });
+  // keyboard (only while a pack is open): space = PLAY (play / stop), arrow up / down = previous / next pack, arrow left / right = previous / next preset; never while typing in a field or with a dialog open
+  document.addEventListener("keydown", function (e) {
+    if (!S.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tg = e.target; if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+    var dlg = document.getElementById("confirm"); if (dlg && dlg.open) return;
+    var m = { " ": "PLAYBIG", ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT" }[e.key]; if (!m) return;
+    e.preventDefault(); e.stopPropagation(); press(m);
+  }, true);
+  window.FM1Panel.setPack = function (p) { if (!p) { show(false); return; } S.packs = [p]; S.pack = 0; S.sel = 0; S.top = 0; show(true); paint(); };
+  window.FM1Panel.packInfo = function () { return { open: S.open, pack: S.pack, sel: S.sel, top: S.top, fg: S.fg, playing: S.playing, titleW: S.tw, demo: S.packs === DEMO }; };
+  window.FM1Panel.press = press;
+  // J20d-1 (wip1070): REAL PACKS. ../packs/index.json (made by tools/packs_index.py from packs/<folder>/pack.json + the .tnp files, copied beside editor/ by tools/make_pages.py)
+  // = [{id, title, color, presets: [{name, file, ...}]}]. The screen shows title + colour + the preset names; pack.files[k] keeps the file of preset k for the send buttons (next piece).
+  // No index (opened as a file, offline, empty or broken) = the 4 DEMO packs stay. FM1Panel.setPacks(list) replaces the list (and repaints when a pack is open).
+  window.FM1Panel.setPacks = function (list) {
+    var ok = (list || []).filter(function (p) { return p && p.title && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(p.color || "") && p.presets && p.presets.length; })
+      .map(function (p) { return { id: p.id, title: String(p.title), color: p.color, presets: p.presets.map(function (x) { return String(x.name || x); }), files: p.presets.map(function (x) { return x.file || null; }) }; });
+    if (!ok.length) return false;
+    S.packs = ok; S.pack = 0; S.sel = 0; S.top = 0; if (S.open) paint(); return true;
+  };
+  window.FM1Panel.openPack = function (id) {      // wip1105: the catalogue card = this pack opens on the FM-1 screen
+    var k = -1; S.packs.forEach(function (p, i) { if (k < 0 && p.id === id) k = i; }); if (k < 0) return false;
+    if (FM1Panel.stopPlaying) FM1Panel.stopPlaying();
+    S.pack = k; S.sel = 0; S.top = 0; if (!S.open) show(true); paint(); syncPlay(); return true;
+  };
+  window.FM1Panel.packList = function () { return S.packs.map(function (p) { return { id: p.id, title: p.title, color: p.color, n: p.presets.length, files: p.files || null }; }); };
+  // J20d-2 (wip1070): the BLUE 'SEND PACK TO FM1' while a pack is open: first the preset files of the open pack join the 'to send' list (the ones already in the list are skipped,
+  // the same as the kit bank), then the normal send goes on (connect when needed, the plan into the free places, the confirm dialog; nothing is written before the dialog's Send).
+  // A demo pack (no files) only says so. Pack closed = the old behaviour, untouched. The re-sent event carries detail.packed so it passes through this listener.
+  var packBusy = false;
+  function say2(txt, cls) { var st = document.getElementById("status"), box = document.getElementById("statusBox"); if (st) st.textContent = txt; if (box) box.className = cls || ""; }
+  document.addEventListener("fm1panel-send", async function (e) {
+    if (!S.open || (e.detail && e.detail.packed)) return;
+    e.stopImmediatePropagation();
+    var P = S.packs[S.pack];
+    if (P.yours) { document.dispatchEvent(new CustomEvent("fm1panel-send", { detail: { packed: true } })); return; }      // wip1132: pasted presets are already in the list: the normal send
+    if (!P.files || !P.files.some(Boolean)) { say2("This is a demo pack: there are no preset files in it to send.", "ask"); return; }
+    if (packBusy || !window.EditorItems) return;
+    packBusy = true;
+    try {
+      var have = EditorItems.get().map(function (it) { return it.file; }), add = [];
+      for (var i = 0; i < P.files.length; i++) {
+        var f = P.files[i], nm = f ? f.split("/").pop().replace(/^\d+[_ ]/, "") : ""; if (!f || have.indexOf(nm) >= 0) continue;      // 'NN_' dropped: a file name starting with a number asks for that place; a pack goes in ITS order into the free places
+        var r = await fetch("../packs/" + f);
+        if (!r.ok) throw new Error("Could not load " + P.presets[i] + " from the pack " + P.title + ".");
+        add.push(new File([new Uint8Array(await r.arrayBuffer())], nm, { type: "application/octet-stream" }));
+      }
+      if (add.length) {
+        await EditorItems.load(add);
+        var pos = {}; P.files.forEach(function (f, k) { if (f) pos[f.split("/").pop().replace(/^\d+[_ ]/, "")] = k; });      // the list sorts by name: put the pack's presets back in the PACK's order
+        EditorItems.get().sort(function (a, b) { return (a.number || 99) - (b.number || 99) || (pos[a.file] === undefined ? 1e6 : pos[a.file]) - (pos[b.file] === undefined ? 1e6 : pos[b.file]) || a.file.localeCompare(b.file); });
+        if (window.EditorRefresh) window.EditorRefresh();
+      }
+      document.dispatchEvent(new CustomEvent("fm1panel-send", { detail: { packed: true } }));
+    } catch (err) { say2((err && err.message) || String(err), "err"); }
+    packBusy = false;
+  }, true);
+  // J20d-3a (wip1073): the PURPLE 'SEND PRESET TO FM1' while a pack is open: ONLY the file of the HIGHLIGHTED preset joins the 'to send' list (alone, no 'NN_', a file already in the list is skipped).
+  // J20d-3b (wip1074): then the old send goes on (event 'fm1panel-send' with detail.packed): connect, first free place, confirm dialog. A demo pack (no file) only says so. Pack closed = nothing happens.
+  document.addEventListener("fm1panel-sendpreset", async function (e) {
+    if (!S.open) return;      // no stopImmediatePropagation: nothing else listens to this event, and j20a counts it
+    var P = S.packs[S.pack], k = S.sel, f = P.files && P.files[k];
+    if (!f) { say2("This is a demo pack: there are no preset files in it to send.", "ask"); return; }
+    if (packBusy || !window.EditorItems) return;
+    packBusy = true;
+    try {
+      var nm = f.split("/").pop().replace(/^\d+[_ ]/, "");
+      var only = EditorItems.get().length === 1 && EditorItems.get()[0].file === nm;
+      if (!only) {      // J20d-3b: the single send sends ONLY this preset: the list becomes this one preset (others, e.g. from the blue button, are taken out)
+        var r = await fetch("../packs/" + f);
+        if (!r.ok) throw new Error("Could not load " + P.presets[k] + " from the pack " + P.title + ".");
+        var file = new File([new Uint8Array(await r.arrayBuffer())], nm, { type: "application/octet-stream" });
+        EditorItems.clear();
+        await EditorItems.load([file]);
+        if (window.EditorRefresh) window.EditorRefresh();
+      }
+      document.dispatchEvent(new CustomEvent("fm1panel-send", { detail: { packed: true } }));      // = the old send: connect when needed, plan (first free place), confirm dialog; nothing is written before the dialog's Send
+    } catch (err) { say2((err && err.message) || String(err), "err"); }
+    packBusy = false;
+  }, true);
+  window.FM1Panel.packBusy = function () { return packBusy; };
+  // J17b2 (wip1080): PLAYING the highlighted preset through the door of the kit player (window.KitPlayer.playBuffer / stop, J17b1). NO button yet (J17c1).
+  // FM1Panel.playHighlighted() -> Promise true / false: demo pack or preset without file = the status says so; the file ../packs/<file> is fetched once (kept in playCache),
+  // handed to the door as 'pack:<file>' (the door stops a playing kit or pack preset first). A missing file / a player that cannot start = the status says so, false.
+  // FM1Panel.stopPlaying() = stops ONLY a pack preset (a playing kit is left alone) -> true when it stopped one. FM1Panel.nowPlaying() = the file playing or null.
+  var playCache = {}, playBusy = false;
+  window.FM1Panel.playHighlighted = async function () {
+    if (!S.open) return false;
+    var P = S.packs[S.pack], k = S.sel, f = P.files && P.files[k];
+    if (!f) { say2("This is a demo pack: there are no preset files in it to play.", "ask"); return false; }
+    if (playBusy || !window.KitPlayer || !KitPlayer.playBuffer) return false;
+    playBusy = true;
+    try {
+      if (!playCache[f]) {
+        var r = await fetch("../packs/" + f);
+        if (!r.ok) throw new Error("Could not load " + P.presets[k] + " from the pack " + P.title + ".");
+        playCache[f] = await r.arrayBuffer();
+      }
+      var ok = await KitPlayer.playBuffer("pack:" + f, playCache[f]);      // wip1141: the WHOLE file = the preset + its second spot 'TEX2' (the ARP notes), like the FM-1 loads a place
+      if (!ok) {                                                           // an older kit_web.wasm (4096-byte buffer) refuses a file with the second spot: play the preset part alone, without the notes
+        var u8 = new Uint8Array(playCache[f]), mn = u8.length > 5 ? u8[4] | u8[5] << 8 : 0;
+        if (mn >= 40 && mn < u8.length && u8[mn] === 0x54 && u8[mn + 1] === 0x45 && u8[mn + 2] === 0x58 && u8[mn + 3] === 0x32) ok = await KitPlayer.playBuffer("pack:" + f, playCache[f].slice(0, mn));
+      }
+      if (!ok) say2("Could not start the player.", "err");
+      playBusy = false; return !!ok;
+    } catch (err) { say2((err && err.message) || String(err), "err"); playBusy = false; return false; }
+  };
+  window.FM1Panel.nowPlaying = function () { var s = window.KitPlayer && KitPlayer.state && KitPlayer.state(); return s && s.playing && /^pack:/.test(s.kit || "") ? s.kit.slice(5) : null; };
+  window.FM1Panel.stopPlaying = function () { return window.FM1Panel.nowPlaying() ? KitPlayer.stop() : false; };
+  // wip1132: PASTED presets use the SAME player as a pack: a pack 'YOUR PRESETS' (the list of the editor, last in the pack list) opens on the FM-1 screen, the big green PLAY plays the highlighted one
+  // (its bytes are put in playCache under 'paste/<file>', so playHighlighted needs no change); the blue button says SEND TO FM1 (the normal send of the list).
+  window.FM1Panel.showYours = function (its) {
+    if (!its || !its.length) return false;
+    S.packs = S.packs.filter(function (p) { return !p.yours; });
+    var files = [], names = [];
+    its.forEach(function (it) {
+      var u = new Uint8Array(it.blob.length + (it.ext ? it.ext.length : 0)); u.set(it.blob); if (it.ext) u.set(it.ext, it.blob.length);
+      var key = "paste/" + it.file; playCache[key] = u.buffer; files.push(key); names.push(String(it.name || it.file));
+    });
+    S.packs.push({ id: "__yours", title: "YOUR PRESETS", color: "#2b7de9", presets: names, files: files, yours: true });
+    if (FM1Panel.stopPlaying) FM1Panel.stopPlaying();
+    S.pack = S.packs.length - 1; S.sel = 0; S.top = 0; if (!S.open) show(true); paint(); syncPlay();
+    var st = document.getElementById("stage"); if (st && st.scrollIntoView) st.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+    return true;
+  };
+  window.FM1Panel.clearYours = function () {
+    if (!S.packs.some(function (p) { return p.yours; })) return;
+    var was = S.packs[S.pack] && S.packs[S.pack].yours;
+    S.packs = S.packs.filter(function (p) { return !p.yours; });
+    S.pack = Math.min(S.pack, S.packs.length - 1); S.sel = 0; S.top = 0;
+    if (was && S.open) show(false); else if (S.open) paint();
+    if (FM1Panel.setYoursMode) FM1Panel.setYoursMode(false);
+  };
+  function buildCatalogue(list) {      // wip1105: all packs of ../packs/index.json as cards (cover, title, number of presets, pack colour), in the index order
+    var sec = document.getElementById("catalogue"), grid = document.getElementById("catgrid"); if (!sec || !grid || !list || !list.length) return;
+    grid.textContent = "";
+    list.forEach(function (p) {
+      if (!p || !p.id || !p.title || !p.presets || !p.presets.length) return;
+      var c = document.createElement("button"); c.type = "button"; c.className = "card"; c.setAttribute("data-pack", p.id);
+      var im = document.createElement("img"); im.className = "cv"; im.alt = ""; if (p.cover) im.src = "../packs/" + p.cover; if (p.color) im.style.background = p.color; c.appendChild(im);
+      var t = document.createElement("p"); t.className = "ct"; t.textContent = p.title; c.appendChild(t);
+      var n = document.createElement("span"); n.className = "cn"; n.textContent = p.presets.length + (p.presets.length === 1 ? " preset" : " presets"); c.appendChild(n);
+      var bar = document.createElement("div"); bar.className = "cb"; if (p.color) bar.style.background = p.color; c.appendChild(bar);
+      c.addEventListener("click", function () {
+        if (!FM1Panel.openPack(p.id)) return;
+        var stage = document.getElementById("stage"); if (stage && stage.scrollIntoView) stage.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+      grid.appendChild(c);
+    });
+    if (grid.children.length) sec.hidden = false;
+  }
+  if (window.fetch && location.protocol !== "file:") fetch("../packs/index.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) { FM1Panel.setPacks(j && j.packs); buildCatalogue(j && j.packs); })
+    .catch(function () { /* no packs on this site: the demo packs stay */ });
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var box = document.getElementById("statusBox"), st = document.getElementById("status");
+  function say(txt, cls) { st.textContent = txt; box.className = cls || ""; }
+  if (typeof PB === "undefined" || typeof Link === "undefined") { say("The shared code (fm1tools.js) did not load. Reload the page.", "err"); return; }
+  if (!navigator.requestMIDIAccess) { say("This browser cannot talk to the FM-1. Open the page in Chrome or Edge.", "ask"); return; }
+  say("Ready. Press Connect your FM-1, or drop presets on the screen.");
+})();
+</script>
+<script>
+// J4b (wip1039) + J4c (wip1040): drop, Choose files / Choose a folder, paste (Ctrl+V), and the list. Several files or a .zip at once: .mtpreset, .tnp (classic and enhanced), .zip.
+// It only READS the files (PB.presetFiles in ../emu/fm1tools.js). NOTHING is sent to the FM-1 here (J5, J6). Paste: a Patternarium text (MicroTonicPresetV3...) or copied files; folders: dropped or chosen, searched inside.
+(function () {
+  "use strict";
+  if (typeof PB === "undefined" || !window.FM1Panel) return;
+  var items = [], skipped = [], busy = false, drag = 0;
+  var list = document.getElementById("list"), clearBtn = document.getElementById("clear"), pick = document.getElementById("pick");
+  var box = document.getElementById("statusBox"), st = document.getElementById("status");
+  function say(txt, cls) { st.textContent = txt; box.className = cls || ""; }
+  function add(tag, cls, txt, parent) { var n = document.createElement(tag); if (cls) n.className = cls; n.textContent = txt; if (parent) parent.appendChild(n); return n; }
+  function render() {
+    if (window.EditorPlan) EditorPlan.update();       // J6a: where each preset would land (needs the FM-1 connected); also paints the lights
+    list.textContent = ""; list.hidden = !items.length && !skipped.length;
+    items.forEach(function (it) {
+      var r = add("div", "row", "", list);
+      add("span", "nm", it.name, r);
+      add("span", "tag" + (it.ext ? " enh" : ""), it.ext ? "enhanced" : "classic", r);
+      var pt = window.EditorPlan ? EditorPlan.text(it) : null;
+      add("span", "more" + (pt ? " " + pt.cls : ""), pt ? pt.txt : it.number ? "place " + it.number : "first empty place", r);
+      if (pt && pt.note) add("span", "more", pt.note, r);
+      if (pt && pt.again) { var ag = add("button", "again", "Send it again anyway", r); ag.type = "button"; ag.addEventListener("click", function () { it.again = true; render(); }); }
+      if (it.notes && it.notes.length) add("span", "more", it.notes.join("; "), r);
+      add("span", "more", it.file, r);
+    });
+    skipped.forEach(function (m) { add("div", "skip", "Skipped: " + m, list); });
+    var pl = window.EditorPlan && EditorPlan.current;
+    if (pl && items.length && !pl.send.length) add("div", "allhave", "Everything in the list is already on the FM-1. Nothing to send.", list);
+    clearBtn.disabled = !items.length && !skipped.length;
+    hint();
+  }
+  function hint() {
+    FM1Panel.setHint(items.length ? items.length + " preset" + (items.length === 1 ? "" : "s") + " ready" : window.EditorState && window.EditorState.connected ? "Connected: drop presets" : "Drop presets here");
+  }
+  window.EditorHint = hint;
+  window.EditorRefresh = render;
+  var WANT = /\.(tnp|mtpreset|zip)$/i;
+  async function load(files, fromFolder, yours) {
+    var ignored = 0;
+    if (fromFolder) {                               // a folder holds all sorts of files: only presets and zips are looked at, the rest is just counted
+      files = files.filter(function (f) { var ok = f && f.name && f.name[0] !== "." && WANT.test(f.name); if (!ok && f && f.name && f.name[0] !== ".") ignored++; return ok; });
+    }
+    if (busy) return;
+    if (!files.length) { if (fromFolder) say("No presets in that folder." + (ignored ? " " + ignored + " other file" + (ignored === 1 ? "" : "s") + " ignored." : ""), "ask"); return; }
+    busy = true; say("Reading " + files.length + " file" + (files.length === 1 ? "" : "s") + ".");
+    var before = items.length, fresh = 0;
+    try {
+      for (var i = 0; i < files.length; i++) {
+        var r = await PB.presetFiles(files[i].name, new Uint8Array(await files[i].arrayBuffer()));
+        fresh += r.items.length; items.push.apply(items, r.items); skipped.push.apply(skipped, r.skipped);
+      }
+      if (items.length > 30) { skipped.push((items.length - 30) + " more preset" + (items.length - 30 === 1 ? "" : "s") + " than the 30 places"); items.length = 30; }
+      items.sort(function (a, b) { return (a.number || 99) - (b.number || 99) || a.file.localeCompare(b.file); });
+      say((items.length ? items.length + " preset" + (items.length === 1 ? "" : "s") + " ready." + (window.EditorState && window.EditorState.connected ? " The coloured lines on the keys show where they would go. Press Send to the FM-1 to check and send them." : " Connect your FM-1 to send them.") : "No presets found in that.") + (ignored ? " " + ignored + " other file" + (ignored === 1 ? "" : "s") + " in the folder ignored." : ""), items.length ? "" : "ask");
+    } catch (e) { say((e && e.message) || String(e), "err"); }
+    busy = false; render();
+    if (!before && items.length) FM1Panel.setState("loaded");
+    if (yours && items.length && FM1Panel.showYours) FM1Panel.showYours(items);      // wip1132: pasted = the pack player with the pasted presets
+  }
+  function clear() { items = []; skipped = []; render(); FM1Panel.setState("idle"); if (FM1Panel.clearYours) FM1Panel.clearYours(); say("Cleared. Drop presets on the screen."); }
+  clearBtn.addEventListener("click", clear);
+  pick.addEventListener("change", function () { var f = Array.prototype.slice.call(pick.files); pick.value = ""; load(f); });
+  function hasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, "Files") >= 0; }
+  // the whole page takes the drop (a drop outside would make the browser open the file); the frame of the screen lights up while dragging
+  document.addEventListener("dragenter", function (e) { if (!hasFiles(e)) return; e.preventDefault(); if (++drag === 1) FM1Panel.setDrag(true); });
+  document.addEventListener("dragover", function (e) { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+  document.addEventListener("dragleave", function (e) { if (!hasFiles(e)) return; if (--drag <= 0) { drag = 0; FM1Panel.setDrag(false); } });
+  var FILE_CAP = 500, DEPTH_CAP = 6;
+  async function walk(entry, out, depth) {          // a dropped folder: every file inside (readEntries gives the list in batches)
+    if (out.length >= FILE_CAP || depth > DEPTH_CAP) return;
+    if (entry.isFile) { var f = await new Promise(function (res) { entry.file(res, function () { res(null); }); }); if (f) out.push(f); return; }
+    if (!entry.isDirectory) return;
+    var rd = entry.createReader();
+    for (;;) {
+      var batch = await new Promise(function (res) { rd.readEntries(res, function () { res([]); }); });
+      if (!batch.length) break;
+      for (var i = 0; i < batch.length; i++) await walk(batch[i], out, depth + 1);
+    }
+  }
+  document.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); drag = 0; FM1Panel.setDrag(false);
+    var dt = e.dataTransfer, ents = [];                // the entries must be taken NOW: after the first await the drop data is gone
+    if (dt.items) for (var i = 0; i < dt.items.length; i++) { var it = dt.items[i]; if (it.kind === "file" && it.webkitGetAsEntry) { var en = it.webkitGetAsEntry(); if (en) ents.push(en); } }
+    var plain = Array.prototype.slice.call(dt.files);
+    if (!ents.some(function (en) { return en.isDirectory; })) { load(plain); return; }
+    (async function () {
+      var out = [];
+      for (var k = 0; k < ents.length; k++) await walk(ents[k], out, 0);
+      load(out, true);
+    })();
+  });
+  document.getElementById("pickdir").addEventListener("change", function () { var el = document.getElementById("pickdir"), f = Array.prototype.slice.call(el.files); el.value = ""; load(f, true); });
+  // paste anywhere (Ctrl+V / Cmd+V): the text Patternarium's Copy button gives (it is the same text as a .mtpreset file), or files copied in a file manager.
+  // Typing in a field is left alone.
+  // wip1124: the browser's own right-click menu has no Paste on a page without a text field, so: (1) a Paste button in the bar, (2) our own small
+  // menu 'Paste' on a right-click / long-press anywhere on the FM-1 panel (and the list under it). Both read the clipboard (Chrome asks once).
+  function takeText(t) {
+    t = t || "";
+    if (/^\uFEFF?\s*MicroTonicPresetV3/i.test(t)) { load([new File([t.trim()], "pasted.mtpreset", { type: "text/plain" })], false, true); return true; }
+    if (t.trim()) say("That text is not a Microtonic or Patternarium preset. Copy a preset in Patternarium, then paste here.", "ask");
+    else say("Nothing to paste. Copy a preset in Patternarium first (its Copy button), then paste here.", "ask");
+    return false;
+  }
+  document.addEventListener("paste", function (e) {
+    var tg = e.target;
+    if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+    var cd = e.clipboardData; if (!cd) return;
+    if (cd.files && cd.files.length) { e.preventDefault(); load(Array.prototype.slice.call(cd.files)); return; }
+    var t = cd.getData("text") || "";
+    if (t.trim()) { e.preventDefault(); takeText(t); }
+  });
+  function pasteNow() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { say("This browser does not let the page read the clipboard. Press Ctrl+V (Cmd+V) instead.", "ask"); return; }
+    navigator.clipboard.readText().then(takeText, function () { say("The browser did not allow reading the clipboard. Allow it for this page, or press Ctrl+V (Cmd+V).", "ask"); });
+  }
+  var pbtn = document.getElementById("pastebtn"); if (pbtn) pbtn.addEventListener("click", pasteNow);
+  var cm = document.createElement("div"); cm.id = "pastemenu"; cm.hidden = true; cm.setAttribute("role", "menu");
+  cm.innerHTML = '<button type="button" role="menuitem">Paste</button>';
+  document.body.appendChild(cm);
+  function hideMenu() { cm.hidden = true; }
+  cm.firstChild.addEventListener("click", function () { hideMenu(); pasteNow(); });
+  document.addEventListener("contextmenu", function (e) {
+    var tg = e.target;
+    if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;       // a field keeps the browser's own menu
+    if (!tg.closest || !tg.closest("#stage, #list, #legend")) return;
+    e.preventDefault();
+    cm.hidden = false;
+    var w = cm.offsetWidth, h = cm.offsetHeight;
+    cm.style.left = Math.max(4, Math.min(e.clientX, innerWidth - w - 4)) + "px"; cm.style.top = Math.max(4, Math.min(e.clientY, innerHeight - h - 4)) + "px";
+    cm.firstChild.focus();
+  });
+  document.addEventListener("click", function (e) { if (!cm.hidden && !cm.contains(e.target)) hideMenu(); }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !cm.hidden) { hideMenu(); e.stopPropagation(); } }, true);
+  window.addEventListener("blur", hideMenu); window.addEventListener("scroll", hideMenu, true);
+  window.EditorItems = { get: function () { return items; }, clear: clear, load: load };       // for the next jobs (J6 sends these)
+})();
+</script>
+<script>
+// J5 (wip1041): 'Connect your FM-1': Web MIDI with SysEx (Chrome / Edge), PB.find (../emu/fm1tools.js) finds the FM-1 running FM1 Tonic,
+// PB.presetFilled reads the 30 places, and the 30 blue lights show which ones are used. NOTHING is written to the FM-1 here (J6 does).
+// The link stays open while the page is open (Disconnect closes it) so J6 can send; EditorFM1.link / .filled are for J6.
+(function () {
+  "use strict";
+  if (typeof PB === "undefined" || typeof Link === "undefined" || !window.FM1Panel) return;
+  window.EditorState = { connected: false };
+  var btn = document.getElementById("connect"), off = document.getElementById("disconnect");
+  var box = document.getElementById("statusBox"), st = document.getElementById("status");
+  function say(txt, cls) { st.textContent = txt; box.className = cls || ""; }
+  if (!navigator.requestMIDIAccess) { btn.disabled = true; btn.title = "This browser cannot talk to the FM-1. Open the page in Chrome or Edge."; return; }
+  var dev = null, access = null, busy = false, userOff = false, plugTimer = null;      // J18b: userOff = he pressed Disconnect (no reconnect by itself until he presses Connect)
+  window.EditorFM1 = { get link() { return dev && dev.link; }, get name() { return dev && dev.name; }, filled: null };
+  function hint() { if (window.EditorHint) window.EditorHint(); }
+  function gone(lost) {
+    if (dev) { try { dev.link.close(); } catch (_) { /* already closed */ } }
+    dev = null; EditorFM1.filled = null; EditorState.connected = false; FM1Panel.setConnected(false);      // J15b: the LED goes red (Disconnect, a lost cable)
+    FM1Panel.setPlaces(null); document.getElementById("demonote").hidden = true; btn.textContent = "Connect your FM-1"; off.hidden = true; hint(); if (window.EditorRefresh) window.EditorRefresh();
+    say(lost ? "The FM-1 was disconnected. Plug it in and press Connect." : "Disconnected.", lost ? "ask" : "");
+  }
+  async function connect(auto) {
+    if (auto !== true) userOff = false;      // a press on Connect (or Read again) always wins; auto = true comes from the permission check or a plugged cable
+    if (busy) return;
+    busy = true; btn.disabled = true; off.disabled = true;
+    try {
+      if (!dev) {
+        if (!access) {
+          try { access = await navigator.requestMIDIAccess({ sysex: true }); }
+          catch (_) { throw new Error("MIDI with SysEx was not allowed. Allow MIDI in the site settings (the address bar), then try again."); }
+          access.onstatechange = function (ev) {
+            if (dev && dev.link.lost) { gone(true); return; }
+            // J18b: a MIDI port appeared and we are not connected (cable plugged after the page was open): try once, after 700 ms so the input AND the output are both there
+            if (!dev && !busy && !userOff && ev && ev.port && ev.port.state === "connected") { clearTimeout(plugTimer); plugTimer = setTimeout(function () { if (!dev && !busy && !userOff) connect(true); }, 700); }
+          };
+        }
+        say("Looking for FM1 Tonic on the FM-1.");
+        dev = await PB.find(access, function (i, o) { return new Link(i, o); });
+      } else if (dev.link.lost) { gone(true); return; }
+      say("Reading the 30 places.");
+      var f = await PB.presetFilled(dev.link), used = [], n = 0;
+      for (var k = 1; k <= 30; k++) { var u = f.main.has(PB.slotOf(k)) || (k <= 2 && !!f.places); used.push(u);   /* only places 1 and 2 hold a DEMO preset until one is written over it; 3-8 are ordinary empty places (firmware wip655, NDEMO 2) */ if (u) n++; }
+      say("Reading the names on the FM-1.");
+      try { f.names = await PB.presetNames(dev.link, f); } catch (e) { if (dev.link.lost) throw e; f.names = {}; }      // J10: only used to spot a preset that is there already; never stops the connection
+      EditorFM1.filled = f; EditorState.connected = true; FM1Panel.setConnected(true);      // J15b: the LED goes green
+      FM1Panel.setPlaces(used); document.getElementById("demonote").hidden = !f.places; btn.textContent = "Read the places again"; off.hidden = false; hint(); if (window.EditorRefresh) window.EditorRefresh();
+      say("FM-1 connected: " + n + " of 30 places used, " + (30 - n) + " empty." + (f.places ? "" : " This firmware cannot show places 1 to 8: they are shown as empty."));
+    } catch (e) {
+      if (dev && dev.link.lost) gone(true);
+      else if (auto === true && !dev) say("No FM-1 found yet. Plug it in (running FM1 Tonic): the page connects by itself.", "ask");      // J18b: automatic try, nothing found = a calm line, not a red error
+      else { if (dev && !EditorState.connected) { try { dev.link.close(); } catch (_) { /* closed */ } dev = null; } say((e && e.message) || String(e), "err"); }
+    } finally { busy = false; btn.disabled = false; off.disabled = false; }      // finally: the early return after a lost link must free the buttons too
+  }
+  EditorFM1.reread = connect;                 // J6b1: the sending reads the places again with it
+  btn.addEventListener("click", connect);
+  // J18a (wip1064): AUTO-CONNECT. When the browser already gave this site the MIDI (SysEx) permission, connect by itself at load, no press on Connect.
+  // 'prompt' (never asked) or 'denied' or no Permissions API: nothing happens, the Connect button stays the way in.
+  try {
+    if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "midi", sysex: true }).then(function (r) { if (r && r.state === "granted") connect(true); }, function () { /* not supported: the button does it */ });
+  } catch (_) { /* the button does it */ }
+  off.addEventListener("click", function () { if (!busy) { userOff = true; gone(false); } });
+  window.addEventListener("pagehide", function () { if (dev) { try { dev.link.close(); } catch (_) { /* closed */ } } });
+})();
+</script>
+<script>
+// J6a (wip1042): THE PLAN of the upload: which preset goes to which place of the FM-1, the preview colours on the 30 lights, and the CONFIRM dialog.
+// J6b1 (wip1043): the dialog's Send now writes (see doSend). Needs the FM-1 connected (J5) for the used / empty places.
+// A preset with a number (01_name.tnp, or a number inside) asks for that place; the others take the first empty places (1 first, then 2 ... 30).
+// A numbered preset whose place is already in use on the FM-1 is NEVER replaced without a choice: mode "move" (default) puts it in an empty place instead, "replace" overwrites.
+(function () {
+  "use strict";
+  if (typeof PB === "undefined" || !window.FM1Panel || !window.EditorItems) return;
+  var mode = "move", cur = null;
+  var sendBtn = document.getElementById("send"), legend = document.getElementById("legend"), dlg = document.getElementById("confirm"), body = document.getElementById("cf-body");
+  function usedAt(f, n) { return f.main.has(PB.slotOf(n)) || (n <= 2 && !!f.places); }   // places 1-2 = the demo presets until written over: in use; 3-8 are empty unless something is written there
+  function usable(f, n) { return n >= 9 || !!f.places; }          // an older firmware has no places 1 to 8
+  // items: [{name, number, ...}], f: what PB.presetFilled gave, md: "move" | "replace" -> {rows: [{it, place, kind: new | replace | none, note, inUse}], replaced, none, asked}
+  function make(items, f, md) {
+    var rows = items.map(function (it) { return { it: it, place: 0, kind: "", note: "", inUse: false }; }), claimed = {};
+    rows.forEach(function (r) {      // J10 (wip1053): the same name and size as a preset in a used place = already on the FM-1: not sent again, unless "Send it again anyway" was pressed
+      if (r.it.again || r.it.chosen || !f.names || !r.it.blob) return;      // J19c-2: a place chosen by a key press is sent even when the same preset is already somewhere
+      for (var q = 1; q <= 30; q++) { var nm = f.names[q]; if (nm && usedAt(f, q) && nm.name === r.it.name && nm.size === r.it.blob.length) { r.kind = "have"; r.place = q; return; } }
+    });
+    rows.slice().sort(function (a, b) { return (b.it.chosen ? 1 : 0) - (a.it.chosen ? 1 : 0); }).forEach(function (r) {      // J19c-3: a place chosen with a key is claimed before the numbers the files ask for
+      if (r.kind === "have") return;
+      var n = r.it.number | 0; if (!(n >= 1 && n <= 30)) return;
+      if (!usable(f, n)) { r.note = "This firmware has no place " + n + " (places 1 to 8 need a newer FM1 Tonic)."; return; }
+      if (claimed[n]) { r.note = "Place " + n + " is already taken by " + claimed[n].it.name + " in this list."; return; }
+      r.inUse = usedAt(f, n);
+      if (r.inUse && md === "move" && !r.it.chosen) { claimed[n] = null; r.note = "Place " + n + " is in use on the FM-1."; return; }
+      claimed[n] = r; r.place = n; r.kind = r.inUse ? "replace" : "new";
+    });
+    rows.forEach(function (r) {
+      if (r.place || r.kind === "have") return;
+      for (var p = 1; p <= 30; p++) if (usable(f, p) && !usedAt(f, p) && !claimed[p]) { claimed[p] = r; r.place = p; r.kind = "new"; return; }
+      r.kind = "none";
+    });
+    return { rows: rows, have: rows.filter(function (r) { return r.kind === "have"; }), send: rows.filter(function (r) { return r.kind !== "have"; }), replaced: rows.filter(function (r) { return r.kind === "replace"; }), none: rows.filter(function (r) { return r.kind === "none"; }),
+             asked: rows.filter(function (r) { return !r.it.chosen && (r.inUse || (md === "move" && /in use/.test(r.note))); }).length };
+  }
+  function usedList(f) { var u = []; for (var k = 1; k <= 30; k++) u.push(usedAt(f, k)); return u; }
+  function update() {
+    var f = window.EditorFM1 && EditorFM1.filled, ok = !!f && window.EditorState && EditorState.connected, items = EditorItems.get();
+    if (!ok || !items.length) {
+      cur = null; sendBtn.disabled = true; legend.hidden = true;
+      if (ok) FM1Panel.setPlaces(usedList(f));
+      return null;
+    }
+    cur = make(items, f, mode);
+    var pv = []; for (var k = 0; k < 30; k++) pv.push(null);
+    cur.rows.forEach(function (r) { if (r.place && r.kind !== "have") pv[r.place - 1] = r.kind; });
+    FM1Panel.setPlaces(usedList(f), pv);
+    sendBtn.disabled = !!EditorState.sending || !cur.send.length; legend.hidden = false;
+    return cur;
+  }
+  function text(it) {
+    if (!cur) return null;
+    var r = cur.rows.filter(function (x) { return x.it === it; })[0]; if (!r) return null;
+    if (r.kind === "have") return { txt: "already on the FM-1, in place " + r.place + ". Not sent again.", cls: "pvhave", again: true };
+    if (r.kind === "none") return { txt: "no empty place", cls: "pvno", note: r.note };
+    return { txt: r.kind === "replace" ? "replaces place " + r.place : "goes to place " + r.place, cls: r.kind === "replace" ? "pvrep" : "pvnew", note: r.note };
+  }
+  window.EditorPlan = { update: update, text: text, make: make, get mode() { return mode; }, set mode(m) { mode = m === "replace" ? "replace" : "move"; }, get current() { return cur; } };
+
+  // the confirm dialog (LIST of the wording first: see the handoff)
+  function h(tag, cls, txt, parent) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; if (parent) parent.appendChild(n); return n; }
+  function drawDialog() {
+    body.textContent = "";
+    var n = cur.send.length;
+    h("h2", "", "Send " + (n === 1 ? "this preset" : "these " + n + " presets") + " to the FM-1?", body).id = "cf-title";
+    h("p", "small", "Nothing is written to your FM-1 until you press Send.", body);
+    if (cur.have.length) h("p", "small", cur.have.length + " preset" + (cur.have.length === 1 ? " is" : "s are") + " already on the FM-1 and will not be sent again.", body);
+    cur.send.slice().sort(function (a, b) { return (a.place || 99) - (b.place || 99); }).forEach(function (r) {
+      var row = h("div", "cfrow", "", body);
+      h("span", "pl", r.place ? "Place " + r.place : "No place", row);
+      h("span", "", r.it.name, row);
+      h("span", "small", r.it.file, row);
+      h("span", r.kind === "replace" ? "pvrep" : r.kind === "none" ? "pvno" : "pvnew", r.kind === "replace" ? "replaces what is there now (song and notes too)" : r.kind === "none" ? "no empty place left" : "empty place", row);
+    });
+    var inUse = cur.rows.filter(function (r) { return !r.it.chosen && (r.inUse || /in use/.test(r.note)); }).length;      // J19c-2: a chosen place (key) is not asked about
+    if (inUse) {
+      var fs = h("fieldset", "", "", body); h("legend", "", inUse + " preset" + (inUse === 1 ? " asks" : "s ask") + " for a place that is already in use on the FM-1:", fs);
+      [["move", "Put " + (inUse === 1 ? "it" : "them") + " in empty places instead. Nothing is replaced."], ["replace", "Replace what is in " + (inUse === 1 ? "that place" : "those places") + " (song and notes too)."]].forEach(function (o) {
+        var lb = h("label", "", "", fs), rd = document.createElement("input"); rd.type = "radio"; rd.name = "cfmode"; rd.value = o[0]; rd.checked = mode === o[0];
+        rd.addEventListener("change", function () { mode = o[0]; window.EditorRefresh(); drawDialog(); });
+        lb.appendChild(rd); lb.appendChild(document.createTextNode(" " + o[1]));
+      });
+    }
+    if (cur.none.length) {
+      var w = h("div", "warn", "", body);
+      h("p", "", "There is no empty place for " + cur.none.length + " preset" + (cur.none.length === 1 ? "" : "s") + ": " + cur.none.map(function (r) { return r.it.name; }).join(", ") + ". Back up your FM-1 and free some places first. Nothing is deleted without asking you.", w);
+      var a = h("a", "", "Open the backup page", w); a.href = "../emu/#pbk-go"; a.target = "_blank"; a.rel = "noopener";
+    }
+    var foot = h("div", "foot", "", body);
+    var c = h("button", "plain", "Cancel", foot); c.type = "button"; c.addEventListener("click", function () { dlg.close(); });
+    var s = h("button", "", "Send", foot); s.type = "button"; s.id = "cf-send"; s.disabled = cur.none.length > 0;
+    if (s.disabled) s.title = "Every preset needs a place first."; else s.addEventListener("click", doSend);
+    h("p", "small", "The FM-1 must be stopped (press STOP on the FM-1 if it is playing). Keep the USB cable plugged in until it says Sent.", body);
+  }
+  // J6b1 (wip1043): the SENDING. One place after the other with PB.restorePlace (the preset, then its second spot or the erase of the old one),
+  // a progress bar, stop at the first failure (what was written stays written), then the FM-1's places are read again and the lights follow.
+  var bar = document.getElementById("bar"), box = document.getElementById("statusBox"), st = document.getElementById("status");
+  function say(txt, cls) { st.textContent = txt; box.className = cls || ""; }
+  var LOCK = ["connect", "disconnect", "clear", "send", "pick", "pickdir"];
+  function lock(on) { LOCK.forEach(function (id) { var e = document.getElementById(id); if (e) e.disabled = on; }); }
+  async function doSend() {
+    var plan = cur, link = window.EditorFM1 && EditorFM1.link, f = window.EditorFM1 && EditorFM1.filled;
+    if (!plan || plan.none.length || !plan.send.length || EditorState.sending) return;
+    dlg.close();
+    if (!link || link.lost || !f) { say("The FM-1 is not connected. Press Connect your FM-1.", "ask"); return; }
+    var rows = plan.send.slice().sort(function (a, b) { return a.place - b.place; }), done = 0, fail = "";
+    EditorState.sending = true; lock(true); bar.hidden = false; bar.value = 0;
+    try {
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i]; bar.value = 0;
+        say("Sending place " + r.place + " (" + r.it.name + "): " + done + " of " + rows.length + " done.");
+        var rc = await PB.restorePlace(link, PB.slotOf(r.place), r.it, function (ev, pct) { if (ev === "progress") bar.value = pct; }, f.places);
+        if (rc) throw new Error("Place " + r.place + " (" + r.it.name + ") was not written: " + (PB.PUT_ERRORS[rc] || "error " + rc) + "." + (done ? " " + done + " place" + (done === 1 ? " was" : "s were") + " written before." : ""));
+        done++;
+      }
+    } catch (e) { fail = (e && e.message) || String(e); }
+    bar.hidden = true; EditorState.sending = false; lock(false);
+    var seen = false;
+    if (!link.lost) { try { var was = EditorFM1.filled; await EditorFM1.reread(); seen = !!EditorFM1.filled && EditorFM1.filled !== was; } catch (_) { /* the message below says what happened */ } }
+    window.EditorRefresh();
+    // J6b2 (wip1044): every place written must show up in the FM-1's list again (the preset, and its second spot as the item has or has not one)
+    var after = seen && EditorFM1.filled, miss = [];
+    if (!fail && after) miss = rows.filter(function (r) { var sl = PB.slotOf(r.place); return !after.main.has(sl) || (after.places && !!r.it.ext !== after.ext.has(sl)); });
+    if (fail) say(link.lost ? fail + " The FM-1 was disconnected." : fail, "err");
+    else if (miss.length) say("Sent, but place" + (miss.length === 1 ? " " : "s ") + miss.map(function (r) { return r.place; }).join(", ") + " did not show up right in the FM-1's list. Press Read the places again; if it is still wrong, send " + (miss.length === 1 ? "it" : "them") + " again.", "err");
+    else if (!after) say("Sent " + done + " preset" + (done === 1 ? "" : "s") + ", but the FM-1's places could not be read again to check them. Press Read the places again.", "ask");
+    else say("Sent " + done + " preset" + (done === 1 ? "" : "s") + " into place" + (done === 1 ? " " : "s ") + rows.map(function (r) { return r.place; }).join(", ") + ".");
+  }
+  sendBtn.addEventListener("click", function () {
+    if (!update()) return;
+    drawDialog();
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  });
+  // J19c-2 (wip1087) + J19c-3 (wip1088): a press on one of the 30 keys (event 'fm1panel-key' of J19c-1) CHOOSES A PLACE (FM-1 connected):
+  // - ONE preset in the list: the key sets its place (it.number = place, it.chosen = true; the file's own number is kept in it.fileNumber); another key moves the choice; the same key again takes it back.
+  // - SEVERAL presets: the presses give places in the ORDER OF THE PRESSES (1st press = 1st preset of the list without a choice, 2nd press = the next ...); a key that is already chosen takes ITS choice back.
+  // Green key if empty, amber if used (a chosen used place is replaced WITHOUT the 'move or replace' question). Nothing loaded / not connected / old firmware = the status line says what to do.
+  function unchoose(it) { it.number = it.fileNumber; delete it.fileNumber; it.chosen = false; }
+  document.addEventListener("fm1panel-key", function (e) {
+    var n = (e.detail && e.detail.place) | 0, items = EditorItems.get(), f = window.EditorFM1 && EditorFM1.filled;
+    if (EditorState.sending || dlg.open) return;
+    if (!EditorState.connected || !f) { say("Connect your FM-1 first (the blue SEND TO FM1 button does it). Then a key chooses the place."); return; }
+    if (!items.length) { say("Nothing to place yet. Drop or paste a preset first, then press the key of the place you want."); return; }
+    var holder = items.filter(function (x) { return x.chosen && (x.number | 0) === n; })[0];
+    if (holder) {
+      unchoose(holder); window.EditorRefresh();
+      say("Place " + n + " is not chosen any more for " + holder.name + ". " + (holder.number ? "The file asks for place " + holder.number + "." : "It takes the first empty place."));
+      return;
+    }
+    if (!usable(f, n)) { say("This firmware has no place " + n + " (places 1 to 8 need a newer FM1 Tonic)."); return; }
+    var it = items.length === 1 ? items[0] : items.filter(function (x) { return !x.chosen; })[0];
+    if (!it) { say("Every preset in the list has its place. Press a chosen key to take its choice back."); return; }
+    if (!it.chosen) it.fileNumber = it.number;
+    it.number = n; it.chosen = true; window.EditorRefresh();
+    var k = items.filter(function (x) { return x.chosen; }).length, left = items.length - k;
+    say("Place " + n + (usedAt(f, n) ? " is in use: " + it.name + " will REPLACE what is there now (amber key). " : " is empty: " + it.name + " goes there (green key). ") +
+        (left ? "Next key = place for " + items.filter(function (x) { return !x.chosen; })[0].name + " (" + left + " left)." : "Press the blue SEND TO FM1 button to go on, or a chosen key again to take its choice back."));
+  });
+  // J14b2 (wip1058): the big 'SEND TO YOUR FM1' button of the drawn panel (event 'fm1panel-send') = the same as pressing Connect (when not connected yet)
+  // and then Send to the FM-1: the same plan, the same confirm dialog, the same sending. Nothing is written before the dialog's Send.
+  document.addEventListener("fm1panel-send", async function () {
+    if (EditorState.sending || dlg.open) return;
+    if (!window.EditorFM1 || !EditorFM1.reread) { say("This browser cannot talk to the FM-1. Open the page in Chrome or Edge.", "err"); return; }
+    if (!EditorState.connected) await EditorFM1.reread();            // = Connect your FM-1 (the status line tells what went wrong, if anything)
+    if (!EditorState.connected) return;
+    if (!update()) return;
+    if (!cur.send.length) { say("Nothing to send: everything in the list is already on the FM-1."); return; }
+    sendBtn.click();
+  });
+})();
+</script>
+<script>
+// J7b (wip1046): the KIT BANK. ../kits/index.json (made by tools/kits_index.py, copied beside editor/ by tools/make_pages.py) lists the collections and kits;
+// one button per kit adds that kit's .tnp to the list (EditorItems.load), 'Add all' adds the whole collection. The plan, the lights, the confirm dialog and the sending do the rest.
+// No index (opened as a file, or no kits) = the section stays hidden.
+(function () {
+  "use strict";
+  if (typeof PB === "undefined" || !window.EditorItems) return;
+  var sec = document.getElementById("kits"), wrap = document.getElementById("kitlist"), box = document.getElementById("statusBox"), st = document.getElementById("status");
+  function say(txt, cls) { st.textContent = txt; box.className = cls || ""; }
+  function h(tag, cls, txt, parent) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; if (parent) parent.appendChild(n); return n; }
+  var busy = false;
+  async function grab(k) {
+    var r = await fetch("../kits/" + k.file);
+    if (!r.ok) throw new Error("Could not load the kit " + k.name + ".");
+    return new File([new Uint8Array(await r.arrayBuffer())], k.file.split("/").pop(), { type: "application/octet-stream" });
+  }
+  function have(k) { var f = k.file.split("/").pop(); return EditorItems.get().some(function (it) { return it.file === f; }); }
+  async function add(kits, label) {
+    if (busy) return;
+    busy = true; var added = 0, skip = 0;
+    try {
+      for (var i = 0; i < kits.length; i++) {
+        if (have(kits[i])) { skip++; continue; }
+        await EditorItems.load([await grab(kits[i])]); added++;
+      }
+      if (!added && skip) say((kits.length === 1 ? label + " is" : "These kits are") + " in the list already.", "ask");
+      else if (skip) say(added + " kit" + (added === 1 ? "" : "s") + " added; " + skip + " already in the list.");
+    } catch (e) { say((e && e.message) || String(e), "err"); }
+    busy = false;
+  }
+  // J8b2 (wip1049): PLAY / STOP on each kit. The small player (kit_web.wasm, made by web/emu/build.sh from web/editor/kit_web.c, 57 KB gzip) is fetched at the
+  // FIRST Play only; it runs in an AudioWorklet (the worklet's code is the string below, made into a Blob: the page stays one file). One kit plays at a time.
+  var WORKLET = "class KitPlayer extends AudioWorkletProcessor {" +
+    "constructor(){super();this.ex=null;this.on=false;this.tail=0;this.n=0;this.pk=0;this.port.onmessage=(e)=>this.msg(e.data);}" +
+    "async msg(m){try{" +
+      "if(m.type==='init'){const stub=new Proxy({},{get:()=>()=>0});const env=new Proxy({},{get:()=>()=>0});" +
+        "const r=await WebAssembly.instantiate(m.wasm,{wasi_snapshot_preview1:stub,env});this.ex=r.instance.exports;if(this.ex._initialize)this.ex._initialize();this.port.postMessage({type:'ready'});}" +
+      "else if(m.type==='play'&&this.ex){const b=new Uint8Array(m.tnp);new Uint8Array(this.ex.memory.buffer,this.ex.kit_buf(),b.length).set(b);" +
+        "if(this.ex.kit_load(b.length)<0){this.on=false;this.port.postMessage({type:'error'});return;}this.ex.kit_play();this.on=true;this.tail=0;this.port.postMessage({type:'started'});}" +
+      "else if(m.type==='stop'&&this.ex){this.ex.kit_stop();this.tail=88200;}" +
+    "}catch(err){this.on=false;this.port.postMessage({type:'error'});}}" +
+    "process(i,o){const ex=this.ex;if(!ex||(!this.on&&this.tail<=0))return true;const out=o[0],n=out[0].length;" +
+      "if(!ex.kit_render(n))return true;const L=new Float32Array(ex.memory.buffer,ex.kit_left(),n),R=new Float32Array(ex.memory.buffer,ex.kit_right(),n);" +
+      "out[0].set(L);if(out[1])out[1].set(R);for(let k=0;k<n;k++){const a=Math.abs(L[k]);if(a>this.pk)this.pk=a;}" +
+      "if(!ex.kit_playing()){this.on=false;this.tail-=n;}if(++this.n%8===0){this.port.postMessage({type:'pos',pat:ex.kit_pattern(),step:ex.kit_step(),peak:this.pk,playing:ex.kit_playing()});this.pk=0;}return true;}}" +
+    "registerProcessor('kit-player',KitPlayer);";
+  var ctxP = null, nodeP = null, playerP = null, nowK = null, state = { playing: false, kit: null, pat: -1, step: -1, peak: 0, blocks: 0 };
+  var plays = {}, lights = {};
+  function lightPattern(file, pat) { Object.keys(lights).forEach(function (f) { lights[f].forEach(function (d, i) { d.classList.toggle("on", f === file && i === pat); }); }); }   // J12: one light per pattern, the playing one lit
+  function markPlaying(file) {
+    state.playing = !!file; state.kit = file || null; if (!file) lightPattern(null, -1);
+    try { document.dispatchEvent(new Event("kitplayer-state")); } catch (e) {}      // J17c2: the pack's green blink follows the real sound (a kit taking over, an error)
+    Object.keys(plays).forEach(function (f) { var on = f === file; plays[f].classList.toggle("on", on); plays[f].textContent = on ? "Stop" : "Play"; });
+  }
+  function loadPlayer() {                                   // once: the audio context (in the click), the worklet, the wasm
+    if (playerP) return playerP;
+    playerP = (async function () {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      ctxP = new AC({ latencyHint: "interactive" });
+      if (ctxP.state === "suspended") await ctxP.resume();
+      var url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
+      await ctxP.audioWorklet.addModule(url);
+      var r = await fetch("../emu/kit_web.wasm");
+      if (!r.ok) throw new Error("no player");
+      var wasm = await r.arrayBuffer();
+      nodeP = new AudioWorkletNode(ctxP, "kit-player", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+      await new Promise(function (ok, bad) {
+        nodeP.port.onmessage = function (e) { if (e.data.type === "ready") ok(); else if (e.data.type === "error") bad(new Error("init")); };
+        nodeP.port.postMessage({ type: "init", wasm: wasm });
+      });
+      nodeP.connect(ctxP.destination);
+      nodeP.port.onmessage = function (e) {
+        var m = e.data;
+        if (m.type === "pos") { if (m.pat !== state.pat && nowK) lightPattern(nowK, m.pat); state.pat = m.pat; state.step = m.step; state.peak = Math.max(state.peak, m.peak); state.blocks++; }
+        else if (m.type === "error") { markPlaying(null); say("Could not start the player.", "err"); }
+      };
+    })();
+    playerP.catch(function () { playerP = null; });
+    return playerP;
+  }
+  var tnpCache = {};
+  async function playKit(k) {
+    if (nowK === k.file) {                                   // the kit that plays: Stop
+      nodeP.port.postMessage({ type: "stop" }); nowK = null; markPlaying(null); return;
+    }
+    var first = !playerP;
+    try {
+      if (first) say("Loading the player...");
+      if (ctxP && ctxP.state === "suspended") ctxP.resume();
+      await loadPlayer();
+      if (first && st.textContent === "Loading the player...") say("");
+      if (!tnpCache[k.file]) { var f = await grab(k); tnpCache[k.file] = await f.arrayBuffer(); }
+      nowK = k.file; state.pat = -1; state.step = -1; state.peak = 0; state.blocks = 0; lightPattern(k.file, -1);
+      markPlaying(k.file);
+      nodeP.port.postMessage({ type: "play", tnp: tnpCache[k.file].slice(0) });
+    } catch (e) {
+      nowK = null; markPlaying(null);
+      say(e && /Could not load the kit/.test(e.message) ? e.message : "Could not start the player.", "err");
+    }
+  }
+  window.KitPlayer = { state: function () { return { playing: state.playing, kit: state.kit, pattern: state.pat, step: state.step, peak: state.peak, blocks: state.blocks }; } };
+  // J17b1 (wip1079): the DOOR for the pack presets (the pack code lives outside this block): playBuffer(id, arrayBuffer) plays ONE .tnp, stop() stops it.
+  // ONE sound at a time: a kit that plays is stopped first (its button goes back to 'Play', its lights go out); a kit started later replaces the buffer (playKit
+  // does that by itself). id is a name like 'pack:<file>'; it is never a kit file, so no kit button says 'Stop' and no pattern light is lit for it.
+  async function playBuffer(id, ab) {
+    if (!(window.AudioContext || window.webkitAudioContext) || typeof AudioWorkletNode === "undefined" || !id || !ab || !ab.byteLength) return false;
+    try {
+      if (ctxP && ctxP.state === "suspended") ctxP.resume();
+      await loadPlayer();
+      if (nowK) nodeP.port.postMessage({ type: "stop" });
+      nowK = String(id); state.pat = -1; state.step = -1; state.peak = 0; state.blocks = 0; lightPattern(null, -1);
+      markPlaying(nowK);
+      nodeP.port.postMessage({ type: "play", tnp: ab.slice(0) });
+      return true;
+    } catch (e) { nowK = null; markPlaying(null); return false; }
+  }
+  function stopBuffer() { if (nodeP && nowK) { nodeP.port.postMessage({ type: "stop" }); nowK = null; markPlaying(null); return true; } return false; }
+  window.KitPlayer.playBuffer = playBuffer; window.KitPlayer.stop = stopBuffer;
+  var canPlay = !!(window.AudioContext || window.webkitAudioContext) && typeof AudioWorkletNode !== "undefined";
+  fetch("../kits/index.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (idx) {
+    if (!idx || !idx.collections || !idx.collections.length) return;
+    idx.collections.forEach(function (c) {
+      var hd = h("h3", "", c.name, wrap);
+      if (c.kits.length > 1) { var all = h("button", "", "Add all " + c.kits.length + " kits", hd); all.type = "button"; all.addEventListener("click", function () { add(c.kits, c.name); }); }
+      c.kits.forEach(function (k) {
+        var row = h("span", "kitrow", undefined, wrap);
+        var b = h("button", "kit", k.name, row); b.type = "button"; b.title = k.name + " · " + k.author + " · " + k.bpm + " bpm";
+        h("small", "", k.bpm + " bpm", b);
+        b.addEventListener("click", function () { add([k], k.name); });
+        if (canPlay) {
+          var pb = h("button", "kitplay", "Play", row); pb.type = "button"; pb.title = "Play " + k.name;
+          plays[k.file] = pb;
+          var lt = h("span", "kitlights", undefined, row); lights[k.file] = [];       // J12: the pattern lights (a, b, c ...) of this kit, lit while it plays
+          for (var pi = 0; pi < (k.patterns | 0); pi++) { var dot = h("i", "", undefined, lt); dot.title = "Pattern " + String.fromCharCode(97 + pi); lights[k.file].push(dot); }
+          lt.setAttribute("aria-hidden", "true");
+          pb.addEventListener("click", function () { playKit(k); });
+        }
+      });
+    });
+    if (window.SHOW_KITS) sec.hidden = false;      // wip1105: the classic kits are no longer shown down the page (window.SHOW_KITS = true brings the section back)
+  }).catch(function () { /* no kit bank here: the section stays hidden */ });
+})();
+</script>
+</body>
+</html>

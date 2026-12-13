@@ -1,0 +1,758 @@
+MicroTonicPresetV3: {
+	FillRate = 4
+	MastVol = 0
+	Name = "808ish (100)"
+	Pattern = a
+	StepRate = 1/16
+	Swing = 0
+	Tempo = 100
+	Mutes: { Off, Off, Off, Off, Off, Off, Off, Off }
+	DrumPatches: {
+		1: {
+			DistAmt = 6
+			EQFreq = 1000
+			EQGain = 0
+			Level = 10
+			Mix = 96
+			ModAmt = 12
+			ModMode = Decay
+			ModRate = 60
+			ModVel = 0
+			NEnvAtk = 0
+			NEnvDcy = 6
+			NEnvMod = Exp
+			NFilFrq = 1800
+			NFilMod = BP
+			NFilQ = 0.8
+			NStereo = Off
+			NVel = 18
+			Name = "BD ish"
+			OscAtk = 0
+			OscDcy = 900
+			OscFreq = 46
+			OscVel = 22
+			OscWave = Sine
+			Output = A
+			Pan = 0
+		}
+		2: {
+			DistAmt = 4
+			EQFreq = 1000
+			EQGain = 0
+			Level = 5.82
+			Mix = 40
+			ModAmt = 5
+			ModMode = Decay
+			ModRate = 20
+			ModVel = 0
+			NEnvAtk = 0
+			NEnvDcy = 190
+			NEnvMod = Exp
+			NFilFrq = 2200
+			NFilMod = HP
+			NFilQ = 0.6
+			NStereo = Off
+			NVel = 25
+			Name = "SD ish"
+			OscAtk = 0
+			OscDcy = 140
+			OscFreq = 190
+			OscVel = 22
+			OscWave = Triangle
+			Output = A
+			Pan = 0
+		}
+		3: {
+			DistAmt = 8
+			EQFreq = 1000
+			EQGain = 0
+			Level = 2.29
+			Mix = 0
+			ModAmt = 0
+			ModMode = Decay
+			ModRate = 100
+			ModVel = 0
+			NEnvAtk = 3
+			NEnvDcy = 320
+			NEnvMod = Exp
+			NFilFrq = 1100
+			NFilMod = BP
+			NFilQ = 1.2
+			NStereo = Off
+			NVel = 25
+			Name = "CP ish"
+			OscAtk = 0
+			OscDcy = 400
+			OscFreq = 200
+			OscVel = 0
+			OscWave = Sine
+			Output = A
+			Pan = 6
+		}
+		4: {
+			DistAmt = 4
+			EQFreq = 1000
+			EQGain = 0
+			Level = 0.41
+			Mix = 40
+			ModAmt = 24
+			ModMode = Noise
+			ModRate = 6500
+			ModVel = 0
+			NEnvAtk = 0
+			NEnvDcy = 34
+			NEnvMod = Exp
+			NFilFrq = 8500
+			NFilMod = HP
+			NFilQ = 0.8
+			NStereo = Off
+			NVel = 22
+			Name = "CH ish"
+			OscAtk = 0
+			OscDcy = 30
+			OscFreq = 3300
+			OscVel = 20
+			OscWave = Saw
+			Output = A
+			Pan = 24
+		}
+		5: {
+			DistAmt = 4
+			EQFreq = 1000
+			EQGain = 0
+			Level = -0.07
+			Mix = 35
+			ModAmt = 24
+			ModMode = Noise
+			ModRate = 6500
+			ModVel = 0
+			NEnvAtk = 0
+			NEnvDcy = 440
+			NEnvMod = Exp
+			NFilFrq = 7500
+			NFilMod = HP
+			NFilQ = 0.8
+			NStereo = Off
+			NVel = 22
+			Name = "OH ish"
+			OscAtk = 0
+			OscDcy = 420
+			OscFreq = 3300
+			OscVel = 20
+			OscWave = Saw
+			Output = A
+			Pan = -24
+		}
+		6: {
+			DistAmt = 2
+			EQFreq = 1000
+			EQGain = 0
+			Level = 7.22
+			Mix = 97
+			ModAmt = 9
+			ModMode = Decay
+			ModRate = 45
+			ModVel = 0
+			NEnvAtk = 0
+			NEnvDcy = 8
+			NEnvMod = Exp
+			NFilFrq = 1000
+			NFilMod = BP
+			NFilQ = 1
+			NStereo = Off
+			NVel = 18
+			Name = "LT ish"
+			OscAtk = 0
+			OscDcy = 520
+			OscFreq = 80
+			OscVel = 22
+			OscWave = Sine
+			Output = A
+			Pan = -18
+		}
+		7: {
+			DistAmt = 2
+			EQFreq = 1000
+			EQGain = 0
+			Level = 7.12
+			Mix = 97
+			ModAmt = 8
+			ModMode = Decay
+			ModRate = 40
+			ModVel = 0
+			NEnvAtk = 0
+			NEnvDcy = 8
+			NEnvMod = Exp
+			NFilFrq = 1300
+			NFilMod = BP
+			NFilQ = 1
+			NStereo = Off
+			NVel = 18
+			Name = "HT ish"
+			OscAtk = 0
+			OscDcy = 400
+			OscFreq = 130
+			OscVel = 22
+			OscWave = Sine
+			Output = A
+			Pan = 18
+		}
+		8: {
+			DistAmt = 0
+			EQFreq = 1000
+			EQGain = 0
+			Level = 6.33
+			Mix = 92
+			ModAmt = 2
+			ModMode = Decay
+			ModRate = 2
+			ModVel = 0
+			NEnvAtk = 0
+			NEnvDcy = 6
+			NEnvMod = Exp
+			NFilFrq = 3000
+			NFilMod = BP
+			NFilQ = 1.5
+			NStereo = Off
+			NVel = 20
+			Name = "RS ish"
+			OscAtk = 0
+			OscDcy = 45
+			OscFreq = 2400
+			OscVel = 22
+			OscWave = Sine
+			Output = A
+			Pan = 12
+		}
+	}
+	Patterns: {
+		a: {
+			Chained = true
+			Length = 16
+			1: {
+				Accents = #---------------
+				Fills = ----------------
+				Triggers = #-----#---#-----
+			}
+			2: {
+				Accents = --------#-------
+				Fills = ----------------
+				Triggers = --------#-------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = --------#-------
+			}
+			4: {
+				Accents = #---#---#---#---
+				Fills = ----------------
+				Triggers = #-#-#-#-#-#-#-#-
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ------------#---
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		b: {
+			Chained = true
+			Length = 16
+			1: {
+				Accents = #-------#-------
+				Fills = ----------------
+				Triggers = #-----#---#---#-
+			}
+			2: {
+				Accents = --------#-------
+				Fills = ----------------
+				Triggers = --------#-------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = --------#-----#-
+			}
+			4: {
+				Accents = #---#---#---#---
+				Fills = ----------------
+				Triggers = #-#-#-#-#-#-#-#-
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = --------------#-
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = --#-----#--#----
+			}
+		}
+		c: {
+			Chained = true
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = #-----#---------
+			}
+			2: {
+				Accents = --------#-------
+				Fills = ----------------
+				Triggers = --------#-------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = --------#-------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------#-----
+				Fills = ----------------
+				Triggers = ----------#-#---
+			}
+			7: {
+				Accents = ------------#---
+				Fills = ----------------
+				Triggers = ------------#-#-
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = --#-------#-----
+			}
+		}
+		d: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = #-----#---#-----
+			}
+			2: {
+				Accents = --------#-----##
+				Fills = ----------------
+				Triggers = --------#-#-#-##
+			}
+			3: {
+				Accents = --------#-------
+				Fills = ---------------#
+				Triggers = --------#-----#-
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = #-#-#-#-#-#-----
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = --------------#-
+			}
+			6: {
+				Accents = ----------#-----
+				Fills = ----------------
+				Triggers = ----------#-#---
+			}
+			7: {
+				Accents = ------------#---
+				Fills = ----------------
+				Triggers = ------------#-#-
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		e: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			2: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		f: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			2: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		g: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			2: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		h: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			2: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		i: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			2: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		j: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			2: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		k: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			2: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+		l: {
+			Chained = false
+			Length = 16
+			1: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			2: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			3: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			4: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			5: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			6: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			7: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+			8: {
+				Accents = ----------------
+				Fills = ----------------
+				Triggers = ----------------
+			}
+		}
+	}
+}

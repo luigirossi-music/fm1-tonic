@@ -141,14 +141,14 @@
   function link(text, href, cls) { var a = el("a", "fm1c-b " + (cls || ""), text); a.href = href; return a; }
   function clear() { if (bar) { bar.remove(); bar = null; } if (pop) { pop.remove(); pop = null; } }
   // where a button goes: on the emulator page (it has its own Install and Back up sections) the pop-up closes and the page scrolls to them;
-  // on the other pages it opens the Install / Back up page. The Install and Back up pages never run this check (see start()).
+  // on the other pages (the editor) it opens the emulator page at those sections. The Install and Back up pages never run this check (see start()).
   function dest(page, id, text, cls) {
     if (document.getElementById(id)) {
       var a = link(text, "#" + id, cls);
       a.addEventListener("click", function () { clear(); });
       return a;
     }
-    return link(text, root + page + "/", cls);
+    return link(text, root + "emu/#" + id, cls);      // wip1111: the Install and Back up pages are gone: the emulator page has both sections
   }
   function showBar(text, withButton, note) {
     css(); clear();
@@ -192,7 +192,7 @@
     } else if (r.kind === "other") {
       if (later()) { clear(); return; }
       // always the Install page (it asks for the tick box); never the emulator page's own Install section
-      showPop(T.stockTitle, T.otherText, [link(T.install, root + "install/", "fm1c-main"), btn(T.later, "", function () { setLater(); clear(); })], T.otherRed);
+      showPop(T.stockTitle, T.otherText, [link(T.install, root + "emu/", "fm1c-main"), btn(T.later, "", function () { setLater(); clear(); })], T.otherRed);
     } else if (r.kind === "newest") {
       if (auto) clear(); else showBar(T.newest(r.newest), false);
     } else if (!auto) showBar(T.none, false);

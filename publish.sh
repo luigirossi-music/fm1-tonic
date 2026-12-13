@@ -52,7 +52,7 @@ cd "$TDIR" || die "cannot enter $TDIR"
 REL="$(tr -d ' \r\n' < VERSION)"      # wip433: version 1.0 = no "-beta" any more
 PKG="build/fm1-tonic-$REL.fwsc"
 MARK="build/.site_built"
-if [ -f "$PKG" ] && [ -d build/pages/install ] && [ "$(cat "$MARK" 2>/dev/null)" = "$SIG" ]; then
+if [ -f "$PKG" ] && [ -d build/pages/emu ] && [ "$(cat "$MARK" 2>/dev/null)" = "$SIG" ]; then
     echo "Site already built for this zip (delete build/.site_built to force a rebuild)"
 else
     export EMSDK_QUIET=1
@@ -77,10 +77,10 @@ else
     run "Making the website" python3 tools/make_pages.py "$PKG" "$REL" build/pages
     echo "$SIG" > "$MARK"
 fi
-[ -d build/pages/install ] || die "no build/pages/install"
+[ -d build/pages/emu ] || die "no build/pages/emu"
 
 
-[ -d build/pages/install ] || die "no build/pages/install"
+[ -d build/pages/emu ] || die "no build/pages/emu"
 echo
 echo "== Built $REL. Now publishing."
 bash "$TDIR/github_publish.sh" "${MSG:-FM1 Tonic $REL}"

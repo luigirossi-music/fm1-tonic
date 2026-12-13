@@ -10,8 +10,9 @@ import { fileURLToPath } from "url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const html = fs.readFileSync(path.join(root, "web/emu/index.html"), "utf8");
-const m = /\/\/ --- backup protocol: begin[^\n]*\n([\s\S]*?)\/\/ --- backup protocol: end/.exec(html);
-if (!m) { console.log("FAIL no backup protocol markers in web/emu/index.html"); process.exit(1); }
+const tools = fs.readFileSync(path.join(root, "web/fm1tools.js"), "utf8");   // wip1034: PB + Link live here now
+const m = /\/\/ --- backup protocol: begin[^\n]*\n([\s\S]*?)\/\/ --- backup protocol: end/.exec(tools);
+if (!m) { console.log("FAIL no backup protocol markers in web/fm1tools.js"); process.exit(1); }
 const PB = new Function(`"use strict";\n${m[1]}\nreturn PB;`)();
 Object.assign(PB.DELAY, { poll: 5, idle: 100, ask: 100, first: 100, hs: 50 });
 
@@ -181,6 +182,17 @@ const fails_with = async (fn) => { try { await fn(); return null; } catch (e) { 
 {
   const e = await fails_with(() => PB.presets(new Dev({ cutAfterList: true }), () => {}));
   check(e && (e.code === "lost" || e.code === "stopped"), "a cable cut while receiving: a clear message");
+}
+
+{                                              // J10 (wip1053): presetNames = the name + size of each used place; an unreadable place is left out, the rest still read
+  const f = { main: new Set([0, 5, 7]), ext: new Set(), places: true };           // slot 7 is empty on the simulated FM-1: its read fails
+  const calls = [];
+  const names = await PB.presetNames(new Dev(), f, (n, t) => calls.push([n, t]));
+  check(Object.keys(names).join() === "9,14", "presetNames: places 9 and 14 read, the unreadable slot 7 (place 16) is left out");
+  check(names[9].name === "Marchiav" && names[9].size === 1960 && names[14].name === "A_B_ test" && names[14].size === 100, "... name and size as stored");
+  check(calls.length && calls[calls.length - 1][0] === 3 && calls[calls.length - 1][1] === 3, "... progress ends at 3 of 3");
+  const e = await fails_with(() => PB.presetNames(new Dev({ cutAfterList: true }), { main: new Set([0]), ext: new Set(), places: true }, () => {}));
+  console.log("     (cut cable during names: " + (e ? e.code : "no error, the place is simply left out") + ")");
 }
 
 // ---------------------------------------------------------------- put, erase, zip (step C2)

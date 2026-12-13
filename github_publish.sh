@@ -71,7 +71,7 @@ fi
 git push -u origin HEAD:main || die "git push failed (read the lines above; if it says authentication, run: gh auth login)"
 
 # 3. the website
-if [ -d "$SRC/build/pages/install" ]; then
+if [ -d "$SRC/build/pages/emu" ]; then
     say "3/4 Sending the website (gh-pages)"
     P="$(mktemp -d)"
     cp -a "$SRC/build/pages/." "$P/"

@@ -36,7 +36,7 @@ def card(c):
     subs = {"VOLUME": c.get("master", ("VOLUME", PLAIN)),
             "PAGE / STEP PAGE": c.get("select", ("-", GREY)),
             "2nd PAGE / VOICE": c.get("algo", ("-", GREY)),
-            "PRESET (40)": c.get("presets", ("PRESET (40)", PLAIN)),
+            "PRESET (30)": c.get("presets", ("PRESET (30)", PLAIN)),
             "NO / DOWN": c.get("octm", ("OCTAVE DOWN", PLAIN)),
             "YES / UP": c.get("octp", ("OCTAVE UP", PLAIN))}
     for i, k in enumerate(("K1", "K2", "K3", "K4")):

@@ -61,13 +61,6 @@ run storage sh -c "$CC -O2 -o $OUT/storage_test tests/storage_test.c && $OUT/sto
 # or the new, whole. Then tools/x0x_backup.py against a simulated X0X, on that image
 run backup sh -c "$CC -std=c99 -Wall -Wextra -Werror -Wno-unused-function -O2 -o $OUT/backup_test tests/backup_test.c && $OUT/backup_test $OUT/backup.x0b"
 run x0x-backup python3 tests/x0x_backup_test.py $OUT/backup.x0b
-# the web backup page (web/backup/index.html): the same bytes as x0x_backup.py's on that conversation, replayed;
-# then a simulated X0X: a backup and a restore byte for byte, STOP FIRST, HOME, a damaged or another firmware's file
-# not sent
-if command -v node >/dev/null 2>&1; then
-    run backup-page sh -c "python3 tests/x0x_backup_record.py $OUT/backup.x0b $OUT/backup_transcript.json && \
-        node tests/host/backup_page_test.mjs $OUT/backup_transcript.json"
-fi
 # the emulator page's preset backup (web/emu/index.html PB.presets) against a simulated FM-1 (cmds 0x44..0x47)
 if command -v node >/dev/null 2>&1; then
     run presets-page node tests/host/presets_page_test.mjs

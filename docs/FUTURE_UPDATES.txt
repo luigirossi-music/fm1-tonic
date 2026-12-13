@@ -6,7 +6,7 @@
 # To remove an item (done, or dropped) delete its line. To add one, add a line.
 # Keep the " | " (a space, a bar, a space) between the title and the text.
 
-Web editor for FM1 Tonic (in the making) | a pure editor in the browser: edit your sounds and patterns on a big screen, keep them in sound banks, and send them to the FM-1 and get them back with MIDI SysEx. More ideas are on the list; nothing is final yet.
+Web editor: new packs on the way | more preset packs are coming to the editor.
 Wi-Fi / Bluetooth (in research) | the team is exploring wireless connections. Nothing is confirmed yet.
 PO-32 data send via audio | send patterns and sounds to a Pocket Operator PO-32 by audio, the same way Microtonic does it.
 Second processor core (being studied) | the FM-1 has two processor cores and the sound engine of the FM1 Tonic uses only one of them. We are studying how to share the work between the two to give the machine more headroom: fewer risks of crackles on the heaviest patterns and room for more features. Nothing is confirmed yet.

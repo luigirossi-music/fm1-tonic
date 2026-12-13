@@ -1,0 +1,30 @@
+!!! ALWAYS NAME THE ZIP in every command (without a name the scripts take the HIGHEST wip number in your home folder).
+!!! Check the version first:  unzip -p ~/Desktop/fm1-tonic-wip1142.zip fm1-x0x-main/VERSION   (it must print 1.9.11)
+
+PUBLISH FM1 TONIC 1.9.11  (web editor + preset packs; 13 Dec 2026 or later)
+===========================================================================
+The files: fm1-tonic-wip1142.zip. Nothing is published yet.
+What is in it (docs/NEW.md): the web editor, preset packs (Ibiza Old School, Berlin Spots, Technostalgia), a tidier emulator page, minor bug fixes. All items are WEB.
+
+TRY FIRST (10 minutes, NOT done by Claude: only you have the FM-1 and the ears)
+1. bash ~/tonic_site.sh ~/Desktop/fm1-tonic-wip1142.zip   (it also builds the new kit_web.wasm; wait for "Install page is ready", Ctrl+C once)
+   Open /editor/ : PACKS > Technostalgia > PLAY each of the 4 presets. They must sound like on the FM-1 (the ARP notes are new in 1141).
+2. Plug in the FM-1, SEND TO FM1 the Technostalgia pack: the 4 presets must land on FREE places and nothing of yours is replaced
+   (the old doubt of 9 Dec: places 4 / 6 said, 1 / 2 written, was never explained). Play them on the FM-1: song-less, ARP notes as before.
+3. If the Ko-fi pop-up opens https://ko-fi.com/luigirossi : it is live.
+
+THE ONE DECISION (answer before step C)
+github_publish.sh makes a GitHub RELEASE v1.9.11 WITH a firmware file; the Firmware Hub takes the newest release as "the version", so every FM1 Tonic user would be offered an "update" to 1.9.11.
+Every 1.9.11 item is web, so if the firmware is the same as 1.9.10 that update changes nothing for them. Options:
+ (a) publish as a normal release anyway (simple, harmless, the hub shows 1.9.11);
+ (b) web only: bash ~/whatsnew_site.sh  after  bash ~/tonic_site.sh  (the live page / editor change, no new release; ask Claude to check the editor is carried by that script first).
+Claude has NOT compared the firmware with the 1.9.10 tree (not in this chat): if you did change firmware since wip1029, use (a).
+
+C. (a) bash ~/fm1-x0x-main/github_publish.sh "1.9.11"
+
+AFTER (1 to 3 minutes)
+- https://luigirossi-music.github.io/fm1-tonic/emu/ : "What's new in 1.9.11", the pop-up lists 7 items on top; Tools > Editor opens /editor/.
+- https://luigirossi-music.github.io/fm1-tonic/editor/ : packs, PLAY, SEND TO FM1.
+- Firmware Hub card: no change needed.
+
+NOT DONE, NOT NEEDED TO PUBLISH (in Future updates / handoff): votes on packs, song + knob moves + A/B slider in the editor player, the stale test editor_j20d3b (old Classics pack checks), card picture docs/card.png is not in the slim zip.

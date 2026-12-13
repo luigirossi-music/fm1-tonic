@@ -48,6 +48,43 @@ PAT909 = [
 ]
 ORDER = ["BD", "SD", "CP", "CH", "OH", "LT", "HT", "RS"]
 
+# ---------------------------------------------------------------- 808ish
+NAME808 = "808ish"; TEMPO808 = 100; SWING808 = 0; FILL808 = 4.0
+VOICES808 = [
+ # 1 BD: long sine boom, slow gentle drop, soft click
+ ("BD ish", V(OscWave="Sine", OscFreq=46, OscDcy=900, ModMode="Decay", ModRate=60, ModAmt=12, Mix=96, NFilMod="BP", NFilFrq=1800, NFilQ=0.8, NEnvDcy=6, DistAmt=6, OscVel=22, NVel=18), 0),
+ # 2 SD: two-tone body (triangle) + snappy noise
+ ("SD ish", V(OscWave="Triangle", OscFreq=190, OscDcy=140, ModMode="Decay", ModRate=20, ModAmt=5, Mix=40, NFilMod="HP", NFilFrq=2200, NFilQ=0.6, NEnvDcy=190, DistAmt=4, OscVel=22, NVel=25), 0),
+ # 3 CP: band-passed noise, soft attack, longer tail
+ ("CP ish", V(Mix=0, NFilMod="BP", NFilFrq=1100, NFilQ=1.2, NEnvMod="Exp", NEnvAtk=3, NEnvDcy=320, DistAmt=8, NVel=25), 6),
+ # 4 CH: metallic, thin and short
+ ("CH ish", V(OscWave="Saw", OscFreq=3300, OscDcy=30, ModMode="Noise", ModRate=6500, ModAmt=24, Mix=40, NFilMod="HP", NFilFrq=8500, NFilQ=0.8, NEnvDcy=34, DistAmt=4, OscVel=20, NVel=22), 24),
+ # 5 OH: the same, long
+ ("OH ish", V(OscWave="Saw", OscFreq=3300, OscDcy=420, ModMode="Noise", ModRate=6500, ModAmt=24, Mix=35, NFilMod="HP", NFilFrq=7500, NFilQ=0.8, NEnvDcy=440, DistAmt=4, OscVel=20, NVel=22), -24),
+ # 6 LT / 7 HT: round sine toms, softer drop than the 909ish ones
+ ("LT ish", V(OscWave="Sine", OscFreq=80, OscDcy=520, ModMode="Decay", ModRate=45, ModAmt=9, Mix=97, NFilMod="BP", NFilFrq=1000, NFilQ=1.0, NEnvDcy=8, DistAmt=2, OscVel=22, NVel=18), -18),
+ ("HT ish", V(OscWave="Sine", OscFreq=130, OscDcy=400, ModMode="Decay", ModRate=40, ModAmt=8, Mix=97, NFilMod="BP", NFilFrq=1300, NFilQ=1.0, NEnvDcy=8, DistAmt=2, OscVel=22, NVel=18), 18),
+ # 8 RS: clave-like: short high sine tone
+ ("RS ish", V(OscWave="Sine", OscFreq=2400, OscDcy=45, ModMode="Decay", ModRate=2, ModAmt=2, Mix=92, NFilMod="BP", NFilFrq=3000, NFilQ=1.5, NEnvDcy=6, DistAmt=0, OscVel=22, NVel=20), 12),
+]
+TARGET808 = [-5.5, -4.0, -6.0, -11.0, -10.0, -8.0, -8.0, -9.0]   # the kick is at its Level limit (+10 dB): the others sit 2 dB lower
+PAT808 = [
+ # a: the slow groove
+ dict(BD="#-----#---#-----", SD="--------#-------", CP="--------#-------", CH="#-#-#-#-#-#-#-#-", OH="------------#---", LT="----------------", HT="----------------", RS="----------------",
+      ac=dict(BD="#---------------", SD="--------#-------", CH="#---#---#---#---")),
+ # b: kick pick-up, clave off-beats
+ dict(BD="#-----#---#---#-", SD="--------#-------", CP="--------#-----#-", CH="#-#-#-#-#-#-#-#-", OH="--------------#-", LT="----------------", HT="----------------", RS="--#-----#--#----",
+      ac=dict(BD="#-------#-------", SD="--------#-------", CH="#---#---#---#---")),
+ # c: break: no hats, toms and clap
+ dict(BD="#-----#---------", SD="--------#-------", CP="--------#-------", CH="----------------", OH="----------------", LT="----------#-#---", HT="------------#-#-", RS="--#-------#-----",
+      ac=dict(SD="--------#-------", LT="----------#-----", HT="------------#---")),
+ # d: turn-around fill: tom run, clap ratchet on the last step
+ dict(BD="#-----#---#-----", SD="--------#-#-#-##", CP="--------#-----#-", CH="#-#-#-#-#-#-----", OH="--------------#-", LT="----------#-#---", HT="------------#-#-", RS="----------------",
+      ac=dict(SD="--------#-----##", CP="--------#-------", LT="----------#-----", HT="------------#---"), fill=dict(CP="---------------#")),
+]
+KITS = {NAME909: (VOICES909, TARGET909, PAT909, TEMPO, SWING, FILL),
+        NAME808: (VOICES808, TARGET808, PAT808, TEMPO808, SWING808, FILL808)}
+
 def fmt(v):
     return v if isinstance(v, str) else (str(int(v)) if float(v).is_integer() else repr(round(float(v), 6)))
 
@@ -106,15 +143,17 @@ def render_peaks(voices, tmp="/tmp/ish"):
 
 def main():
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-    voices = [(nm, dict(d), pan) for nm, d, pan in VOICES909]
+    name = sys.argv[1] if len(sys.argv) > 1 else NAME909
+    V0, TARGET, PAT, TEMPO_, SWING_, FILL_ = KITS[name]
+    voices = [(nm, dict(d), pan) for nm, d, pan in V0]
     for it in range(3):                                    # balance: Level (dB) so one normal hit peaks at TARGET909
         pk = render_peaks(voices)
         for i, (nm, d, pan) in enumerate(voices):
-            d["Level"] = round(max(-49.0, min(10.0, d["Level"] + TARGET909[i] - pk[i])), 2)
+            d["Level"] = round(max(-49.0, min(10.0, d["Level"] + TARGET[i] - pk[i])), 2)
     pk = render_peaks(voices)
-    print("peaks dBFS (target):", " ".join("%.1f(%.1f)" % (a, b) for a, b in zip(pk, TARGET909)))
+    print("peaks dBFS (target):", " ".join("%.1f(%.1f)" % (a, b) for a, b in zip(pk, TARGET)))
     print("levels dB:", [v[1]["Level"] for v in voices])
     os.makedirs("ish", exist_ok=True)
-    open("ish/%s (%d).mtpreset" % (NAME909, TEMPO), "w", newline="").write(mt_text(NAME909, TEMPO, SWING, FILL, voices, PAT909))
-    open("ish/%s.tnp" % NAME909, "wb").write(tnp_bytes(NAME909, TEMPO, SWING, FILL, voices, PAT909))
+    open("ish/%s (%d).mtpreset" % (name, TEMPO_), "w", newline="").write(mt_text(name, TEMPO_, SWING_, FILL_, voices, PAT))
+    open("ish/%s.tnp" % name, "wb").write(tnp_bytes(name, TEMPO_, SWING_, FILL_, voices, PAT))
 main()

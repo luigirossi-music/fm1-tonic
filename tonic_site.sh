@@ -1,9 +1,9 @@
 #!/bin/bash
 # tonic_site.sh: unpack the newest FM1 Tonic zip (found anywhere in your home folder), build the firmware (release style), make the
-# local website (installer, back up, break loops, emulator, manual) and open its Install page. ONE command:
+# local website (emulator with the installer, editor) and open the emulator page. ONE command:
 #     bash ~/tonic_site.sh             (the highest fm1-*wip<number>.zip found anywhere in your home folder)
 #     bash ~/tonic_site.sh file.zip    (a zip you name)
-# Then press Install on the page (Chrome or Edge, the FM-1 plugged in). Stop the site with Ctrl+C in this terminal.
+# Then press Install on the emulator page (Chrome or Edge, the FM-1 plugged in). Stop the site with Ctrl+C in this terminal.
 # It shares the unpack folder and stamp with tonic.sh, so the two never wipe each other's work. The site runs on
 # port 8001 (tonic.sh uses 8000), so both can be on at once.
 set -u
@@ -53,7 +53,7 @@ cd "$TDIR" || die "cannot enter $TDIR"
 REL="$(tr -d ' \r\n' < VERSION)"      # wip433: version 1.0 = no "-beta" any more
 PKG="build/fm1-tonic-$REL.fwsc"
 MARK="build/.site_built"
-if [ -f "$PKG" ] && [ -d build/pages/install ] && [ "$(cat "$MARK" 2>/dev/null)" = "$SIG" ]; then
+if [ -f "$PKG" ] && [ -d build/pages/emu ] && [ "$(cat "$MARK" 2>/dev/null)" = "$SIG" ]; then
     echo "Site already built for this zip (delete build/.site_built to force a rebuild)"
 else
     export EMSDK_QUIET=1
@@ -78,14 +78,14 @@ else
     run "Making the website" python3 tools/make_pages.py "$PKG" "$REL" build/pages
     echo "$SIG" > "$MARK"
 fi
-[ -d build/pages/install ] || die "no build/pages/install"
+[ -d build/pages/emu ] || die "no build/pages/emu"
 
 # 5. serve it (first free port from 8001), no cache, and open the Install page
 while ss -ltn 2>/dev/null | grep -q ":$PORT "; do PORT=$((PORT + 1)); done
 cd build/pages || die "no build/pages"
-echo "Install page:  http://localhost:$PORT/install/    Back up:  http://localhost:$PORT/backup/"
+echo "Emulator (install, back up, restore):  http://localhost:$PORT/emu/    Editor: http://localhost:$PORT/editor/"
 echo "(Chrome or Edge, the FM-1 plugged in; Ctrl+C here to stop)"
-( sleep 1; xdg-open "http://localhost:$PORT/install/" >/dev/null 2>&1 || true ) &
+( sleep 1; xdg-open "http://localhost:$PORT/emu/" >/dev/null 2>&1 || true ) &
 trap 'rm -f "$PIDF"' EXIT
 python3 - "$PORT" "$PIDF" <<'PY'
 import http.server, mimetypes, os, socketserver, sys

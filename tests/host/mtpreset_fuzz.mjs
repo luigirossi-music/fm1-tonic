@@ -2,7 +2,7 @@
 // wip243: compares the page converter (PB.mtpresetToTnp) with a BUILT tools/tnp_pack on 300 random .mtpreset files (needs libpo32, see tools/tnp_pack.c).
 //   node tests/host/mtpreset_fuzz.mjs /path/to/tnp_pack      (run from the project folder; not part of run_tests.sh)
 import fs from "fs"; import { execFileSync } from "child_process";
-const html=fs.readFileSync("web/emu/index.html","utf8");
+const html=fs.readFileSync("web/fm1tools.js","utf8");
 const m=/\/\/ --- backup protocol: begin[^\n]*\n([\s\S]*?)\/\/ --- backup protocol: end/.exec(html);
 const PB=new Function(`"use strict";\n${m[1]}\nreturn PB;`)();
 let seed=12345; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
