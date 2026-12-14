@@ -45,5 +45,7 @@ wait 200
 # K3 back below LOOP: x16, no loop flag
 wait 300
 expect playing 0
+# wip1148: STOP puts the cursor back on bar 1: go to bar 2 again
+turn K1 1 100
 turn K3 -1 200
 expect songbar2.5 232

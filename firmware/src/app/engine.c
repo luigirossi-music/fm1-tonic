@@ -94,7 +94,7 @@ static float mix_pl[NPARTS] = {1, 1, 1}, mix_pr[NPARTS] = {1, 1, 1};
  * type:4 | a:8 | b:8 | c:12 */
 enum { C_PARAM_T0 = 0, C_DRUM = 8, C_BRK, C_NOP, C_TNLO, C_TNHI, C_TNNOTE, C_TNCHOKE, C_TNSC };   /* wip859: the type is 4 bits (0..15): C_NOP (10, unused since the breaks went) is the 'all voices off' command */   /* C_TNNOTE (wip251): a = voice, b = semitones + 64, c = velocity x 4095; C_TNCHOKE (wip328): a = the choke group's mask */
 /* a 16-bit Tonic value needs 16 bits, a command has 12: C_TNLO carries the low 12 (kept aside), C_TNHI the top 4 and applies */
-#define CQ 1024u
+#define CQ 896u                        /* wip1155: was 1024 (-512 B of RAM; the biggest flood, 8 voices x 21 knobs x 2 commands = 336 + extras, still fits) */
 static uint32_t cq[CQ];
 static volatile uint32_t cq_w, cq_r;
 
@@ -358,8 +358,20 @@ void engine_sound_reconcile(sound_t *s)
                 s->tn16[v][i] = tonic_pot_to_val(i, s->v[T_909][v][i]);
 }
 
+/* wip1151: what a Tonic knob PLAYS when no p-lock / motion holds it (the A / B blend at full precision, as the UI pushed it): the motion base.
+ * A lane that lets go of a step (or stops) puts THIS back, not the shown sound's 8-bit pot (that was the p-lock 'stays at the locked value' bug). */
+static volatile uint16_t tn_base16[TN_VOICES][TN_NPARAMS];
+static volatile uint32_t tn_base_ok[TN_VOICES];     /* wip1155: one bit per knob (was a byte each: 168 B -> 32 B, the RAM was 468 B over) */
+static void tn_base_put(int v, int i, uint16_t val)
+{
+    if (v >= 0 && v < TN_VOICES && i >= 0 && i < TN_NPARAMS) {
+        tn_base16[v][i] = val;
+        tn_base_ok[v] |= 1u << i;
+    }
+}
 void engine_tonic_set16(int v, int i, uint16_t val)
 {
+    tn_base_put(v, i, val);
     cq_put(C_TNLO, (uint32_t)v, (uint32_t)i, val & 0xFFFu);
     cq_put(C_TNHI, (uint32_t)v, (uint32_t)i, (uint32_t)(val >> 12));
 }
@@ -371,6 +383,7 @@ void engine_apply_sound(const sound_t *s)
         for (i = 0; i < TN_NPARAMS; i++) {
             uint16_t w = tonic_val_to_pot(i, s->tn16[v][i]) == s->v[T_909][v][i] ? s->tn16[v][i]
                                                                                   : tonic_pot_to_val(i, s->v[T_909][v][i]);
+            tn_base_put(v, i, w);
             cq_put(C_TNLO, (uint32_t)v, (uint32_t)i, w & 0xFFFu);
             cq_put(C_TNHI, (uint32_t)v, (uint32_t)i, (uint32_t)(w >> 12));
         }
@@ -432,6 +445,7 @@ static int prob_skip(int part, int v)                 /* ISR: 1 = this hit does 
 static int8_t tn_note_semis;                          /* wip251: the pitch offset the next s_drum hit plays at (0 = the voice's own) */
 #ifdef X0X_HOST
 uint32_t eng_hit_n[8];
+uint16_t eng_tn_live(int v, int i) { return tn.p[v][i]; }   /* wip1151 (host tests): the value the voice plays now (after the queue is drained) */
 #endif
 static void s_drum(void *x, int kit, int v, float vel);
 static const pattern_t *eng_note_pat;                 /* wip253 (ARP step 3): the patterns the notes below belong to (not the bench's) */
@@ -523,6 +537,8 @@ static int mot_base(void *x, int t, int v, int i)
     (void)x;
     if (t >= NTARGETS)
         return 100;                                   /* T_PROB: always */
+    if (t == T_909 && v >= 0 && v < TN_VOICES && i >= 0 && i < TN_NPARAMS && ((tn_base_ok[v] >> i) & 1u))
+        return tonic_val_to_pot(i, tn_base16[v][i]);  /* wip1151: the blend that plays, not the shown sound's pot */
     return mot_base_snd ? mot_base_snd->v[t][v][i] : 0;
 }
 static void mot_apply(void *x, int t, int v, int i, int val)
@@ -531,7 +547,9 @@ static void mot_apply(void *x, int t, int v, int i, int val)
     if (t == T_PROB) {
         if ((v >> 4) < NPARTS && (v & 15) < NDRUM)
             prob[v >> 4][v & 15] = (uint8_t)val;
-    } else if (t < NTARGETS)
+    } else if (t == T_909 && v >= 0 && v < TN_VOICES && i >= 0 && i < TN_NPARAMS && ((tn_base_ok[v] >> i) & 1u) && val == tonic_val_to_pot(i, tn_base16[v][i]))
+        tonic_set(&tn, v, i, tn_base16[v][i]);        /* wip1151: back to the base = the exact 16-bit value, not a pot's rounding */
+    else if (t < NTARGETS)
         apply_param(t, v, i, val);
 }
 

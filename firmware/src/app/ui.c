@@ -3397,6 +3397,14 @@ static void set_view(int v)
     build_pages();
 }
 
+/* wip1151: put a knob back to what it PLAYS without any lock (a Tonic voice knob: the A / B blend at full precision; the rest: the knob's own value) */
+static void base_push(pref_t r)
+{
+    if (r.kind == R_ENG && r.a == T_909 && r.c < TN_NPARAMS)
+        mo_push(r.b, r.c);
+    else
+        engine_set(r.a, r.b, r.c, proj.sound.v[r.a][r.b][r.c]);
+}
 /* a sound knob turned: record its lane (REC, playing), or let the knob win over the lane for a pass */
 static void motion_touch(pref_t r)
 {
@@ -3407,7 +3415,7 @@ static void motion_touch(pref_t r)
     k = motion_find(proj.arr.lane, seq.ppat[part], part, r.a, r.b, r.c);
     if (ui.rec) {
         if (k < 0 && (k = motion_alloc(proj.arr.lane, seq.ppat[part], part, r.a, r.b, r.c)) < 0) {
-            warn(k == -2 ? "MAX 3 PER TRACK" : "MOTION FULL", 0);
+            if (k == -2) warn("3 OF 3 USED: ", "MAX 3 AUTOMATIONS OR PARAMETER LOCKS PER TRACK"); else warn("MOTION FULL", 0);
             return;
         }
         engine_motion_rec(k);
@@ -3429,7 +3437,7 @@ static void motion_forget(pref_t r)
         return;
     }
     motion_clear(proj.arr.lane, k);
-    engine_set(r.a, r.b, r.c, proj.sound.v[r.a][r.b][r.c]);
+    base_push(r);
     mark_dirty();
     say("MOTION CLEARED: ", pref_name(r));
 }
@@ -3510,17 +3518,18 @@ static void lock_turn(pref_t r, int e, int role)
         if (!any)
             motion_clear(proj.arr.lane, k);
         if (!seq.playing)
-            engine_set(r.a, r.b, r.c, proj.sound.v[r.a][r.b][r.c]);
+            base_push(r);
         mark_dirty();
         say("P-LOCK CLEARED: ", caps_of(pref_name(r)));
         return;
     }
     if (k < 0 && (k = motion_alloc(proj.arr.lane, seq.ppat[part], part, r.a, r.b, r.c)) < 0) {
-        warn(k == -2 ? "MAX 3 PER TRACK" : "MOTION FULL", 0);
+        if (k == -2) warn("3 OF 3 USED: ", "MAX 3 AUTOMATIONS OR PARAMETER LOCKS PER TRACK"); else warn("MOTION FULL", 0);
         return;
     }
     l = &proj.arr.lane[k];
-    cur = l->val[s] != MOT_NONE ? l->val[s] : proj.sound.v[r.a][r.b][r.c];
+    cur = l->val[s] != MOT_NONE ? l->val[s]
+        : r.a == T_909 && r.c < TN_NPARAMS ? tonic_val_to_pot(r.c, mo_blend(r.b, r.c)) : proj.sound.v[r.a][r.b][r.c];   /* wip1151: from what plays (the blend), as the knob shows */
     e = d->names || d->max < 24 ? (e > 0 ? 1 : -1) : accel(role, e, d->max);
     nv = cur + e;
     nv = nv < 0 ? 0 : nv > d->max ? d->max : nv;
@@ -3539,7 +3548,7 @@ static void lock_release(void)                        /* the held step let go: s
     for (i = 0; i < 4; i++) {
         pref_t r = pg.r[cur_page()][i];
         if (lockable(r))
-            engine_set(r.a, r.b, r.c, proj.sound.v[r.a][r.b][r.c]);
+            base_push(r);
     }
 }
 /* probability: SEQ or EDIT, a step held, SELECT sets its chance (5..100 %, a T_PROB lane: motion.h's
@@ -11886,6 +11895,33 @@ void ui_frame(void)
             mo_push_all();
             ui.dirty = 1;
         }
+    }
+    {                                                  /* wip1148: the SONG screen follows the song: playing = the highlighted bar is the bar that plays (it moves at every bar change);
+                                                        * stopped = the first bar (when the playing stops, and when the screen is opened while stopped) */
+        static uint8_t sf_play = 0, sf_view = 0;
+        static uint16_t sf_pos = 0xFFFFu;
+        uint8_t in_song = ui.view == V_SONG;
+        if (seq.playing && seq.song_on) {
+            uint16_t sp = seq.song_pos;
+            if (!sf_play || sp != sf_pos) {
+                sf_pos = sp;
+                if (sp <= song()->len && sp < NSONG && ui.song_sel != sp) {
+                    ui.song_sel = (uint8_t)sp;
+                    ui.dirty = 1;
+                }
+            }
+            sf_play = 1;
+        } else {
+            if (sf_play || (in_song && !sf_view)) {
+                if (ui.song_sel) {
+                    ui.song_sel = 0;
+                    ui.dirty = 1;
+                }
+            }
+            sf_play = 0;
+            sf_pos = 0xFFFFu;
+        }
+        sf_view = in_song;
     }
     if (ui.preset_pend && !seq.playing && !seq.req_stop) {   /* the preset chosen while playing: the sequencer has stopped, load it */
         int id = ui.preset_pend - 1;

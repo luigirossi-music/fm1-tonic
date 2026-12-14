@@ -2,9 +2,16 @@
 The newest version first. Install it with the [web installer](../install/); the
 [manual](../manual/) covers everything in detail.
 
+## FM1 Tonic 1.9.13 · 14 December 2026
+
+- DONE (firmware 1.9.13, wip1156) **Bug fixes.** Parameter locks now work properly.
+- DONE (firmware 1.9.13, wip1156) **Bug fixes.** Song Edit now follows the song during play.
+- DONE (firmware 1.9.13, wip1156) **Bug fixes.** Parameter locks and automation recording fixed.
+
 ## FM1 Tonic 1.9.12 · 13 December 2026
 
-- DONE (web) **Firmware Hub card.** The FM1 Tonic card shows its picture and has a link to the web editor.
+- DONE (web) **Paste from Patternarium.** Paste a preset from Patternarium into the FM1 Tonic editor and send it directly to your FM1 Tonic. It now works.
+- DONE (web) **Minor bug fixes.**
 
 ## FM1 Tonic 1.9.11 · 13 December 2026
 
@@ -14,7 +21,6 @@ The newest version first. Install it with the [web installer](../install/); the
 - DONE (web) **Added Pack: Berlin Spots**
 - DONE (web) **Added Pack: Technostalgia**
 - DONE (web) **A tidier emulator page:** new header menu, shorter instructions, Read more triangles.
-- DONE (web) **Minor bug fixes.**
 
 ## FM1 Tonic 1.9.10 · 8 December 2026
 

@@ -18,10 +18,10 @@ with sync_playwright() as p:
     pg.on("pageerror",lambda e: errs.append(str(e)))
     pg.goto(f"http://127.0.0.1:{port}/emu/index.html"); pg.wait_for_timeout(1200)
     names=pg.evaluate("[...document.querySelectorAll('.hbtns > *:not(.tsep)')].map(e=>e.textContent.trim())")
-    ck("menu order: Install & Backup, Tools, then What's new... unchanged", names[0]=="Install & Backup" and names[1].startswith("Tools") and names[2].startswith("What") and names[3]=="Future updates" and names[4].startswith("User manual") and names[5]=="Cheat sheet")
+    ck("menu order (wip1168): Install & Backup, Editor, Tools, then What's new...", names[0]=="Install & Backup" and names[1]=="Editor" and names[2].startswith("Tools") and names[3].startswith("What") and names[4]=="Future updates" and names[5].startswith("User manual") and names[6]=="Cheat sheet")
     ck("Tools menu closed at start", not pg.locator("#toolsmenu").is_visible())
     pg.locator("#toolsbtn").click(); pg.wait_for_timeout(200)
-    ck("Tools opens 4 entries", pg.locator("#toolsmenu a").count()==4 and pg.locator("#toolsmenu").is_visible())
+    ck("Tools opens 3 entries (Editor is in the header now)", pg.locator("#toolsmenu a").count()==3 and pg.locator("#toolsmenu").is_visible())
     pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
     ck("Esc closes, focus back on Tools", not pg.locator("#toolsmenu").is_visible() and pg.evaluate("document.activeElement.id")=="toolsbtn")
     for txt,anchor in (("Receive projects","recv-h"),("Restore projects","prs-h"),("Upload / export .mtpresets","xmt-h")):

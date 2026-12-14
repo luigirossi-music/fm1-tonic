@@ -1,0 +1,2 @@
+bash ~/tonic_site.sh ~/Desktop/fm1-tonic-wip1170.zip
+bash ~/fm1-x0x-main/github_publish.sh "1.9.13"

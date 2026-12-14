@@ -10,7 +10,9 @@ ed=open(ROOT+"/web/editor/index.html").read(); emu=open(ROOT+"/web/emu/index.htm
 ck("PACKS breath .9s per way", "animation: packbreath .9s ease-in-out infinite alternate" in ed)
 ck("display breath 1.6 s", ed.count("2 * Math.PI / 1.6")==2 and "2 * Math.PI / 4)" not in ed)
 m=re.search(r'<div id="toolsmenu"[^>]*>(.*?)</div>',emu,re.S); items=re.findall(r'<a[^>]*href="([^"]*)"[^>]*>([^<]*)</a>',m.group(1))
-ck("Tools menu: Editor first -> ../editor/", items[0]==("../editor/","Editor"), items)
+hb=re.search(r'<div class="hbtns">(.*?)<button type="button" class="upbtn tl" id="toolsbtn"',emu,re.S); hl=re.findall(r'<a[^>]*href="([^"]*)"[^>]*>([^<]*)</a>',hb.group(1))
+ck("header: Install & Backup first, Editor SECOND -> ../editor/, then Tools (wip1168)", hl[:2]==[("#flash-h","Install & Backup"),("../editor/","Editor")] or hl[:2]==[("#flash-h","Install &amp; Backup"),("../editor/","Editor")], hl)
+ck("Tools menu: Editor is no longer in it", not any(t=="Editor" for h,t in items), items)
 ck("Tools menu: no Back up my projects", not any("Back up" in t for h,t in items), items)
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={"width":1280,"height":900},device_scale_factor=2)

@@ -5,7 +5,7 @@
  *
  *   kit_buf()            where the page writes the .tnp bytes (KIT_BUF_SIZE bytes)
  *   kit_load(n)          n bytes in kit_buf(): 0 = ok, < 0 = not a TNP1 file (like project_preset_unpack: -1 / -2 / -3)
- *   kit_play()           from step 1 of pattern a through the kit's patterns a .. the last one that has a hit, in order, again and again (a demo loop:
+ *   kit_play()           from step 1 of pattern a through the kit's patterns a .. the last one that has a hit, in order (wip1157: each pattern 2 times, then the next), again and again (a demo loop:
  *                        the FM-1's own free-play chain would run on through the empty patterns up to h before it loops, and the chain flags are not used)
  *   kit_stop()           stop and let the voices fade
  *   kit_render(n)        n frames (1..KIT_MAX_RENDER) of stereo float into kit_left() / kit_right() (-1 .. 1), returns n
@@ -292,7 +292,24 @@ KIT_API void kit_play(void)
         return;
     seq_stop(&seq);
     flush();
-    seq_chain(&seq, 0, last_pat);                           /* a .. last, in a loop (one pattern only: it loops itself) */
+    if (last_pat > 0) {                                     /* wip1157: several patterns: each one plays 2 times, then the next; after the last, back to a */
+        int i;
+        memset(&song, 0, sizeof song);
+        song.len = (uint16_t)(last_pat + 1);
+        for (i = 0; i <= last_pat && i < NSONG; i++) {
+            song.bar[i].pat[TRK_DRUM] = (uint8_t)i;
+            song.bar[i].mute = (uint8_t)(1u << 5);          /* repeats - 1 = 1: the bar plays 2 times (SONG_REP) */
+        }
+        seq_chain(&seq, 0, 0);
+        seq.song_hold = 0;
+        seq.song_on = 1;
+        seq.song_start = 0;
+        seq.song_pos = 0;
+        seq.song_rep = 2;
+    } else {
+        seq.song_on = 0;
+        seq_chain(&seq, 0, last_pat);                       /* one pattern only: it loops itself */
+    }
     seq_cue(&seq, 0);                                       /* stopped: now */
     seq_start(&seq);
 }

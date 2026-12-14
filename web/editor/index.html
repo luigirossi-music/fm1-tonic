@@ -47,13 +47,14 @@
   h1 { font-size: 24px; font-weight: 600; margin: 0 0 16px; }
   p { margin: 0 0 16px; }
   .small { color: var(--dim); font-size: 13px; }
-  #stage { margin: 0 0 20px; }
+  #stage { margin: 0 0 -22px; }      /* wip1163: -22 = the empty shadow room under the panel is used, the packs come as close as possible */
   #fm1 { display: block; width: 100%; height: auto; }
   #fm1 text { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; user-select: none; }
-  #statusBox { border-left: 3px solid var(--rule); padding: 4px 0 4px 12px; margin: 0 0 20px; min-height: 2.2em; font-size: 15px; }
+  #statusBox { border-left: 3px solid var(--rule); padding: 4px 0 4px 12px; margin: 0 0 10px; min-height: 2.2em; font-size: 15px; }
   #statusBox.ask { border-left-color: var(--accent); }
   #statusBox.err { border-left-color: var(--bad); }
   #statusBox p { margin: 0; }
+  #statusBox:has(#status:empty) { min-height: 0; padding: 0; margin: 0; border: 0; }      /* wip1163: no message = no empty space */
   /* wip1140: the row of buttons under the panel is not shown any more (the panel does it: CONNECT FM1, SEND TO FM1, drop, Ctrl+V / right-click Paste); it stays in the page, out of sight, and appears while a keyboard user tabs into it */
   .bar.offrow:not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
   .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 16px; }
@@ -80,15 +81,15 @@
   #list .pvhave { color: var(--dim); }
   #list button.again { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 13px; color: var(--accent); text-decoration: underline; cursor: pointer; }
   #list .allhave { color: var(--dim); font-size: 13px; padding: 6px 0; }
-  #catalogue { margin: 0 0 32px; } #catalogue h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
-  #catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px; margin-top: 14px; }
+  #catalogue { margin: 0 0 32px; padding-top: 0; } #cathead { position: relative; font-size: 18px; font-weight: 600; margin: 0 0 6px; }      /* wip1163: the word Packs sits above the line */
+  #catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px; margin-top: 0; }
   #catgrid .card { display: block; text-align: left; background: var(--rule); color: var(--fg); border: 0; border-radius: 10px; padding: 12px; cursor: pointer; font: inherit; }
   #catgrid .card:hover, #catgrid .card:focus-visible { outline: 2px solid var(--accent); }
   #catgrid .cv { width: 100%; aspect-ratio: 1 / 1; border-radius: 6px; object-fit: cover; display: block; margin-bottom: 10px; background: #344955; }
   #catgrid .ct { font-size: 15px; font-weight: 600; margin: 0 0 2px; overflow-wrap: anywhere; } #catgrid .cn { font-size: 12px; opacity: .7; } #catgrid .cb { height: 4px; border-radius: 2px; margin-top: 10px; }
   #kits { margin: 0 0 24px; } #kits h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; } #kits h3 { font-size: 15px; font-weight: 600; margin: 14px 0 8px; display: flex; gap: 12px; align-items: center; }
   #kits .kitrow { display: inline-block; white-space: nowrap; margin: 0 8px 8px 0; } #kits .kitplay { margin-left: 2px; background: none; color: var(--fg); border: 1px solid var(--rule); padding: 5px 12px; min-width: 4.2em; } #kits .kitplay.on { background: var(--accent); color: var(--bg); border-color: var(--accent); } #kits .kitlights { display: inline-flex; gap: 5px; margin-left: 8px; vertical-align: middle; } #kits .kitlights i { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); display: block; } #kits .kitlights i.on { background: var(--accent); } #kits .kit small { opacity: .7; font-size: 12px; margin-left: 6px; }
-  #bar { display: block; width: 100%; height: 8px; margin: 0 0 12px; accent-color: var(--accent); }
+  #bar { display: block; width: 100%; height: 8px; margin: 0 0 8px; accent-color: var(--accent); }
   #legend { margin: -8px 0 20px; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: baseline; background: #4aa8ff; }
   .dot.fresh { background: var(--ok); }
@@ -120,12 +121,14 @@
   <div id="stage"><svg id="fm1" viewBox="60 100 1164 690" role="img" aria-label="An FM-1 seen from the front"></svg></div>
   <div class="bar offrow"><label class="pick">Choose files<input id="pick" type="file" multiple accept=".mtpreset,.tnp,.zip"></label><label class="pick">Choose a folder<input id="pickdir" type="file" webkitdirectory multiple></label><button id="pastebtn" type="button" class="pastebtn" title="Paste a preset copied in Patternarium (or press Ctrl+V)">Paste</button><button id="connect" type="button">Connect your FM-1</button><button id="disconnect" type="button" hidden>Disconnect</button><button id="send" type="button" disabled>Send to the FM-1</button><button id="clear" type="button" disabled>Clear</button></div>
   <!-- wip1140: the status line sits right under the panel (the button row is hidden) -->
+  <h2 id="cathead" hidden>Packs</h2>      <!-- wip1163: the word Packs sits above the line (the line is the progress bar) -->
   <progress id="bar" max="100" value="0" hidden></progress>
   <div id="statusBox" role="status" aria-live="polite"><p id="status">Checking the browser.</p></div>
+  <!-- wip1158: the packs sit closer to the panel: right under the status line (their cards are the original ones) -->
+  <section id="catalogue" hidden><div id="catgrid"></div></section>
   <div id="list" hidden></div>
   <p id="legend" class="small" hidden><span class="dot used"></span>in use on the FM-1 &nbsp; <span class="dot fresh"></span>a preset goes here (empty place) &nbsp; <span class="dot repl"></span>a preset replaces what is there</p>
   <p id="demonote" class="small" hidden>Places 1 and 2 hold the demo presets until you send something there. Places 3 to 30 are empty until you fill them.</p>
-  <section id="catalogue" hidden><h2>Packs</h2><p class="small">Press a pack to open it on the FM-1 screen above.</p><div id="catgrid"></div></section>
   <section id="kits" hidden><h2>Kits</h2><p class="small">Press a kit to add it to the list, then send it to your FM-1 like any preset.</p><div id="kitlist"></div></section>
   <dialog id="confirm" aria-labelledby="cf-title"><div id="cf-body"></div></dialog>
   <p class="small">FM1 Tonic is free software (GPL-3.0).
@@ -308,22 +311,12 @@
   var ledDot = el("circle", { cx: 0, cy: 139, r: 6.8, fill: "#ff3b30", stroke: "#8a1410", "stroke-width": 1.2 }, led);
   var ledGlint = el("circle", { cx: 0, cy: 136.8, r: 2.1, fill: "#fff", opacity: 0.6 }, led);
   var ledTxt = el("text", { x: 0, y: 144, "font-size": 14, "font-weight": 800, "letter-spacing": 0.5, "font-family": "system-ui, sans-serif", fill: "#9c1c14" }, led, "FM1 DISCONNECTED");
-  // wip1136: disconnected = a FLASHING pill CONNECT FM1 in the place of the red text (click / Enter / Space = the Connect your FM-1 button); connected = the green dot + FM1 CONNECTED, the pill is gone
-  var ledBtn = el("g", { id: "fm1-connectbtn", role: "button", tabindex: 0, "aria-label": "Connect your FM-1", "pointer-events": "all", style: "cursor:pointer" }, led);
-  el("rect", { x: 434, y: 125, width: 140, height: 27, rx: 13.5, fill: "#2b7de9", stroke: "#8cc8ff", "stroke-width": 2, style: "filter: drop-shadow(0 0 7px #3aa3ff)" }, ledBtn);
-  el("text", { x: 504, y: 144, "text-anchor": "middle", "font-size": 14, "font-weight": 800, "letter-spacing": 0.8, fill: "#fff", "font-family": "system-ui, sans-serif", "pointer-events": "none" }, ledBtn, "CONNECT FM1");
-  // wip1140: connected = the same pill in GREEN, steady (no glow, no flash), no LED; the dot / red text stay in the drawing but are never shown
-  var okBtn = el("g", { id: "fm1-connectedpill", "pointer-events": "none", display: "none" }, led);
-  el("rect", { x: 424, y: 125, width: 160, height: 27, rx: 13.5, fill: "#1f9d45", stroke: "#7fdc9b", "stroke-width": 2 }, okBtn);
-  el("text", { x: 504, y: 144, "text-anchor": "middle", "font-size": 14, "font-weight": 800, "letter-spacing": 0.8, fill: "#fff", "font-family": "system-ui, sans-serif" }, okBtn, "FM1 CONNECTED");
-  var cst = document.createElement("style"); cst.textContent = "@keyframes fm1connflash{0%,100%{opacity:1}50%{opacity:.3}}#fm1-connectbtn{animation:fm1connflash .9s ease-in-out infinite}#fm1-connectbtn:focus-visible{outline:2px solid #fff}@media (prefers-reduced-motion:reduce){#fm1-connectbtn{animation:none}}"; document.head.appendChild(cst);
+  // wip1160: the blue flashing CONNECT FM1 pill and the green pill are GONE (the packs / keys message make them useless): back to the red LED + 'FM1 DISCONNECTED' and the green LED + 'FM1 CONNECTED'
   function pressConnect() { var b = document.getElementById("connect"); if (b && !b.disabled) b.click(); }
-  ledBtn.addEventListener("click", pressConnect);
-  ledBtn.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pressConnect(); } });
+  // while disconnected, a click on the red text still presses the (hidden) Connect button: the way in when the browser has not given the MIDI permission yet
+  led.setAttribute("pointer-events", "all"); led.style.cursor = "pointer";
+  led.addEventListener("click", function () { if (led.getAttribute("data-connected") !== "1") pressConnect(); });
   function setConnected(on) {
-    ledBtn.setAttribute("display", on ? "none" : "");
-    [ledDot, ledHalo, ledGlint, ledTxt].forEach(function (n) { n.setAttribute("display", "none"); });
-    okBtn.setAttribute("display", on ? "" : "none");
     var col = on ? "#27c04f" : "#ff3b30", edge = on ? "#126b2a" : "#8a1410";
     ledTxt.textContent = on ? "FM1 CONNECTED" : "FM1 DISCONNECTED";
     ledDot.setAttribute("fill", col); ledDot.setAttribute("stroke", edge); ledHalo.setAttribute("fill", col); ledTxt.setAttribute("fill", on ? "#14702f" : "#9c1c14");
@@ -398,20 +391,20 @@
     coveredKeys.forEach(function (g) { g.setAttribute("display", packOn && !yoursMode ? "none" : "inline"); });      // purple = second, in the place of OCT- / OCT+
   }
   function showSend(on) { sendOn = on; refreshSend(); }
-  function showPackSend(on) { packOn = on; refreshSend(); }
+  function showPackSend(on) { packOn = on; refreshSend(); if (window.FM1Panel && window.FM1Panel.keyNoteRefresh) window.FM1Panel.keyNoteRefresh(); }
   coveredKeys.push(btn(152, 393, 80, 54, "OCT-", "white")); coveredKeys.push(btn(248, 393, 80, 54, "OCT+", false));
 
   // J19a (wip1061): the keyboard is now the 30 PLACES: the rubber plate with 2 rows of 15 keys (row 1 = places 1 to 15, row 2 = places 16 to 30), the place number at the bottom of each key.
   // The dark slot line of each key is what will light blue / green / amber like the lights of the screen (J19b); for now the keys are drawn unlit.
-  el("rect", { x: 128, y: 476, width: 1030, height: 252, rx: 36, fill: "#2b2c2f", stroke: "#151517", "stroke-width": 2 });
+  el("rect", { x: 128, y: 476, width: 1030, height: 252, rx: 36, fill: "#2b2c2f", stroke: "#151517", "stroke-width": 2 });      // wip1160: the plate keeps its ORIGINAL size (the FM-1 shape is not touched); PRESETS + the legend sit on top, the keys are a little shorter
   var keyLamps = [];
   function key(x, y, h, n) {
     var g = el("g", { "data-place": n });
     el("title", {}, g, "Place " + n);
     el("rect", { x: x - 28, y: y - h / 2 + 4, width: 56, height: h, rx: 28, fill: "#000", opacity: .35 }, g);
     el("rect", { x: x - 28, y: y - h / 2, width: 56, height: h, rx: 28, fill: "url(#g-key)", stroke: "#18181a", "stroke-width": 1.5 }, g);
-    var slot = el("rect", { x: x - 4.5, y: y - h / 2 + 15, width: 9, height: 44, rx: 4.5, fill: "#18181a", stroke: "#484a50", "stroke-width": 1 }, g);
-    var num = el("text", { x: x, y: y + h / 2 - 13, "text-anchor": "middle", "font-size": 17, "font-weight": 700, "font-family": "system-ui, sans-serif", fill: "#a3a7af", "pointer-events": "none" }, g, String(n));
+    var slot = el("rect", { x: x - 4.5, y: y - h / 2 + 12, width: 9, height: Math.round(h * 0.46), rx: 4.5, fill: "#18181a", stroke: "#484a50", "stroke-width": 1 }, g);
+    var num = el("text", { x: x, y: y + h / 2 - 11, "text-anchor": "middle", "font-size": 17, "font-weight": 700, "font-family": "system-ui, sans-serif", fill: "#a3a7af", "pointer-events": "none" }, g, String(n));
     keyLamps.push({ g: g, slot: slot, num: num });
     // J19c-1 (wip1085): the key is a button: click, Enter or Space = the event 'fm1panel-key' {place: n} (nothing listens yet: J19c-2 makes it choose the place of the loaded preset)
     g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.style.cursor = "pointer";
@@ -419,10 +412,33 @@
     g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.FM1Panel.pressKey(n); } });
   }
   window.FM1Panel.pressKey = function (n) { n = n | 0; if (n < 1 || n > 30) return false; document.dispatchEvent(new CustomEvent("fm1panel-key", { detail: { place: n } })); return true; };
-  for (var r = 0; r < 2; r++) for (var i = 0; i < 15; i++) key(186 + i * 65.3, r ? 640 : 530, 96, r * 15 + i + 1);
+  for (var r = 0; r < 2; r++) for (var i = 0; i < 15; i++) key(186 + i * 65.3, r ? 664 : 570, 80, r * 15 + i + 1);
   // like the emulator (a thin white rectangle round the keys with ONE label inside at the bottom): here the label says PRESETS
   el("rect", { x: 140, y: 480, width: 1006, height: 240, rx: 24, fill: "none", stroke: "#fff", "stroke-width": 1.6, opacity: .8, "pointer-events": "none" });
-  el("text", { id: "fm1-keylabel", x: 643, y: 709, "text-anchor": "middle", "font-size": 14, "font-weight": 700, "letter-spacing": 1.2, "font-family": "Arial, Helvetica, sans-serif", fill: "#fff", "pointer-events": "none" }, null, "PRESETS");
+  el("text", { id: "fm1-keylabel", x: 168, y: 509, "text-anchor": "start", "font-size": 22, "font-weight": 700, "letter-spacing": 1.6, "font-family": "Arial, Helvetica, sans-serif", fill: "#fff", "pointer-events": "none" }, null, "PRESETS");
+  // wip1158: the colour legend, on the same row as PRESETS (the colours of the lights of the 30 keys)
+  var legX = 330;
+  [["#4aa8ff", "BLUE", "IN USE"], ["#5bd68a", "GREEN", "GOES IN AN EMPTY PLACE"], ["#f0a043", "YELLOW", "REPLACES A PRESET"], ["#2a2d33", "OFF", "EMPTY PLACE"]].forEach(function (it) {
+    el("circle", { cx: legX + 7, cy: 502, r: 7, fill: it[0], stroke: it[0] === "#2a2d33" ? "#8a94a1" : it[0], "stroke-width": 1.4, "pointer-events": "none" });
+    var t = el("text", { x: legX + 20, y: 508, "text-anchor": "start", "font-size": 14, "font-weight": 700, "font-family": "Arial, Helvetica, sans-serif", fill: "#fff", "pointer-events": "none" }, null, "");
+    var b = el("tspan", {}, t, it[1] + " "); var m = el("tspan", { "font-weight": 400, fill: "#c9ccd2" }, t, it[2]);
+    legX += 20 + t.getComputedTextLength() + 22;
+  });
+
+  // wip1158: a MESSAGE INSIDE THE KEYS: big white text on a black plate over the 30 keys (FM1Panel.keyNote(lines) shows it, keyNote() / keyNote("") hides it); it does not catch clicks and stays out of the way of an open pack
+  var keyNoteG = el("g", { id: "fm1-keynote", display: "none", "pointer-events": "none" });
+  el("rect", { x: 128, y: 476, width: 1030, height: 252, rx: 36, fill: "#000" }, keyNoteG);
+  el("rect", { x: 140, y: 488, width: 1006, height: 228, rx: 24, fill: "none", stroke: "#fff", "stroke-width": 1.6, opacity: .8 }, keyNoteG);
+  var keyNoteLines = [];
+  for (var kn = 0; kn < 3; kn++) keyNoteLines.push(el("text", { x: 643, y: 560 + kn * 52, "text-anchor": "middle", "font-size": 40, "font-weight": 700, "font-family": "Arial, Helvetica, sans-serif", fill: "#fff" }, keyNoteG, ""));
+  var keyNoteOn = false;
+  window.FM1Panel.keyNote = function (lines) {
+    var a = !lines ? [] : Array.isArray(lines) ? lines : [String(lines)], i;
+    for (i = 0; i < keyNoteLines.length; i++) keyNoteLines[i].textContent = a[i] || "";
+    keyNoteOn = a.length > 0;
+    keyNoteG.setAttribute("display", keyNoteOn && !packOn ? "inline" : "none");
+  };
+  window.FM1Panel.keyNoteRefresh = function () { keyNoteG.setAttribute("display", keyNoteOn && !packOn ? "inline" : "none"); };
 })();
 </script>
 <script>
@@ -512,26 +528,29 @@
   function tri(g, cx, cy, dir) {      // wip1107: the blue arrow sign on a key: dir "u" "d" "l" "r"
     var d = { u: "M" + (cx - 13) + " " + (cy + 9) + " L" + cx + " " + (cy - 11) + " L" + (cx + 13) + " " + (cy + 9) + " Z", d: "M" + (cx - 13) + " " + (cy - 9) + " L" + cx + " " + (cy + 11) + " L" + (cx + 13) + " " + (cy - 9) + " Z",
              l: "M" + (cx + 9) + " " + (cy - 13) + " L" + (cx - 11) + " " + cy + " L" + (cx + 9) + " " + (cy + 13) + " Z", r: "M" + (cx - 9) + " " + (cy - 13) + " L" + (cx + 11) + " " + cy + " L" + (cx - 9) + " " + (cy + 13) + " Z" }[dir];
+    if (dir === "ll") d = "M" + cx + " " + (cy - 12) + " L" + (cx - 13) + " " + cy + " L" + cx + " " + (cy + 12) + " Z M" + (cx + 13) + " " + (cy - 12) + " L" + cx + " " + cy + " L" + (cx + 13) + " " + (cy + 12) + " Z";      // wip1162: rewind
+    if (dir === "rr") d = "M" + (cx - 13) + " " + (cy - 12) + " L" + cx + " " + cy + " L" + (cx - 13) + " " + (cy + 12) + " Z M" + cx + " " + (cy - 12) + " L" + (cx + 13) + " " + cy + " L" + cx + " " + (cy + 12) + " Z";      // wip1162: forward
     el("path", { d: d, fill: BLUE, style: "filter: drop-shadow(0 0 4px #3aa3ff)", "pointer-events": "none" }, g);
   }
   // wip1107: the player layout. PLAY on the LEFT (x 687..822, y 312..438); the 4 arrows on the RIGHT like the PC keyboard: UP on top, LEFT DOWN RIGHT under it (x 834..1036).
   // UP / DOWN = previous / next PACK, LEFT / RIGHT = previous / next PRESET.
-  var kUp = key("UP", 904, 312, 62, 56, "Previous pack (arrow up)"), kLeft = key("LEFT", 834, 382, 62, 56, "Previous preset (arrow left)");
-  var kDown = key("DOWN", 904, 382, 62, 56, "Next pack (arrow down)"), kRight = key("RIGHT", 974, 382, 62, 56, "Next preset (arrow right)");
-  [[kLeft, 865, "PREV"], [kRight, 1005, "NEXT"]].forEach(function (c) {      // wip1134: car-stereo labels over the preset arrows
+  // wip1162: PREV / NEXT are WIDE rectangles (80 x 56) with the rewind / forward double arrows; UP / DOWN 58 wide in the middle; PLAY a little narrower (107)
+  var kUp = key("UP", 892, 312, 58, 56, "Previous pack (arrow up)"), kLeft = key("LEFT", 806, 382, 80, 56, "Previous preset (arrow left)");
+  var kDown = key("DOWN", 892, 382, 58, 56, "Next pack (arrow down)"), kRight = key("RIGHT", 956, 382, 80, 56, "Next preset (arrow right)");
+  [[kLeft, 846, "PREV"], [kRight, 996, "NEXT"]].forEach(function (c) {      // wip1134: car-stereo labels over the preset arrows
     el("text", { x: c[1], y: 354, "text-anchor": "middle", "font-size": 10, "font-weight": 700, "letter-spacing": 1.6, fill: "#9aa3b0", "pointer-events": "none" }, c[0], "PRESET");
     el("text", { x: c[1], y: 372, "text-anchor": "middle", "font-size": 15, "font-weight": 800, "letter-spacing": 1, fill: "#e8edf3", "pointer-events": "none" }, c[0], c[2]);
   });
-  tri(kUp, 935, 340, "u"); tri(kLeft, 865, 410, "l"); tri(kDown, 935, 410, "d"); tri(kRight, 1005, 410, "r");
+  tri(kUp, 921, 340, "u"); tri(kLeft, 846, 410, "ll"); tri(kDown, 921, 410, "d"); tri(kRight, 996, 410, "rr");      // wip1162: ll / rr = the double arrows of a rewind / forward key
   var kDl = key("DOWNLOAD", BT.REC.x, BT.REC.y, 64, 56, "Download: send the highlighted preset to the FM-1");      // wip1112: in the place of REC: arrow down onto a line = the same as the purple SEND PRESET TO FM1
   el("path", { d: "M" + (BT.REC.x + 26) + " " + (BT.REC.y + 12) + " h12 v12 h9 l-15 16 l-15 -16 h9 z M" + (BT.REC.x + 17) + " " + (BT.REC.y + 44) + " h30 v4 h-30 z", fill: BLUE, style: "filter: drop-shadow(0 0 4px #3aa3ff)", "pointer-events": "none" }, kDl);
-  var kPlay = key("PLAYBIG", 687, 312, 135, 126, "Play / stop");      // the big PLAY: FX SEL ENV / HOME SAVE ARP area, left side
+  var kPlay = key("PLAYBIG", 687, 312, 107, 126, "Play / stop");      // the big PLAY: FX SEL ENV / HOME SAVE ARP area, left side
   var plGlow = el("g", { "data-playglow": 1, "pointer-events": "none", style: "filter: drop-shadow(0 0 10px #2fd464)" }, kPlay);
-  el("rect", { x: 687, y: 312, width: 135, height: 126, rx: 14, fill: "#2fd464" }, plGlow);
-  el("path", { d: "M735 346 v58 l44 -29 z", fill: "#06361a" }, plGlow);
-  el("path", { d: "M735 346 v58 l44 -29 z", fill: "#2fd464", opacity: .9, "data-stoptri": 1 }, kPlay);      // shows when the green is off (stopped): a green sign on the dark button
+  el("rect", { x: 687, y: 312, width: 107, height: 126, rx: 14, fill: "#2fd464" }, plGlow);
+  el("path", { d: "M719 346 v58 l44 -29 z", fill: "#06361a" }, plGlow);
+  el("path", { d: "M719 346 v58 l44 -29 z", fill: "#2fd464", opacity: .9, "data-stoptri": 1 }, kPlay);      // shows when the green is off (stopped): a green sign on the dark button
   var css = document.createElement("style"); css.textContent = "@keyframes fm1playblink{0%,48%{opacity:.95}52%,100%{opacity:.12}}#fm1 [data-playglow]{animation:fm1playblink 1s linear infinite}@media (prefers-reduced-motion:reduce){#fm1 [data-playglow]{animation:none;opacity:.8}}#fm1 [data-playglow].stop{animation:none;opacity:0}"; document.head.appendChild(css);
-  var invite = el("rect", { x: 683, y: 308, width: 143, height: 134, rx: 17, fill: "none", stroke: "#2fd464", "stroke-width": 4, "pointer-events": "none", display: "none", "class": "playinvite", style: "filter: drop-shadow(0 0 8px #2fd464)" }, kPlay);      // wip1132: lit while pasted presets wait to be heard
+  var invite = el("rect", { x: 683, y: 308, width: 115, height: 134, rx: 17, fill: "none", stroke: "#2fd464", "stroke-width": 4, "pointer-events": "none", display: "none", "class": "playinvite", style: "filter: drop-shadow(0 0 8px #2fd464)" }, kPlay);      // wip1132: lit while pasted presets wait to be heard
   var names = { GLO: "Arrow up (GLO)", REC: "Arrow down (REC)" }, orig = {};
   Object.keys(BT).forEach(function (k) { orig[k] = BT[k].tt.textContent; });
   function playLook() { plGlow.setAttribute("class", S.playing ? "" : "stop"); var P = S.packs[S.pack]; invite.setAttribute("display", S.open && P && P.yours && !S.playing ? "inline" : "none"); }
@@ -735,7 +754,7 @@
       });
       grid.appendChild(c);
     });
-    if (grid.children.length) sec.hidden = false;
+    if (grid.children.length) { sec.hidden = false; var hd = document.getElementById("cathead"); if (hd) hd.hidden = false; }
   }
   if (window.fetch && location.protocol !== "file:") fetch("../packs/index.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
@@ -901,7 +920,7 @@
   window.EditorState = { connected: false };
   var btn = document.getElementById("connect"), off = document.getElementById("disconnect");
   var box = document.getElementById("statusBox"), st = document.getElementById("status");
-  function say(txt, cls) { st.textContent = txt; box.className = cls || ""; }
+  function say(txt, cls) { if (txt && window.FM1Panel && FM1Panel.keyNote) FM1Panel.keyNote(); st.textContent = txt; box.className = cls || ""; }
   if (!navigator.requestMIDIAccess) { btn.disabled = true; btn.title = "This browser cannot talk to the FM-1. Open the page in Chrome or Edge."; return; }
   var dev = null, access = null, busy = false, userOff = false, plugTimer = null;      // J18b: userOff = he pressed Disconnect (no reconnect by itself until he presses Connect)
   window.EditorFM1 = { get link() { return dev && dev.link; }, get name() { return dev && dev.name; }, filled: null };
@@ -940,7 +959,7 @@
       say("FM-1 connected: " + n + " of 30 places used, " + (30 - n) + " empty." + (f.places ? "" : " This firmware cannot show places 1 to 8: they are shown as empty."));
     } catch (e) {
       if (dev && dev.link.lost) gone(true);
-      else if (auto === true && !dev) say("No FM-1 found yet. Plug it in (running FM1 Tonic): the page connects by itself.", "ask");      // J18b: automatic try, nothing found = a calm line, not a red error
+      else if (auto === true && !dev) { say("", "ask"); FM1Panel.keyNote(["No FM-1 found yet.", "Plug it in (running FM1 Tonic):", "the page connects by itself."]); }      // wip1158: bigger, inside the keys on a black plate      // J18b: automatic try, nothing found = a calm line, not a red error
       else { if (dev && !EditorState.connected) { try { dev.link.close(); } catch (_) { /* closed */ } dev = null; } say((e && e.message) || String(e), "err"); }
     } finally { busy = false; btn.disabled = false; off.disabled = false; }      // finally: the early return after a lost link must free the buttons too
   }
@@ -1083,6 +1102,7 @@
     else if (miss.length) say("Sent, but place" + (miss.length === 1 ? " " : "s ") + miss.map(function (r) { return r.place; }).join(", ") + " did not show up right in the FM-1's list. Press Read the places again; if it is still wrong, send " + (miss.length === 1 ? "it" : "them") + " again.", "err");
     else if (!after) say("Sent " + done + " preset" + (done === 1 ? "" : "s") + ", but the FM-1's places could not be read again to check them. Press Read the places again.", "ask");
     else say("Sent " + done + " preset" + (done === 1 ? "" : "s") + " into place" + (done === 1 ? " " : "s ") + rows.map(function (r) { return r.place; }).join(", ") + ".");
+    if (!fail && done && window.KofiOpen) window.KofiOpen();      // wip1166: after a send that went through, the Buy me a coffee pop-up opens in front of the person (the plain one; closing it changes nothing)
   }
   sendBtn.addEventListener("click", function () {
     if (!update()) return;
@@ -1123,6 +1143,7 @@
     if (!EditorState.connected) return;
     if (!update()) return;
     if (!cur.send.length) { say("Nothing to send: everything in the list is already on the FM-1."); return; }
+    if (EditorState.sending || dlg.open) return;
     sendBtn.click();
   });
 })();

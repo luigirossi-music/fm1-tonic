@@ -120,29 +120,29 @@
    "color": "#1d3992",
    "presets": [
     {
-     "name": "Retozola",
-     "file": "technostalgia/01_Retozola.tnp",
+     "name": "Che",
+     "file": "technostalgia/01_Che.tnp",
      "bpm": 134.0,
      "patterns": 16,
      "bytes": 4339
     },
     {
-     "name": "Coyunaz",
-     "file": "technostalgia/02_Coyunaz.tnp",
+     "name": "Te",
+     "file": "technostalgia/02_Te.tnp",
      "bpm": 135.0,
      "patterns": 16,
      "bytes": 4350
     },
     {
-     "name": "Scandinight",
-     "file": "technostalgia/03_Scandinight.tnp",
+     "name": "Ne",
+     "file": "technostalgia/03_Ne.tnp",
      "bpm": 140.0,
      "patterns": 16,
      "bytes": 4416
     },
     {
-     "name": "Zombass",
-     "file": "technostalgia/04_Zombass.tnp",
+     "name": "Fot",
+     "file": "technostalgia/04_Fot.tnp",
      "bpm": 130.0,
      "patterns": 16,
      "bytes": 4416

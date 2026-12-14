@@ -70,6 +70,10 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
+  // wip1166: window.KofiOpen() = the same coffee pop-up as the yellow link (the plain one, untouched), opened by the editor AFTER a send to the FM-1 went well.
+  // (The 1164 / 1165 question before the send is gone.)
+  window.KofiOpen = function () { open(); };
+
   link.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // those go to ko-fi.com as a normal link
     e.preventDefault();

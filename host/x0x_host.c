@@ -780,6 +780,7 @@ static int load_slot(int k, int z, const char *path)
 }
 
 extern uint32_t eng_hit_n[8];                    /* engine.c (host): hits per Tonic voice */
+extern uint16_t eng_tn_live(int v, int i);        /* engine.c (host): what a Tonic voice plays now */
 static pattern_t pat_snap[NPAT];                  /* "snapproj": the patterns, for "expect projsame" */
 /* ------------------------------------------- backup / restore over USB --- */
 /* backup.c's image, made and taken from the simulated store (the device's side and its safety: tests/backup_test.c) */
@@ -1225,6 +1226,10 @@ static int expect(const char *what, const char *val)
         int p;
         sscanf(what, "plen%d", &p);
         got = proj.pat[p].drum[0].len;
+    } else if (!strncmp(what, "live", 4)) {        /* wip1151 liveV.I: the value Tonic voice V knob I plays right now in the engine (16 bit) */
+        int v, i;
+        sscanf(what, "live%d.%d", &v, &i);
+        got = eng_tn_live(v, i);
     } else if (!strncmp(what, "mob", 3)) {         /* wip851 mobV.I: what the engine plays for Tonic voice V knob I (the blend of sound A and sound B, 16 bit) */
         int v, i;
         sscanf(what, "mob%d.%d", &v, &i);

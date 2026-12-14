@@ -20,7 +20,7 @@ def ck(name,cond,info=""):
 idx=json.load(open(ROOT+"/packs/index.json")); T=[p for p in idx["packs"] if p["id"]=="technostalgia"]
 ck("pack in the index", len(T)==1)
 T=T[0]
-ck("4 presets, 16 patterns", [x["name"] for x in T["presets"]]==["Retozola","Coyunaz","Scandinight","Zombass"] and all(x["patterns"]==16 for x in T["presets"]))
+ck("4 presets, 16 patterns", [x["name"] for x in T["presets"]]==["Che","Te","Ne","Fot"] and all(x["patterns"]==16 for x in T["presets"]))
 r,g,b_=[int(T["color"][i:i+2],16) for i in (1,3,5)]
 ck("colour is a blue (cassette)", b_>r+60 and b_>g+40, T["color"])
 errs=[]
@@ -34,10 +34,10 @@ with sync_playwright() as p:
     ck("card opens the pack", i["open"] and pg.evaluate("FM1Panel.packList()")[i["pack"]]["id"]=="technostalgia")
     ck("screen colour = pack colour", i.get("pack") is not None and pg.evaluate("FM1Panel.packList()")[i["pack"]]["color"]==T["color"])
     ok=pg.evaluate("FM1Panel.playHighlighted()"); pb=pg.evaluate("window.__pb")
-    full=os.path.getsize(ROOT+"/packs/technostalgia/01_Retozola.tnp")
+    full=os.path.getsize(ROOT+"/packs/technostalgia/01_Che.tnp")
     ck("play: player gets the whole file (preset + TEX2, TNP1)", ok and pb and pb["len"]==full and full>3835 and pb["head"]=="TNP1", pb)
     pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(200); pg.evaluate("FM1Panel.playHighlighted()")
-    pb=pg.evaluate("window.__pb"); ck("second preset plays too", pb["len"]==os.path.getsize(ROOT+"/packs/technostalgia/02_Coyunaz.tnp") and "Coyunaz" in pb["id"], pb)
+    pb=pg.evaluate("window.__pb"); ck("second preset plays too", pb["len"]==os.path.getsize(ROOT+"/packs/technostalgia/02_Te.tnp") and "Te" in pb["id"], pb)
     # an old player (4096-byte buffer) refuses the long file: the page retries with the preset part alone
     pg.evaluate("(()=>{window.__calls=[];window.KitPlayer.playBuffer=async(id,buf)=>{window.__calls.push(buf.byteLength);return buf.byteLength<=4096};return 1})()")
     pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(200); ok2=pg.evaluate("FM1Panel.playHighlighted()")

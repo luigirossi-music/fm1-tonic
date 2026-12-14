@@ -1,0 +1,29 @@
+# wip1151: a p-lock gives its step its own value; everywhere else (and after STOP, and when the held step is let go) the knob
+# plays what it played before: the A / B BLEND at full precision (before: the shown sound's 8-bit pot, so the knob "stayed" at the
+# locked / wrong value). Voice 1, pitch (knob 2 of ENV): sound A 30970, sound B 100 (pot), slider in the middle = 15414.
+wait 300
+tap SEQ
+tapkey w4
+mopos 0
+moset 0 1 100
+mopos 64
+wait 100
+expect mob0.1 15414
+expect live0.1 15414
+# stopped: hold the step, turn: heard at once; let go: the blend again, to the digit
+tap ENV
+key w4 down
+spin K2 10
+wait 100
+expect lanes 1
+expect live0.1 >15414
+key w4 up
+wait 100
+expect live0.1 15414
+# playing: the locked step plays its value, the others (and the stop) the blend
+tap PLAY
+wait 3000
+expect live0.1 15414
+tap PLAY
+wait 300
+expect live0.1 15414

@@ -32,6 +32,22 @@ if [ -z "$SKIPGH" ]; then
     gh auth status >/dev/null 2>&1 || die "you are not logged in to GitHub. Run: gh auth login   (answers: GitHub.com, HTTPS, Yes, Login with a web browser)"
     gh auth setup-git >/dev/null 2>&1
 fi
+# wip1148 CARD CHECK (the hub's own rules, thefirmwarehub.com/submit): the picture named in fmhub.json must exist in the zip's tree, be a
+# SQUARE PNG / WebP / JPEG of 240..1024 px and at most 300 KB. (1.9.12 had a 960 px 370 KB card.png: the hub refused it = no picture.)
+python3 - "$SRC" <<'PY' || die "the hub card picture is not valid (see above). Nothing was published."
+import json, os, struct, sys
+src = sys.argv[1]
+img = json.load(open(os.path.join(src, "fmhub.json"))).get("image")
+if not img: sys.exit("fmhub.json has no 'image'")
+p = os.path.join(src, img)
+if not os.path.isfile(p): sys.exit("missing file " + img + " (the zip must carry docs/card.png)")
+d = open(p, "rb").read()
+if len(d) > 300 * 1024: sys.exit("%s is %d KB: the hub allows at most 300 KB" % (img, len(d) // 1024))
+if d[:8] == b"\x89PNG\r\n\x1a\n": w, h = struct.unpack(">II", d[16:24])
+else: sys.exit(img + " is not a PNG (this check knows PNG only)")
+if w != h or not 240 <= w <= 1024: sys.exit("%s is %dx%d: the hub wants a square, 240..1024 px" % (img, w, h))
+print("card picture ok: %s %dx%d, %d KB" % (img, w, h, len(d) // 1024))
+PY
 VER="$(tr -d ' \r\n' < "$SRC/VERSION")"
 MSG="${1:-FM1 Tonic $VER}"
 
