@@ -7,6 +7,7 @@ The newest version first. Install it with the [web installer](../install/); the
 - DONE (firmware 1.9.13, wip1156) **Bug fixes.** Parameter locks now work properly.
 - DONE (firmware 1.9.13, wip1156) **Bug fixes.** Song Edit now follows the song during play.
 - DONE (firmware 1.9.13, wip1156) **Bug fixes.** Parameter locks and automation recording fixed.
+- DONE (web) **Better GUI and fixes in the editor.**
 
 ## FM1 Tonic 1.9.12 · 13 December 2026
 

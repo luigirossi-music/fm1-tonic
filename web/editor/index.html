@@ -9,11 +9,11 @@
 <title>Editor · FM1 Tonic</title>
 <meta name="description" content="The FM1 Tonic editor: put presets on your FM-1 from the browser. It works in Chrome or Edge.">
 <style>
-  :root { --bg: #fff; --fg: #000; --dim: #6b6b6b; --rule: #ddd; --accent: #a35a08; --bad: #d33; --ok: #1f7a45; color-scheme: light; }
+  :root { --bg: #fff; --fg: #000; --dim: #6b6b6b; --rule: #ddd; --accent: #a35a08; --bad: #d33; --ok: #1f7a45; --bar: #000; color-scheme: light; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #000; --fg: #fff; --dim: #888; --rule: #333; --accent: #f0a043; --bad: #f55; --ok: #5bd68a; color-scheme: dark; }
+    :root:not([data-theme="light"]) { --bg: #000; --fg: #fff; --dim: #888; --rule: #333; --accent: #f0a043; --bad: #f55; --ok: #5bd68a; --bar: #2b7de9; color-scheme: dark; }
   }
-  :root[data-theme="dark"] { --bg: #000; --fg: #fff; --dim: #888; --rule: #333; --accent: #f0a043; --bad: #f55; --ok: #5bd68a; color-scheme: dark; }
+  :root[data-theme="dark"] { --bg: #000; --fg: #fff; --dim: #888; --rule: #333; --accent: #f0a043; --bad: #f55; --ok: #5bd68a; --bar: #2b7de9; color-scheme: dark; }
   body { margin: 0; background: var(--bg); color: var(--fg);
          font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
   main { max-width: 980px; margin: 0 auto; padding-inline: 16px; padding-block: 48px; }
@@ -89,7 +89,8 @@
   #catgrid .ct { font-size: 15px; font-weight: 600; margin: 0 0 2px; overflow-wrap: anywhere; } #catgrid .cn { font-size: 12px; opacity: .7; } #catgrid .cb { height: 4px; border-radius: 2px; margin-top: 10px; }
   #kits { margin: 0 0 24px; } #kits h2 { font-size: 18px; font-weight: 600; margin: 0 0 4px; } #kits h3 { font-size: 15px; font-weight: 600; margin: 14px 0 8px; display: flex; gap: 12px; align-items: center; }
   #kits .kitrow { display: inline-block; white-space: nowrap; margin: 0 8px 8px 0; } #kits .kitplay { margin-left: 2px; background: none; color: var(--fg); border: 1px solid var(--rule); padding: 5px 12px; min-width: 4.2em; } #kits .kitplay.on { background: var(--accent); color: var(--bg); border-color: var(--accent); } #kits .kitlights { display: inline-flex; gap: 5px; margin-left: 8px; vertical-align: middle; } #kits .kitlights i { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); display: block; } #kits .kitlights i.on { background: var(--accent); } #kits .kit small { opacity: .7; font-size: 12px; margin-left: 6px; }
-  #bar { display: block; width: 100%; height: 8px; margin: 0 0 8px; accent-color: var(--accent); }
+  #bar { display: block; width: 100%; height: 8px; margin: 0 0 8px; accent-color: var(--bar); -webkit-appearance: none; appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: var(--rule); color: var(--bar); }
+  #bar::-webkit-progress-bar { background: var(--rule); } #bar::-webkit-progress-value { background: var(--bar); } #bar::-moz-progress-bar { background: var(--bar); }      /* wip1171: the bar is the blue of the header menu in dark mode, black in light mode */
   #legend { margin: -8px 0 20px; }
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: baseline; background: #4aa8ff; }
   .dot.fresh { background: var(--ok); }
@@ -302,6 +303,20 @@
     setYoursMode: function (on) { yoursMode = !!on; refreshSend(); },
     showPackSend: function (on) { showPackSend(on); }      // J20c: a pack is open = both big buttons
   };
+  // wip1173: a BIG MESSAGE on the screen of the panel (his job 4: 'SENT TO FM1'; job 6 will use it for the status too). FM1Panel.showMsg(["SENT TO", "FM1"]) covers the screen with
+  // the LCD and the big text; FM1Panel.hideMsg() takes it away and the screen is exactly as it was (nothing underneath is touched). No clicks are caught.
+  var msgG = null;
+  window.FM1Panel.hideMsg = function (only) { if (msgG && (!only || only === msgG)) { msgG.parentNode.removeChild(msgG); msgG = null; } };
+  window.FM1Panel.showMsg = function (lines, size) {      // size (optional, default 34): a smaller one for the status texts (wip1176)
+    size = size || 34;
+    window.FM1Panel.hideMsg();
+    msgG = el("g", { id: "fm1-screenmsg", role: "status", "aria-label": lines.join(" "), "pointer-events": "none" });
+    el("rect", { x: 402, y: 196, width: 204, height: 196, rx: 6, fill: "url(#g-lcd)" }, msgG);
+    lines.forEach(function (ln, i) {
+      el("text", { x: 504, y: 294 + size * 0.35 - (lines.length - 1) * size * 0.617 + i * size * 1.235, "text-anchor": "middle", "font-size": size, "font-weight": 800, "font-family": "system-ui, sans-serif", fill: "#143f80" }, msgG, ln);
+    });
+    return msgG;      // wip1177: hideMsg(node) hides only that message (a later one is left alone)
+  };
   setState("idle");
   el("text", { id: "fm1-hint", x: 504, y: 385, "text-anchor": "middle", "font-size": 13, "font-weight": 600, fill: "#33404f" }, null, "Drop presets here");
   // J15a (wip1060): the connection LED ABOVE THE SCREEN, centred, straight on the body (no background): red 'FM1 DISCONNECTED' (the start state) / green 'FM1 CONNECTED'.
@@ -371,7 +386,9 @@
     el("rect", { x: 152, y: y + 3, width: 176, height: 54, rx: 14, fill: "#000", opacity: .4 }, g);
     el("rect", { id: id + "-face", x: 152, y: y, width: 176, height: 54, rx: 14, fill: "url(#g-" + id + ")", stroke: edge, "stroke-width": 2 }, g);
     el("rect", { x: 155, y: y + 3, width: 170, height: 22, rx: 11, fill: "#fff", opacity: .12 }, g);
-    el("text", { x: 240, y: y + 34, "text-anchor": "middle", "font-size": 15, "font-weight": 800, "letter-spacing": .3, "font-family": "system-ui, sans-serif", fill: "#fff", "pointer-events": "none" }, g, label);
+    var lt = { x: 240, y: y + 34, "text-anchor": "middle", "font-size": 15, "font-weight": 800, "letter-spacing": .3, "font-family": "system-ui, sans-serif", fill: "#fff", "pointer-events": "none" };
+    if (label.length > 16) { lt.textLength = 148; lt.lengthAdjust = "spacingAndGlyphs"; }      // wip1171: a long label (SEND PRESET TO FM1) is squeezed to fit inside the 176 px button, it came out of it
+    el("text", lt, g, label);
     function fire() { document.dispatchEvent(new CustomEvent(evt)); }
     g.addEventListener("click", fire);
     g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } });
@@ -658,7 +675,7 @@
         EditorItems.get().sort(function (a, b) { return (a.number || 99) - (b.number || 99) || (pos[a.file] === undefined ? 1e6 : pos[a.file]) - (pos[b.file] === undefined ? 1e6 : pos[b.file]) || a.file.localeCompare(b.file); });
         if (window.EditorRefresh) window.EditorRefresh();
       }
-      document.dispatchEvent(new CustomEvent("fm1panel-send", { detail: { packed: true } }));
+      document.dispatchEvent(new CustomEvent("fm1panel-send", { detail: { packed: true, all: true } }));      // wip1181: all: true = the WHOLE PACK send (it never asks for a slot; a key chosen before does not count)
     } catch (err) { say2((err && err.message) || String(err), "err"); }
     packBusy = false;
   }, true);
@@ -925,6 +942,15 @@
   var dev = null, access = null, busy = false, userOff = false, plugTimer = null;      // J18b: userOff = he pressed Disconnect (no reconnect by itself until he presses Connect)
   window.EditorFM1 = { get link() { return dev && dev.link; }, get name() { return dev && dev.name; }, filled: null };
   function hint() { if (window.EditorHint) window.EditorHint(); }
+  var pbar = document.getElementById("bar");      // wip1171: the progress bar under the panel (the same one the send uses)
+  var creep = null;      // wip1172: while the FM-1 is being looked for there is no real count: the bar moves slowly toward 12 %, then the reading takes over
+  // wip1176 (job 6): what the status line under the packs says while the page works with the FM-1 is ALSO on the screen of the panel (big, short), until the task is done: then the screen is as it was.
+  function scr(lines) { if (!EditorState.sending && !EditorState.keepMsg && window.FM1Panel && FM1Panel.showMsg) FM1Panel.showMsg(lines, 25); }
+  function scrEnd() { if (!EditorState.sending && !EditorState.keepMsg && window.FM1Panel && FM1Panel.hideMsg) FM1Panel.hideMsg(); }
+  function creepStop() { if (creep) { clearInterval(creep); creep = null; } }
+  function progWait() { if (!pbar || EditorState.sending) return; creepStop(); pbar.hidden = false; pbar.value = 1; creep = setInterval(function () { pbar.value = pbar.value + (12 - pbar.value) * 0.08; }, 150); }
+  function prog(p) { if (pbar && !EditorState.sending) { creepStop(); pbar.hidden = false; pbar.value = p; } }
+  function progEnd() { creepStop(); if (pbar && !EditorState.sending) { pbar.value = 0; pbar.hidden = true; } }
   function gone(lost) {
     if (dev) { try { dev.link.close(); } catch (_) { /* already closed */ } }
     dev = null; EditorFM1.filled = null; EditorState.connected = false; FM1Panel.setConnected(false);      // J15b: the LED goes red (Disconnect, a lost cable)
@@ -934,7 +960,7 @@
   async function connect(auto) {
     if (auto !== true) userOff = false;      // a press on Connect (or Read again) always wins; auto = true comes from the permission check or a plugged cable
     if (busy) return;
-    busy = true; btn.disabled = true; off.disabled = true;
+    busy = true; btn.disabled = true; off.disabled = true; progWait();      // wip1172: the bar runs while connecting too
     try {
       if (!dev) {
         if (!access) {
@@ -946,14 +972,14 @@
             if (!dev && !busy && !userOff && ev && ev.port && ev.port.state === "connected") { clearTimeout(plugTimer); plugTimer = setTimeout(function () { if (!dev && !busy && !userOff) connect(true); }, 700); }
           };
         }
-        say("Looking for FM1 Tonic on the FM-1.");
+        say("Looking for FM1 Tonic on the FM-1."); scr(["LOOKING FOR", "THE FM-1"]);
         dev = await PB.find(access, function (i, o) { return new Link(i, o); });
       } else if (dev.link.lost) { gone(true); return; }
-      say("Reading the 30 places.");
-      var f = await PB.presetFilled(dev.link), used = [], n = 0;
+      say("Reading the 30 places."); scr(["READING", "THE PLACES"]); prog(5);      // wip1171: the bar follows the reading
+      var f = await PB.presetFilled(dev.link), used = [], n = 0; prog(15);
       for (var k = 1; k <= 30; k++) { var u = f.main.has(PB.slotOf(k)) || (k <= 2 && !!f.places); used.push(u);   /* only places 1 and 2 hold a DEMO preset until one is written over it; 3-8 are ordinary empty places (firmware wip655, NDEMO 2) */ if (u) n++; }
-      say("Reading the names on the FM-1.");
-      try { f.names = await PB.presetNames(dev.link, f); } catch (e) { if (dev.link.lost) throw e; f.names = {}; }      // J10: only used to spot a preset that is there already; never stops the connection
+      say("Reading FM1 slots."); scr(["READING", "FM1 SLOTS"]);      // wip1177: his wording
+      try { f.names = await PB.presetNames(dev.link, f, function (i, t) { if (t) prog(15 + 85 * i / t); }); } catch (e) { if (dev.link.lost) throw e; f.names = {}; }      // J10: only used to spot a preset that is there already; never stops the connection
       EditorFM1.filled = f; EditorState.connected = true; FM1Panel.setConnected(true);      // J15b: the LED goes green
       FM1Panel.setPlaces(used); document.getElementById("demonote").hidden = !f.places; btn.textContent = "Read the places again"; off.hidden = false; hint(); if (window.EditorRefresh) window.EditorRefresh();
       say("FM-1 connected: " + n + " of 30 places used, " + (30 - n) + " empty." + (f.places ? "" : " This firmware cannot show places 1 to 8: they are shown as empty."));
@@ -961,7 +987,7 @@
       if (dev && dev.link.lost) gone(true);
       else if (auto === true && !dev) { say("", "ask"); FM1Panel.keyNote(["No FM-1 found yet.", "Plug it in (running FM1 Tonic):", "the page connects by itself."]); }      // wip1158: bigger, inside the keys on a black plate      // J18b: automatic try, nothing found = a calm line, not a red error
       else { if (dev && !EditorState.connected) { try { dev.link.close(); } catch (_) { /* closed */ } dev = null; } say((e && e.message) || String(e), "err"); }
-    } finally { busy = false; btn.disabled = false; off.disabled = false; }      // finally: the early return after a lost link must free the buttons too
+    } finally { busy = false; btn.disabled = false; off.disabled = false; progEnd(); scrEnd(); }      // finally: the early return after a lost link must free the buttons too
   }
   EditorFM1.reread = connect;                 // J6b1: the sending reads the places again with it
   btn.addEventListener("click", connect);
@@ -1084,25 +1110,34 @@
     EditorState.sending = true; lock(true); bar.hidden = false; bar.value = 0;
     try {
       for (var i = 0; i < rows.length; i++) {
-        var r = rows[i]; bar.value = 0;
+        var r = rows[i], base = 100 * done / rows.length; bar.value = base;      // wip1172: ONE bar for the whole send (not 0 to 100 for every place)
         say("Sending place " + r.place + " (" + r.it.name + "): " + done + " of " + rows.length + " done.");
-        var rc = await PB.restorePlace(link, PB.slotOf(r.place), r.it, function (ev, pct) { if (ev === "progress") bar.value = pct; }, f.places);
+        if (rows.length > 1) FM1Panel.showMsg(["SENDING PRESETS", "TO FM1", (done + 1) + " OF " + rows.length], 20); else FM1Panel.showMsg(["SENDING", "PRESET TO FM1"], 22);      // wip1176 / wip1180: his wording, no 'reading slots' text while sending
+        var rc = await PB.restorePlace(link, PB.slotOf(r.place), r.it, function (ev, pct) { if (ev === "progress") bar.value = Math.max(bar.value, base + pct / rows.length); }, f.places);
         if (rc) throw new Error("Place " + r.place + " (" + r.it.name + ") was not written: " + (PB.PUT_ERRORS[rc] || "error " + rc) + "." + (done ? " " + done + " place" + (done === 1 ? " was" : "s were") + " written before." : ""));
         done++;
       }
     } catch (e) { fail = (e && e.message) || String(e); }
     bar.hidden = true; EditorState.sending = false; lock(false);
     var seen = false;
-    if (!link.lost) { try { var was = EditorFM1.filled; await EditorFM1.reread(); seen = !!EditorFM1.filled && EditorFM1.filled !== was; } catch (_) { /* the message below says what happened */ } }
+    if (!link.lost) { try { var was = EditorFM1.filled; EditorState.keepMsg = true; await EditorFM1.reread(); seen = !!EditorFM1.filled && EditorFM1.filled !== was; } catch (_) { /* the message below says what happened */ } finally { EditorState.keepMsg = false; } }      // wip1180: the SENDING text stays on the screen during this re-read
     window.EditorRefresh();
     // J6b2 (wip1044): every place written must show up in the FM-1's list again (the preset, and its second spot as the item has or has not one)
     var after = seen && EditorFM1.filled, miss = [];
     if (!fail && after) miss = rows.filter(function (r) { var sl = PB.slotOf(r.place); return !after.main.has(sl) || (after.places && !!r.it.ext !== after.ext.has(sl)); });
+    FM1Panel.hideMsg();      // wip1176: the sending text goes away (SENT TO FM1 below replaces it when all went well)
     if (fail) say(link.lost ? fail + " The FM-1 was disconnected." : fail, "err");
     else if (miss.length) say("Sent, but place" + (miss.length === 1 ? " " : "s ") + miss.map(function (r) { return r.place; }).join(", ") + " did not show up right in the FM-1's list. Press Read the places again; if it is still wrong, send " + (miss.length === 1 ? "it" : "them") + " again.", "err");
     else if (!after) say("Sent " + done + " preset" + (done === 1 ? "" : "s") + ", but the FM-1's places could not be read again to check them. Press Read the places again.", "ask");
     else say("Sent " + done + " preset" + (done === 1 ? "" : "s") + " into place" + (done === 1 ? " " : "s ") + rows.map(function (r) { return r.place; }).join(", ") + ".");
-    if (!fail && done && window.KofiOpen) window.KofiOpen();      // wip1166: after a send that went through, the Buy me a coffee pop-up opens in front of the person (the plain one; closing it changes nothing)
+    if (!fail && done) {      // wip1166: after a send that went through, the Buy me a coffee pop-up opens in front of the person (the plain one; closing it changes nothing)
+      FM1Panel.showMsg(["SENT TO", "FM1"]);      // wip1173: first the big SENT TO FM1 on the screen of the panel (2.5 s), then the pop-up; the screen comes back as it was
+      // wip1174 (job 5): the pop-up opens only if it has NOT opened in the last 5 minutes (the first send after the page is opened: yes; a send inside the 5 minutes: SENT TO FM1 shows, no pop-up).
+      // The 5 minutes are counted from the moment it opens; kept only while the page is open (EditorState.coffeeAt, ms).
+      var now = Date.now(), pop = !EditorState.coffeeAt || now - EditorState.coffeeAt >= 300000;
+      if (pop) EditorState.coffeeAt = now;
+      setTimeout(function () { FM1Panel.hideMsg(); if (pop && window.KofiOpen) window.KofiOpen(); }, 2500);
+    }
   }
   sendBtn.addEventListener("click", function () {
     if (!update()) return;
@@ -1136,13 +1171,37 @@
   });
   // J14b2 (wip1058): the big 'SEND TO YOUR FM1' button of the drawn panel (event 'fm1panel-send') = the same as pressing Connect (when not connected yet)
   // and then Send to the FM-1: the same plan, the same confirm dialog, the same sending. Nothing is written before the dialog's Send.
-  document.addEventListener("fm1panel-send", async function () {
+  document.addEventListener("fm1panel-send", async function (ev) {
     if (EditorState.sending || dlg.open) return;
     if (!window.EditorFM1 || !EditorFM1.reread) { say("This browser cannot talk to the FM-1. Open the page in Chrome or Edge.", "err"); return; }
     if (!EditorState.connected) await EditorFM1.reread();            // = Connect your FM-1 (the status line tells what went wrong, if anything)
     if (!EditorState.connected) return;
+    var packed = !!(ev && ev.detail && ev.detail.packed), all = !!(ev && ev.detail && ev.detail.all), only1 = EditorItems.get();
+    var armed = all && EditorState.packAgainAt && Date.now() - EditorState.packAgainAt < 20000;      // wip1182: the 2nd click within 20 s of 'pack already on FM1' = send it anyway
+    if (all) { only1.forEach(function (x) { if (x.chosen) unchoose(x); if (armed) x.again = true; }); window.EditorRefresh(); if (armed) EditorState.packAgainAt = 0; }      // wip1181: SEND PACK TO FM1 sends the whole pack into ITS places: a key chosen earlier (single send) is forgotten
     if (!update()) return;
-    if (!cur.send.length) { say("Nothing to send: everything in the list is already on the FM-1."); return; }
+    function already() {      // wip1179 (his wording): PRESET(S) ALREADY ON FM1, pick a slot 1 to 30 if you still want to send it. Status line + the panel screen (3.5 s).
+      var many = EditorItems.get().length > 1;
+      say((many ? "Presets are" : "Preset is") + " already on your FM-1. Pick a slot 1 to 30 if you still want to send " + (many ? "them" : "it") + ".");
+      var nm = FM1Panel.showMsg([many ? "PRESETS ALREADY" : "PRESET ALREADY", "ON FM1", "PICK A SLOT 1 TO 30", "IF YOU STILL WANT", many ? "TO SEND THEM" : "TO SEND IT"], 17);
+      setTimeout(function () { FM1Panel.hideMsg(nm); }, 4000);
+    }
+    if (all && !cur.send.length) {      // wip1181: the whole pack is on the FM-1 already: it says so, it does NOT talk about slots
+      EditorState.packAgainAt = Date.now();
+      say("The pack is already on your FM-1. Click SEND PACK TO FM1 again if you want to send it anyway.");
+      var pm = FM1Panel.showMsg(["PACK ALREADY", "ON FM1", "CLICK SEND AGAIN", "IF YOU WANT TO", "SEND IT ANYWAY"], 18);
+      setTimeout(function () { FM1Panel.hideMsg(pm); }, 5000);
+      return;
+    }
+    if (packed && !all && only1.length === 1 && !only1[0].chosen && !cur.send.length) { already(); return; }      // the purple button: the preset is on the FM-1 already
+    if (packed && !all && only1.length === 1 && !only1[0].chosen) {      // wip1178: SEND PRESET TO FM1 with no place chosen: the person CHOOSES (a key 1 to 30); the preset's own number is only said. The next press of the purple button goes on.
+      var fn = only1[0].number | 0, ln = ["CHOOSE A SLOT"]; if (fn >= 1 && fn <= 30) ln.push("IT WANTS " + fn); ln.push("PRESS KEY 1 TO 30");
+      say("Choose your slot: press a key 1 to 30" + (fn >= 1 && fn <= 30 ? " (this preset wants " + fn + ")" : "") + ". Then press SEND PRESET TO FM1 again.");
+      var cm = FM1Panel.showMsg(ln, 19);
+      setTimeout(function () { FM1Panel.hideMsg(cm); }, 4000);
+      return;
+    }
+    if (!cur.send.length) { already(); return; }      // wip1177 / wip1179: nothing to send = all already on the FM-1 (the blue button)
     if (EditorState.sending || dlg.open) return;
     sendBtn.click();
   });
