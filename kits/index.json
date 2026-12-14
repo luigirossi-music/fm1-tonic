@@ -1,0 +1,27 @@
+{
+ "collections": [
+  {
+   "name": "Classic",
+   "kits": [
+    {
+     "id": "808ish",
+     "name": "808ish",
+     "author": "FM1 Tonic",
+     "bpm": 100,
+     "patterns": 4,
+     "file": "classic/808ish.tnp",
+     "bytes": 1176
+    },
+    {
+     "id": "909ish",
+     "name": "909ish",
+     "author": "FM1 Tonic",
+     "bpm": 125,
+     "patterns": 4,
+     "file": "classic/909ish.tnp",
+     "bytes": 1176
+    }
+   ]
+  }
+ ]
+}

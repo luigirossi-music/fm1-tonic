@@ -1,0 +1,154 @@
+{
+ "packs": [
+  {
+   "id": "ibiza-old-school",
+   "title": "IBIZA OLD SCHOOL",
+   "color": "#2777b8",
+   "presets": [
+    {
+     "name": "Bora-Bora",
+     "file": "ibiza-old-school/01_Bora-Bora.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "Cocos",
+     "file": "ibiza-old-school/02_Cocos.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "Justo enfrente",
+     "file": "ibiza-old-school/03_Justo_enfrente.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "Manoa",
+     "file": "ibiza-old-school/04_Manoa.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "PizzaPiadina",
+     "file": "ibiza-old-school/05_PizzaPiadina.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "Punto G",
+     "file": "ibiza-old-school/06_Punto_G.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "Senramada",
+     "file": "ibiza-old-school/07_Senramada.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "Shardana PDB",
+     "file": "ibiza-old-school/08_Shardana_PDB.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "Zanzi Bar",
+     "file": "ibiza-old-school/09_Zanzi_Bar.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    },
+    {
+     "name": "themood",
+     "file": "ibiza-old-school/10_themood.tnp",
+     "bpm": 120.0,
+     "patterns": 8,
+     "bytes": 1960
+    }
+   ],
+   "cover": "ibiza-old-school/cover.jpg"
+  },
+  {
+   "id": "berlin-spots",
+   "title": "BERLIN SPOTS",
+   "color": "#344955",
+   "presets": [
+    {
+     "name": "Schlesisches Tor",
+     "file": "berlin-spots/01_Schlesisches_Tor.tnp",
+     "bpm": 135.0,
+     "patterns": 1,
+     "bytes": 709
+    },
+    {
+     "name": "Kotti",
+     "file": "berlin-spots/02_Kotti.tnp",
+     "bpm": 118.0,
+     "patterns": 1,
+     "bytes": 709
+    },
+    {
+     "name": "Ostbahnhof",
+     "file": "berlin-spots/03_Ostbahnhof.tnp",
+     "bpm": 128.0,
+     "patterns": 1,
+     "bytes": 709
+    },
+    {
+     "name": "Warschauer Str",
+     "file": "berlin-spots/04_Warschauer_Str.tnp",
+     "bpm": 122.0,
+     "patterns": 1,
+     "bytes": 709
+    }
+   ],
+   "cover": "berlin-spots/cover.jpg"
+  },
+  {
+   "id": "technostalgia",
+   "title": "TECHNOSTALGIA",
+   "color": "#1d3992",
+   "presets": [
+    {
+     "name": "Che",
+     "file": "technostalgia/01_Che.tnp",
+     "bpm": 134.0,
+     "patterns": 16,
+     "bytes": 4339
+    },
+    {
+     "name": "Te",
+     "file": "technostalgia/02_Te.tnp",
+     "bpm": 135.0,
+     "patterns": 16,
+     "bytes": 4350
+    },
+    {
+     "name": "Ne",
+     "file": "technostalgia/03_Ne.tnp",
+     "bpm": 140.0,
+     "patterns": 16,
+     "bytes": 4416
+    },
+    {
+     "name": "Fot",
+     "file": "technostalgia/04_Fot.tnp",
+     "bpm": 130.0,
+     "patterns": 16,
+     "bytes": 4416
+    }
+   ],
+   "cover": "technostalgia/cover.jpg"
+  }
+ ]
+}

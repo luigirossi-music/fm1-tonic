@@ -1,0 +1,1860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM1 TONIC · firmware emulator</title>
+<meta name="description" content="FM1 Tonic: drum machine firmware for the M-VAVE FM-1, in your browser: the same code the FM-1 runs.">
+<style>
+@font-face { font-family: DotGothic16; src: url("fonts/DotGothic16-subset.woff") format("woff"); font-display: swap; }
+:root { --ground: #2e2e32; --ink: #ececee; --muted: #b9b9be; --rule: #5a5a5e; --accent: #8fb8e0; --card: #d6d6d8; --body: #1d1d1f; --tray: #141415; --part: #2a2a2d; --edge: #3a3a3e; --label: #d6d6d8; color-scheme: light; }
+body { background: var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 28px 48px;
+       font: 400 14px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.2rem; margin: 0 0 1rem; }
+h1 { font: 700 2rem/1.1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0;
+     background: linear-gradient(#cdcdcd, #a9a9a9); padding: .2em .55em; border-radius: 10px; }
+h1 .fm { color: #3d6f9e; }
+h1 .tn { color: #2f2f2f; }
+header p { margin: 0; color: var(--muted); }
+header nav { margin-left: auto; display: flex; gap: 1rem; }
+a { color: var(--accent); }
+/* at phone width the drawn panel keeps its controls 24 px or more (WCAG 2.5.8): it keeps a minimum width and
+   scrolls sideways in its own box, not the page */
+.devicebox { overflow-x: auto; overscroll-behavior-x: contain; }
+.device { position: relative; width: 100%; min-width: 560px; aspect-ratio: 1000 / 566; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.device svg { pointer-events: none; }
+.controls { position: absolute; inset: 0; pointer-events: none; }
+.hit { position: absolute; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px;
+       pointer-events: auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; appearance: none; }
+.hit.knob { cursor: ns-resize; border-radius: 50%; }
+.hit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.device:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4.8% / 8.1%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.device svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.device canvas { position: absolute; left: 28%; top: 10.159%; width: 20%; height: 35.336%; image-rendering: auto; background: #000; border-radius: 6.2%; }   /* round corners like the frame's window (14 of 226) */
+.ctl { cursor: pointer; }
+.ctl.knob { cursor: ns-resize; }
+.btnface, .glow { transition: opacity .05s; }
+.glow { opacity: 0; }
+.lit .glow { opacity: .55; }
+.dim .glow { opacity: .26; }
+.held .btnface { stroke: #fff; stroke-width: 3; }
+.latched .btnface { stroke: #fff; stroke-width: 3; stroke-dasharray: 6 4; }
+/* wip902: the white keys are white; the blue line inside each one is its light, and the ONLY part that lights or blinks (no veil over the key) */
+.slit { fill: #15161a; }
+.dim .slit { fill: #4d7fe0; }
+.lit .slit, .held .slit { fill: #4a94ff; filter: drop-shadow(0 0 4px rgba(74,148,255,.95)); }
+.held .keyface { stroke: #fff; stroke-width: 2.5; }
+.held .keyface.white { stroke: #4a94ff; stroke-width: 2.5; }
+.start { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .58); border-radius: 4.8% / 8.1%; }
+.start button { position: absolute; left: 37.5%; top: 26.1%; transform: translate(-50%, -50%); font: inherit; font-size: 18px; font-weight: 700; padding: 12px 28px; background: linear-gradient(#cdcdcd, #a9a9a9); color: #1d1d1f;
+                border: 2px solid #6a6a6a; border-radius: 10px; cursor: pointer; }
+.start[hidden] { display: none; }
+.turn { display: none; margin: 0 0 .8rem; color: var(--muted); font-size: .92rem; }
+/* wip441: APP MODE (full screen). The panel fills the screen without zoom: width = min(screen width, screen height x 1000/566), centred on black.
+   On a phone turned sideways it starts by itself at "Switch on"; the Full screen button in the bar does it on any device. */
+.devicebox.app { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; background: #0b0b0c; border-radius: 0; box-shadow: none; }
+.devicebox.app .device { width: min(100vw, calc(100vh * 1.7668)); width: min(100vw, calc(100dvh * 1.7668)); min-width: 0; }
+body.appmode { overflow: hidden; }
+.appx { display: none; position: absolute; top: 8px; right: 8px; z-index: 5; min-width: 44px; min-height: 44px; font: 700 1.2rem/1 system-ui, sans-serif; color: #ececee; background: rgba(40,40,44,.75); border: 1px solid #777; border-radius: 10px; cursor: pointer; }
+.devicebox.app .appx { display: block; }
+@media (orientation: portrait) and (max-width: 700px) { .turn { display: block; }
+  /* wip448: phone upright, not full screen: the panel goes from the left edge to the right edge of the screen */
+  .devicebox:not(.app) { margin-inline: -16px; border-radius: 0; box-shadow: none; }
+  .devicebox:not(.app) .device { min-width: 0; } }
+/* wip448b: full screen while the screen is still upright (iPhone cannot lock the orientation): the PANEL is turned a quarter turn
+   (not the box: the browser's own full screen style forbids a transform on the box) so it is horizontal and as big as a sideways
+   screen. When the phone is really turned sideways this rule stops by itself. */
+@media (orientation: portrait) { .devicebox.app .device { width: min(100vh, calc(100vw * 1.7668)); width: min(100dvh, calc(100dvw * 1.7668)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); } }
+.start button:disabled { opacity: .6; cursor: progress; }
+.bar { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; margin: .9rem 0 0; color: var(--muted); font-size: .92rem; }
+.bar button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid #777; border-radius: 2px; padding: .3em .8em; cursor: pointer; }
+.bar button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.bar .cpu { font-variant-numeric: tabular-nums; }
+#alert:empty { display: none; }
+#alert { color: var(--ink); font-weight: 600; }
+input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; margin: 0; }
+.help { margin: 1.6rem 0 0; }
+.help > div { margin: 0 0 1.6rem; }
+.help h2 { font: 600 1.1rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0 0 .3rem; }
+.help p, .help ul { margin: 0; color: var(--muted); max-width: none; }
+.help ul { padding-left: 1.1rem; }
+.help li { margin: 0 0 .35rem; }
+.help label { display: inline-flex; gap: .4rem; align-items: center; margin: .5rem 0 0; color: var(--ink); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .btnface, .glow { transition: none; } }
+.cheat, .credits { margin: 1.6rem 0 0; }
+.cheat h2, .credits h2 { font: 600 1.1rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0 0 .3rem; }
+/* the headings carry the logo's blue, a short bar on the left */
+.help h2, .cheat h2, .credits h2 { border-left: 5px solid #3d6f9e; padding-left: .55rem; }
+.cheat h3, .credits h3 { font: 600 .95rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0 0 .25rem; color: var(--ink); }
+.cheat .note, .credits .note { margin: 0 0 .6rem; color: var(--muted); }
+.credits .note.big { margin: 0 0 1.4rem; }
+.credits ul { margin: 0 0 1.2rem; }
+.credits li { margin: 0 0 .35rem; }
+.credits .note, .credits li { max-width: none; }
+.credits .note.fine { margin-top: 1.2rem; }
+.dl { margin-left: .6rem; font-weight: 600; }
+header nav a { font-weight: 600; }
+.cheat .cards, .credits .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; }
+.cheat .cards > div, .credits .cards > div { background: var(--card); border-radius: 10px; padding: .7rem .9rem; }
+.cheat ul, .credits ul { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 0 .3em; color: var(--ink); }
+/* the small buttons are little logo boxes: grey gradient, dark border (Mute keeps its dark "pressed" look) */
+.bar button:not([aria-pressed="true"]) { background: linear-gradient(#cdcdcd, #a9a9a9); color: #1d1d1f;
+       border: 1px solid #6a6a6a; border-radius: 8px; }
+/* the cheat-sheet cards: the logo box, rounded, with a dark border */
+.cheat .cards > div, .credits .cards > div { background: linear-gradient(#d6d6d8, #bcbcbe); border: 1px solid #6a6a6a; border-radius: 14px; }
+/* a dark page, as the logo's ground: the text on it is light; the light boxes (cards, keys) keep dark text */
+.cheat .cards > div, .credits .cards > div, kbd { --ink: #111; --muted: #2c2c2e; --accent: #1d1d1f; }
+.bar button[aria-pressed="true"] { background: #1d1d1f; color: #ececee; border-color: #ececee; }
+/* the panel buttons and keys are coloured as in the manual's drawing; lit = a white veil (.glow) over the colour */
+/* the cheat sheet: tables on the dark page (wip389), red = with FUNC, orange = with FILL (as in the manual) */
+.cheat h3 { margin: 1.4rem 0 .3rem; font-size: 1.02rem; }
+.cheat h4 { font: 600 .85rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--muted); margin: 1rem 0 .2rem; text-transform: uppercase; letter-spacing: .05em; }
+.cheat .tbl { overflow-x: auto; margin: 0 0 .5rem; }
+.cheat table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+.cheat th { text-align: left; font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: .45rem 1rem .4rem 0; border-bottom: 1px solid var(--rule); }
+.cheat td { padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--edge); vertical-align: top; }
+.cheat td:first-child { width: 34%; }
+.cheat .t1 td:first-child { width: 42%; }
+.cheat table.g td.pg { width: 26%; border-right: 1px solid var(--edge); }
+.cheat table.g td.ky { width: 30%; }
+.cheat table.g tr.gs td { border-top: 1px solid var(--rule); }
+.cheat .r { color: #ff7a70; font-weight: 600; }
+.cheat .o { color: #f0a043; font-weight: 600; }
+.cheat .exc { margin: .2rem 0 0; color: var(--muted); }
+/* wip518: paste a preset anywhere on the page (Ctrl+V / Cmd+V) -> this bar with SEND TO FM1 TONIC */
+.pastebar { position: relative; margin: .6rem auto .8rem; width: min(26rem, calc(100vw - 2rem)); box-sizing: border-box; background: #1f2a36; color: #f2f2f2; border: 2px solid #5aa2f5; border-radius: 14px; padding: .8rem 1rem .9rem; text-align: center; }   /* wip519: above the panel, in the page flow: it covers and greys nothing */
+.pastebar[hidden] { display: none; }
+.pbname { font: 600 .95rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0 1.6rem .5rem; overflow-wrap: anywhere; }
+.pbsend { font: 800 1.05rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: .04em; color: #fff; background: #2f7de0; border: 0; border-radius: 10px; padding: .65em 1.3em; cursor: pointer; width: 100%; }
+.pbsend:hover:not(:disabled) { background: #4a93f0; }
+.pbsend:disabled { opacity: .55; cursor: progress; }
+.pastebar progress { width: 100%; height: 8px; display: block; accent-color: #5aa2f5; margin: .6rem 0 0; }
+.pastebar progress[hidden] { display: none; }
+.pbst { min-height: 1.3em; margin-top: .45rem; font-size: .85rem; color: #cfd8e3; }
+.pbx { position: absolute; top: .25rem; right: .4rem; background: none; border: 0; color: #cfd8e3; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: .1rem .4rem; }
+/* Put FM1 Tonic on the FM-1 (wip178) */
+.flash { margin: 1.6rem 0 0; }
+.flash h2 { font: 600 1.1rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 0 0 .3rem; border-left: 5px solid #3d6f9e; padding-left: .55rem; }
+.flash > p { margin: 0 0 .6rem; color: var(--muted); }
+.flash button { font: inherit; font-size: .92rem; font-weight: 600; color: #1d1d1f; background: linear-gradient(#cdcdcd, #a9a9a9); border: 1px solid #6a6a6a; border-radius: 8px; padding: .4em 1.2em; cursor: pointer; }
+.flash button:disabled { opacity: .5; cursor: default; }
+.flash progress { width: 100%; max-width: 30rem; height: 6px; display: block; accent-color: #5aa2f5; margin: .6rem 0 0; }
+.flash #flash-status { min-height: 1.6em; color: var(--ink); }
+.flash progress[hidden] { display: none; }
+.flash pre { color: var(--muted); font-size: .8rem; white-space: pre-wrap; margin: .4rem 0 0; max-height: 9rem; overflow: auto; }
+/* the install / backup / restore blocks are cards on the dark page */
+.flash { background: var(--part); border: 1px solid var(--edge); border-radius: 14px; padding: 1.1rem 1.3rem 1.2rem; }
+.flash h2 { margin-top: 0; }
+.flash h3 { font: 600 .95rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; margin: 1.2rem 0 .3rem; color: var(--ink); }
+.flash .actions, dialog .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 .8rem; }
+.flash .actions button, dialog .actions button { flex: 1 1 11rem; max-width: 16rem; padding: .65em 1.2em; font: inherit; font-size: 1rem; font-weight: 600; color: #1d1d1f;
+       background: linear-gradient(#cdcdcd, #a9a9a9); border: 1px solid #6a6a6a; border-radius: 10px; cursor: pointer; }
+.flash .actions button.primary, dialog .actions button.primary { background: linear-gradient(#8fb8e0, #5f93c4); border-color: #3d6f9e; }
+.flash .actions button:disabled { opacity: .5; cursor: default; }
+.flash .warn { padding: .6rem .85rem; border: 1px solid #c9a227; border-left-width: 5px; border-radius: 8px; background: #3a3320; color: var(--ink); }
+.flash .fine { font-size: .85rem; }
+.flash .fine a, .flash a { color: var(--accent); }
+dialog { max-width: 38rem; width: calc(100% - 32px); border: 1px solid #6a6a6a; border-radius: 14px; background: var(--part); color: var(--ink); padding: 1.2rem 1.4rem; }
+dialog::backdrop { background: rgba(0, 0, 0, .65); }
+dialog h2 { margin: 0 0 .5rem; font: 600 1.2rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+
+/* wip426: a little more polish for the page */
+body { background: radial-gradient(1200px 500px at 50% -120px, #3b3b41, var(--ground) 70%) no-repeat, var(--ground); }
+header { padding: 0 0 1rem; margin: 0 0 1.2rem; border-bottom: 1px solid var(--edge); align-items: center; }
+h1 { box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+header p { flex: 1 1 22rem; max-width: 46rem; line-height: 1.45; }
+header nav { gap: .5rem; flex-wrap: wrap; }
+header nav a { text-decoration: none; font-weight: 600; font-size: .88rem; color: var(--ink); background: var(--part); border: 1px solid var(--edge); border-radius: 999px; padding: .4em 1em; }
+header nav a:hover { border-color: var(--accent); color: var(--accent); }
+.devicebox { border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.4); }
+.bar { background: var(--part); border: 1px solid var(--edge); border-radius: 12px; padding: .6rem .9rem; }
+/* wip1118: the editor's "Back up projects" opens the page at this button: it lands in the middle of the screen, with the Install text above it, and lights up */
+#pbk-go { scroll-margin-top: 38vh; }
+#pbk-go:target { outline: 3px solid #8cc8ff; outline-offset: 4px; box-shadow: 0 0 14px #3aa3ff; }
+.help { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.4rem 0 0; }
+@media (max-width: 760px) { .help { grid-template-columns: 1fr; } }
+/* wip1125: the instructions as three tidy cards: a short lead line, key caps in rows, a key map in a neat grid */
+.help { gap: 1.1rem; align-items: stretch; }
+.help > .hc { padding: 1.1rem 1.25rem 1.2rem; }
+.help .hc h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
+.help .lead { color: var(--ink); margin: 0 0 .8rem; line-height: 1.45; }
+.help .fine { color: var(--muted); font-size: .88rem; margin: 0; }
+.help kbd { display: inline-block; min-width: 1.7em; text-align: center; padding: .12em .45em; border-radius: 6px; border: 1px solid #8a8a8e; border-bottom-width: 3px; background: var(--card); color: #111; font-size: .82rem; line-height: 1.25; }
+.help .how { margin: 0 0 .9rem; display: grid; grid-template-columns: 1fr; gap: .25rem; }
+.help .how dt { justify-self: start; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8fb8e0; background: rgba(61,111,158,.25); border-radius: 999px; padding: .15em .7em; margin-top: .45rem; }
+.help .how dd { margin: 0; color: var(--ink); line-height: 1.45; }
+.help .eg { display: flex; flex-direction: column; gap: .45rem; padding: .7rem .85rem; border-radius: 10px; background: rgba(0,0,0,.22); border: 1px solid var(--edge); }
+.help .egh { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.help .steps { display: flex; align-items: center; gap: .35rem; }
+.help .steps i { font-style: normal; color: var(--muted); }
+.help .steps em { font-style: normal; color: var(--ink); margin-left: .4rem; }
+.help .keyrow { display: flex; flex-direction: column; gap: .3rem; padding: .5rem 0 .6rem; border-bottom: 1px solid var(--edge); }
+.help .kl { color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.help .kk { display: flex; flex-wrap: nowrap; gap: .25rem; }
+.help .kk kbd { min-width: 0; flex: 0 0 auto; width: 1.95em; padding: .12em 0; }
+.help .map { list-style: none; padding: 0; margin: .8rem 0 .2rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem .6rem; }
+.help .map li { display: flex; align-items: center; gap: .35rem; margin: 0; color: var(--ink); font-size: .86rem; }
+.help .map li span { color: var(--muted); }
+.help label { margin-top: .7rem; }
+.help > div { margin: 0; background: var(--part); border: 1px solid var(--edge); border-radius: 14px; padding: .9rem 1.1rem 1rem; }
+.credits { background: var(--part); border: 1px solid var(--edge); border-radius: 14px; padding: 1.1rem 1.3rem 1.2rem; }
+.credits h2 { margin-top: 0; }
+.credits ul { line-height: 1.55; }
+.credits li { margin: 0 0 .35rem; }
+.flash { margin-top: 1.4rem; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+kbd { border-radius: 4px; }
+details.cheat { margin: .4rem 0 1rem; border: 1px solid var(--rule); border-radius: 12px; background: var(--ground); }
+details.cheat > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .55rem; padding: .65rem 1rem; font-weight: 600; color: var(--accent); }
+details.cheat > summary::-webkit-details-marker { display: none; }
+details.cheat > summary::before { content: "\25B8"; display: inline-block; transition: transform .15s; }
+details.cheat[open] > summary::before { transform: rotate(90deg); }
+details.cheat > summary:hover { text-decoration: underline; }
+details.cheat .cheat-in { padding: 0 1rem 1rem; }
+@media (prefers-reduced-motion: reduce) { details.cheat > summary::before { transition: none; } }
+
+/* wip438: the blinking note under the panel (preset 9 = no trigs); still when the person asks for less motion */
+.canvas { margin: .9rem 0 0; padding: .55rem .9rem; border: 1px solid var(--accent); border-radius: 12px; color: var(--ink); background: var(--part); font-size: .95rem; text-align: center; animation: canvasblink 1.8s ease-in-out infinite; }
+.canvas b { color: var(--accent); }
+@keyframes canvasblink { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(143,184,224,.55); } 50% { opacity: .45; box-shadow: 0 0 0 4px rgba(143,184,224,0); } }
+/* wip515: Clear pattern button between PLAY and the keys: hidden until PLAY is pressed the first time, then blinks until clicked */
+.clrpat { position: absolute; left: 79%; top: 93.4%; width: 17.6%; height: 4.4%; z-index: 3; display: none; font: 700 clamp(.7rem, 1.9vw, 1.05rem)/1.1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #fff; background: linear-gradient(#e0483e, #a32a24); border: 2px solid #ff8a80; border-radius: 10px; cursor: pointer; padding: 0 .3em; touch-action: manipulation; }
+.clrpat.on { display: block; }
+.clrpat.blink { animation: clrblink .9s ease-in-out infinite; }
+@keyframes clrblink { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,106,96,.9); } 50% { opacity: .55; box-shadow: 0 0 0 7px rgba(255,106,96,0); } }
+@media (prefers-reduced-motion: reduce) { .clrpat.blink { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .canvas { animation: none; } }
+
+/* wip505: downloads moved down; a pop-up window in their old place */
+.mtp { flex: 1 1 100%; max-width: none; margin: .2rem 0 0; font-size: 1.05rem; color: var(--accent); }
+.upop { flex: 0 0 auto; min-width: 14rem; border: 1px solid var(--accent); border-radius: 12px; background: var(--part); box-shadow: 0 6px 20px rgba(0,0,0,.45); overflow: hidden; }
+.upop-bar { display: flex; justify-content: space-between; align-items: center; padding: .25rem .5rem .25rem .8rem; background: var(--accent); color: #111; font-weight: 700; font-size: .75rem; letter-spacing: .08em; }
+.upop-bar button { background: none; border: 0; color: #111; font-size: .9rem; cursor: pointer; }
+.upop-body { padding: .7rem .9rem; font-size: .92rem; }
+.upop-body p { margin: 0 0 .4rem; text-align: center; }
+.upop-body ul { margin: 0; padding-left: 1.1rem; line-height: 1.4; }
+.upop { max-width: 22rem; }
+nav.downloads { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.2rem 0; }
+nav.downloads a { text-decoration: none; font-weight: 600; font-size: .88rem; color: var(--ink); background: var(--part); border: 1px solid var(--edge); border-radius: 999px; padding: .4em 1em; }
+nav.downloads a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* wip510: the pop-up is closed; the button opens it over the page, click outside / X / Back / Esc close it */
+.upbtn { font: 600 .88rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--part); border: 1px solid var(--accent); border-radius: 999px; padding: .4em 1em; cursor: pointer; }
+.upbtn:hover { color: var(--accent); }
+.uover { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(0,0,0,.6); }
+.uover[hidden] { display: none; }
+.uover .upop { width: 100%; max-width: 24rem; max-height: 90vh; overflow: auto; }
+.uback { display: block; margin: .8rem auto 0; font: 600 .88rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #111; background: var(--accent); border: 0; border-radius: 999px; padding: .45em 1.2em; cursor: pointer; }
+
+/* wip512: Microtonic & Patternarium Compatible title (soft blink like the canvas hint), grey text, manual link beside Future updates, bigger Inspired line */
+.mtp { flex: 1 1 100%; max-width: none; margin: .3rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+.mtp-t { display: inline-block; padding: .35rem .9rem; border: 1px solid var(--accent); border-radius: 12px; color: var(--accent); font-weight: 700; font-size: 1.05rem; animation: canvasblink 1.8s ease-in-out infinite; }
+.mtp-d { flex: 1 1 22rem; max-width: 46rem; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .mtp-t { animation: none; } }
+header p.insp { font-size: 1.15rem; }
+.hbtns { display: flex; flex-wrap: wrap; gap: .5rem; }
+a.upbtn { text-decoration: none; display: inline-block; }
+
+/* wip513: bigger pop-up, each update = a title line + one long line */
+.uover .upop { max-width: 52rem; }
+.uover .upop-bar { padding: .5rem .8rem .5rem 1.2rem; font-size: .85rem; }
+.uover .upop-body { padding: 1.3rem 1.6rem 1.5rem; font-size: 1.1rem; }
+.uover .upop-body > p { font-size: 1.25rem; margin-bottom: 1rem; }
+.uover .upop-body ul { list-style: none; padding: 0; margin: 0; }
+.uover .upop-body li { margin: 0 0 1.1rem; line-height: 1.5; }
+.uover .ut { display: block; color: var(--accent); font-size: 1.12rem; }
+.uover .ud { display: block; color: var(--ink); }
+.uover li.gone .ut, .uover li.gone .ud { opacity: .5; }
+.uover .uflag { display: block; margin-top: .3rem; font-size: .95rem; font-style: italic; color: var(--ink); }
+
+/* wip717: ONE line of square buttons (tools, then What's new / manual / Future updates); on a narrow screen the line slides sideways */
+.hbtns { flex-wrap: nowrap; gap: .25rem; overflow-x: auto; padding: .6rem 0 .5rem; scrollbar-width: thin; align-items: stretch; }
+.hbtns .upbtn { flex: 0 0 auto; border-radius: 4px; padding: .5em .4em; background: transparent; border: 1px solid #5a5e66; color: var(--ink); font: 600 .62rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+.hbtns .upbtn:hover, .hbtns .upbtn:focus-visible { color: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px rgba(255,160,120,.35); }
+.hbtns .upbtn.hglow { color: var(--accent); border-color: var(--accent); animation: hbglow 2.2s ease-in-out infinite; }
+.hbtns .upbtn.hglow + .upbtn.hglow { animation-delay: .5s; }
+header a.coffee { margin-left: auto; align-self: center; font: 600 .88rem -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; text-decoration: none; color: #1c1c1e; background: #ffdd00; border-radius: 999px; padding: .4em 1em; }
+header a.coffee:hover, header a.coffee:focus-visible { color: #000; filter: brightness(1.1); box-shadow: 0 0 10px rgba(255,221,0,.45); }
+.hbtns .upbtn.man { background: var(--accent); color: #111; border-color: var(--accent); }
+.hbtns .upbtn.man:hover { color: #111; box-shadow: 0 0 14px rgba(255,160,120,.6); }
+@keyframes hbglow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,160,120,0); } 50% { box-shadow: 0 0 12px 1px rgba(255,160,120,.55); } }
+@media (prefers-reduced-motion: reduce) { .hbtns .upbtn.hglow { animation: none; } }
+.hbtns .tsep { flex: 0 0 1px; background: #5a5e66; margin: .2rem .1rem; }
+
+/* wip1126: header Tools menu, Read more triangles, a tighter page */
+.toolsmenu { position: fixed; z-index: 900; background: var(--part); border: 1px solid #5a5e66; border-radius: 10px; padding: .3rem; box-shadow: 0 8px 26px rgba(0,0,0,.55); min-width: 15rem; }
+.toolsmenu[hidden] { display: none; }
+.toolsmenu a { display: block; padding: .5rem .8rem; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: .9rem; }
+.toolsmenu a:hover, .toolsmenu a:focus-visible { background: #3d6f9e; color: #fff; outline: none; }
+details.more { margin: .3rem 0 0; }
+details.more > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: .45rem; color: var(--accent); font-weight: 600; font-size: .9rem; padding: .15rem 0; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "\25B6"; font-size: .7em; transition: transform .15s; }
+details.more[open] > summary::before { transform: rotate(90deg); }
+details.more > summary:hover { text-decoration: underline; }
+details.more > :not(summary) { margin-top: .6rem; }
+@media (prefers-reduced-motion: reduce) { details.more > summary::before { transition: none; } }
+header { margin: 0 0 .5rem; }
+.hbtns { padding: .35rem 0 .3rem; }
+.help { margin: .9rem 0 0; gap: .8rem; }
+.help > .hc { padding: .8rem 1rem .9rem; }
+.help .lead { margin: 0 0 .55rem; }
+.help .keyrow { padding: .35rem 0 .45rem; }
+.help .map { margin: .55rem 0 .1rem; }
+.cheat, .credits, .flash { margin: 1rem 0 0; }
+.credits { padding: .85rem 1.1rem .9rem; }
+.credits .note.big { margin: 0 0 .8rem; }
+.credits .note { margin: 0 0 .45rem; }
+.flash p { margin: 0 0 .5rem; }
+.flash.install, .flash { padding-top: .1rem; }
+.flash .fine { margin: .3rem 0 0; }
+nav.downloads { margin: .7rem 0 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* wip1127: header buttons = the EDITOR's lit blue pill; What's new = the PACKS purple breathing glow (editor + emu both 1.8 s) */
+@keyframes packbreath { from { box-shadow: 0 0 4px 0 #b44cff, 0 0 2px #e3b8ff; } to { box-shadow: 0 0 20px 5px #b44cff, 0 0 5px #f0d4ff; } }
+.hbtns { flex: 1 1 100%; flex-wrap: wrap; overflow: visible; gap: 8px 6px; padding: .5rem 0; align-items: center; }
+.hbtns .upbtn { display: inline-flex; align-items: center; height: 38px; padding: 0 8px; border-radius: 19px; border: 2px solid #8cc8ff; background: #2b7de9; color: #fff; font: 700 14px/1 system-ui, sans-serif; letter-spacing: .3px; text-transform: none; text-decoration: none; cursor: pointer; box-shadow: 0 0 9px #3aa3ff; }
+.hbtns .upbtn:hover, .hbtns .upbtn:focus-visible, .hbtns .upbtn.man, .hbtns .upbtn.man:hover { color: #fff; border-color: #8cc8ff; background: #2b7de9; }
+.hbtns .upbtn:hover, .hbtns .upbtn:focus-visible { filter: brightness(1.12); box-shadow: 0 0 9px #3aa3ff; }
+.hbtns .upbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hbtns .upbtn.hglow { color: #fff; border-color: #c77dff; box-shadow: 0 0 10px 1px #b44cff, 0 0 3px #e3b8ff; animation: packbreath 1.8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .hbtns .upbtn.hglow { animation: none; } }
+.hbtns .tsep { display: none; }
+header a.coffee { margin-left: auto; display: inline-flex; align-items: center; height: 38px; padding: 0 9px; border-radius: 19px; border: 2px solid #fff1a0; font: 700 14px/1 system-ui, sans-serif; letter-spacing: .3px; box-shadow: 0 0 9px rgba(255,221,0,.65); }
+/* wip1129: the instructions under the panel = three full-width horizontal bands (title on top, content side by side); phone = as before */
+@media (min-width: 761px) {
+  .help { grid-template-columns: 1fr; gap: .7rem; }
+  .help > .hc { display: grid; column-gap: 1.4rem; row-gap: .45rem; align-items: start; padding: .75rem 1.1rem .85rem; }
+  .help > .hc > h2 { grid-column: 1 / -1; margin: 0; }
+  .help > .hc:nth-child(1) { grid-template-columns: .8fr 2fr 1fr; }
+  .help > .hc:nth-child(1) .how { grid-auto-flow: column; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; column-gap: 1.2rem; }
+  .help > .hc:nth-child(1) .lead, .help > .hc:nth-child(1) .how { margin: 0; }
+  .help > .hc:nth-child(2) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .help > .hc:nth-child(2) .keyrow { border-bottom: 0; padding: .1rem 0; }
+  .help > .hc:nth-child(2) .kk kbd { width: 1.75em; }
+  .help > .hc:nth-child(2) label { grid-column: 3; grid-row: 2; margin: 0; align-self: center; }
+  .help > .hc:nth-child(2) .kmore { grid-column: 1 / -1; grid-row: 3; }
+  .help > .hc:nth-child(3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .help > .hc:nth-child(3) .lead, .help > .hc:nth-child(3) .fine { margin: 0; }
+}
+/* wip1130: only the tracks and ACCENT / FILL / FUNC are shown; white keys + button map sit in a closed "More keys" drop-down */
+.help .kmore summary { cursor: pointer; display: inline-block; font-size: .82rem; font-weight: 600; color: var(--muted); padding: .2rem 0; }
+.help .kmore summary::before { content: "\25B8\00a0"; }
+.help .kmore[open] summary::before { content: "\25BE\00a0"; }
+.help .kmore summary:hover, .help .kmore summary:focus-visible { color: var(--ink); }
+.help .kmore .kbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem 1.4rem; margin-top: .4rem; padding-top: .5rem; border-top: 1px solid var(--edge); }
+.help .kmore .keyrow { border-bottom: 0; padding: .1rem 0; }
+.help .kmore .map { grid-column: 1 / -1; margin: .3rem 0 0; }
+@media (min-width: 761px) { .help .kmore .map { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="uover" id="nover" hidden><div class="upop" role="dialog" aria-modal="true" aria-labelledby="nptitle"><div class="upop-bar"><span id="nptitle">WHAT&#39;S NEW</span><button type="button" id="nopx" aria-label="Back to the panel">&#x2715;</button></div><div class="upop-body"><p id="wn-1913"><b>What&#39;s new in version 1.9.13</b></p><ul><li><b class="ut">Bug fixes</b><span class="ud">Parameter locks now work properly.</span></li><li><b class="ut">Bug fixes</b><span class="ud">Song Edit now follows the song during play.</span></li><li><b class="ut">Bug fixes</b><span class="ud">Parameter locks and automation recording fixed.</span></li></ul><p id="wn-1912"><b>What&#39;s new in version 1.9.12</b></p><ul><li><b class="ut">Paste from Patternarium</b><span class="ud">paste a preset from Patternarium into the FM1 Tonic editor and send it directly to your FM1 Tonic. It now works.</span></li><li><b class="ut">Minor bug fixes</b></li></ul><p id="wn-1911"><b>What&#39;s new in version 1.9.11</b></p><ul><li><b class="ut">New: the FM1 Tonic web editor</b><span class="ud">a page in your browser, next to this one (Editor, in the header menu). Drop, choose or paste presets (also copied from Patternarium), see which of the 30 places are used on the FM-1, and send them over USB with the blue SEND TO FM1 button.</span></li><li><b class="ut">Preset packs in the editor</b><span class="ud">press PACKS, browse a pack on the FM-1 screen, hear every preset with the green PLAY button (or the space bar), and send one preset or the whole pack to your FM-1.</span></li><li><b class="ut">Added Pack: Ibiza Old School</b></li><li><b class="ut">Added Pack: Berlin Spots</b></li><li><b class="ut">Added Pack: Technostalgia</b></li><li><b class="ut">A tidier emulator page</b><span class="ud">a new header menu (Install &amp; Backup, Tools, What&#39;s new, Future updates, User manual, Cheat sheet), shorter instructions, and Read more triangles.</span></li></ul><p id="wn-1910"><b>What&#39;s new in version 1.9.10</b></p><ul><li><b class="ut">Connect two FM-1 over USB-C</b><span class="ud">GLO &gt; USB HOST: a second FM-1 follows your tempo and play / stop, no computer needed. (Know more: manual, chapter 6, Connect two FM-1 over USB-C, English manual for now)</span></li><li><b class="ut">Sound closer to Microtonic</b><span class="ud">the engine is calibrated: voices are about 3 dB quieter, velocity hits louder. (Know more: manual, chapter 8, The engine)</span></li><li><b class="ut">CLOCK OUT on by default</b><span class="ud">on a new unit and after a factory reset. (Know more: manual, chapter 3, GLO, The ones that are not obvious)</span></li><li><b class="ut">A follower stops when the clock stops</b><span class="ud">it says CLOCK LOST: STOPPED. (Know more: manual, chapter 6, Lights, MIDI and USB)</span></li><li><b class="ut">Sidechain: smoother swell, true GR bar</b><span class="ud">(Know more: manual, chapter 3, FX, SIDECHAIN)</span></li><li><b class="ut">Song edit page: new look</b><span class="ud">(Know more: manual, chapter 4, Song mode)</span></li><li><b class="ut">Various fixes in the web page</b></li></ul><p id="wn-199"><b>What&#39;s new in version 1.9.9</b></p><ul><li><b class="ut">Press the FM-1 buttons and turn its knobs from a MIDI controller</b><span class="ud">the remote panel (GLO &gt; REMOTE MIDI CH) now also holds the 14 buttons and the 7 knobs of the FM-1. Pads: notes 80 to 93 (or CC 80 to 93) are FX, SEL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC, OCT- and OCT+; a pad press is the press of the button, so every page change and every button combination works. ACCENT, FILL and FUNC are notes 96, 95 and 94 (and CC 96, 95, 94); the keys of notes 73, 75 and 78 still work. Knobs: CC 70 to 76 (absolute) or CC 60 to 66 (relative) are SELECT, ALGORITHM, PRESET, K1, K2, K3 and K4, and they work on every page and in every question like the real knobs. The FM-1 sends the state of its button lights back as notes, so pads that light from MIDI follow the lit buttons.</span></li><li><b class="ut">New manual section: Connect an Arturia BeatStep Pro</b><span class="ud">the Pro is set in Control mode with Arturia&#39;s MIDI Control Center. The section sits next to Connect a Digitakt or Digitone and gives a suggested layout: the knobs K1 to K4, ALGORITHM and SELECT on 6 of the 16 knobs, your most important sound parameters on the other 10, and the 14 buttons on pads. Both new sections are in the table of contents.</span></li><li><b class="ut">MIDI tables split in two</b><span class="ud">CC per parameter (the sound) and, in the new section Remote panel: buttons and knobs, Notes and CC per button and CC per knob.</span></li><li><b class="ut">A turned knob shows its value in a box, and can grow 35 %</b><span class="ud">a knob that used to zoom over the whole screen now shows its name and value in a box, like the sliders (K1 and K2 in the bottom half, K3 and K4 in the top half). GLO &gt; ZOOM KNOB is back: YES makes the turned K3 or K4 knob grow 35 % where it sits, with the same look as the other knobs, only bigger; NO keeps its size. The turned pan knob of the GLOBAL MIXER obeys the same setting (it used to grow even with NO) and grows 90 % with YES. The SONG screen shows no box.</span></li><li><b class="ut">PERFORM and PATTERNS titles, and a new pattern page</b><span class="ud">with PERFORM LOOK = SQUARES (the default) the PERFORM page now says PERFORM at the top and the pattern page (SEQ, second press) says PATTERNS. The pattern page has a new look: two fixed pads like those of PERFORM, the pattern playing now on the left (NOW) and the next one on the right (NEXT); nothing slides any more. When you cue a pattern its purple pad fades in and then breathes slowly; with no pattern cued the right slot is empty.</span></li><li><b class="ut">A and B lights at the two ends of the SOUND MORPH slider</b><span class="ud">on the PERFORM page the round A and B lights now sit level with the slider, one at each end, and the slider is a little shorter to give them room. They light as before: A when the slider is not all the way at B, B when it is not all the way at A.</span></li><li><b class="ut">ALTER B? asks again at every move, then waits 15 seconds</b><span class="ud">while sound A and sound B are the same, every move of the A / B slider asks ALTER B?. Once it has asked, it does not ask again for 15 seconds, whatever you answered. This replaces the 1.9.8 rule that a NO was kept until the next start-up. If even one setting of one track in B differs from A, the question does not come, and a MIDI CC never asks.</span></li><li><b class="ut">User manual: all six languages are up to date</b><span class="ud">English, Spanish, Italian, French, Portuguese and German have the same text again: the value box and zoom knob, the remote panel with its buttons and knobs, the BeatStep Pro section and ALTER B?.</span></li></ul><p id="wn-198"><b>What&#39;s new in version 1.9.8</b></p><ul><li><b class="ut">Song mode in the FM1 Tonic look</b><span class="ud">the song screen now has the same look as the rest of the firmware: every bar is a rounded card and the bar under the cursor is a raised blue pad. The headings BAR, PATTERN and REPEAT sit over their columns, and the three knobs at the bottom are the skin knobs with BAR, PTN and RPT inside. A repeat is written X2 to X16, then LOOP.</span></li><li><b class="ut">Old skins removed from the firmware</b><span class="ud">GREEN, AMBER, CYAN, RED, MONO and TONIC are deleted from the firmware, which makes room for new functions. They were already gone from the THEME row; a unit that still had one of them starts on GRIGIOTONIC, and saved projects load as before.</span></li><li><b class="ut">Keyboard note off removed for now</b><span class="ud">on the ARP page a key starts the sound and the sound plays its own decay again, as before. The note off is taken out for the moment and will be redone in a future update. Recording notes with REC + PLAY is unchanged.</span></li><li><b class="ut">A / B IDENTICAL, ALTER B?</b><span class="ud">when you move the A / B slider and sound B is still the same as sound A on every track, the FM-1 asks ALTER B? (OCT+ yes, OCT- no) in big letters on the whole screen, so that B is not a copy of A by mistake. Yes gives sound B of all eight tracks a small variation (like ALTER; sound A and the slider do not change), so you can morph at once. No is kept in mind: the question does not come again until the next start-up, or until A and B have been different and are the same again. A MIDI CC never asks. The English manual describes it; the other languages are still to be translated.</span></li><li><b class="ut">Two new manual sections</b><span class="ud">Copy and paste everything (the whole pattern, one track&#39;s steps, one track&#39;s sound, one page of a sound, undo) and Random and alter (random and alter of one track or all 8), each with a cheat sheet at the end and both in the table of contents.</span></li><li><b class="ut">Hold SEQ to stop the sounds</b><span class="ud">the way to cut every sound that is still ringing moves from PLAY to SEQ: hold SEQ for about 0.6 s and the sounds fade out, the sequencer stops and the message SOUNDS STOPPED shows. The page does not change, and a short press of SEQ still changes the page. PLAY is only start / stop now (the two quick presses are gone). SEQ has no help card any more.</span></li><li><b class="ut">A / B slider on ALGORITHM</b><span class="ud">on the PERFORM page the ALGORITHM knob now moves the A / B slider (big steps, the sound glides), the job SELECT had there. On every other page hold ACCENT and turn ALGORITHM (it was ACCENT + SELECT). The pattern page (SEQ, second press) is unchanged: SELECT moves the slider there. SELECT on PERFORM goes on to the REVERB and DELAY pages again.</span></li><li><b class="ut">The MUTE / SOLO page is gone</b><span class="ud">turning ALGORITHM on PERFORM no longer opens the second page with the eight boxes: the room is used by the A / B slider. Mute and solo work as before with the black keys 1 to 8 on PERFORM (FUNC = MUTE mode, FILL = SOLO mode).</span></li></ul><p id="wn-197"><b>What&#39;s new in version 1.9.7</b></p><ul><li><b class="ut">A / B bar in the header</b><span class="ud">the tiny A / B slider in the top line is now a fat bar that always starts from the middle: the blue fill runs from the middle to the left (more A) or to the right (more B), a marker shows where it ends, and a big A and B sit on the two sides (the side that sounds is the bright letter). While the sequencer plays, the bar pulses with the tempo. It works exactly as before: SELECT on the PERFORM pattern page, ACCENT + SELECT on the other pages.</span></li><li><b class="ut">A / B bar: fine and fast</b><span class="ud">the A / B bar now follows how fast you turn: turned slowly it moves 1 value a click (fine control), turned quickly it speeds up, so the whole bar is crossed in a few clicks.</span></li><li><b class="ut">RANDOM ALL is a diamond</b><span class="ud">the RANDOM ALL button on the GLO first page (VEL) is now a diamond (a square turned 45 degrees) instead of a round button, so it cannot be mistaken for the single RANDOM button, which stays round.</span></li><li><b class="ut">RNDM becomes ALTR</b><span class="ud">while you hold a track key (black keys 1 to 8) on the SEL page, or track key 8 on the GLO first page, the RNDM button says ALTR, because turning knob 4 then ALTERS the sound instead of randomizing it.</span></li><li><b class="ut">ALTER of one track is heard</b><span class="ud">when you ALTER a single track (SEL page, hold a track key + turn knob 4) and the sequencer is stopped, the altered sound plays, just like the single RANDOM. While the pattern plays you hear it in the pattern. ALTER ALL stays silent, like RANDOM ALL.</span></li><li><b class="ut">Copy one track&#39;s pattern</b><span class="ud">hold FUNC + ACCENT, hold a track key (black keys 1 to 8) and press a white key (a pattern): that track of that pattern is copied (message T3 P5 COPIED). The COPY-PASTE MODE starts as for a whole pattern: the white keys blink and the screen says PRESS PATTERN TO PASTE. A white key then pastes only that track (steps, accents, fills, late offsets, notes, motion and chance) into that pattern; the other tracks of the pattern stay.</span></li><li><b class="ut">White keys are white</b><span class="ud">in the web emulator and in the manual&#39;s panel picture the 16 white keys are now really white, and the blue line inside each key is its light: it is the only part that lights or blinks (as on the FM-1). A white rectangle around the keys carries the label WHITE KEYS = TRIGS / PATTERNS (trigs normally, patterns with FUNC), on the black tray.</span></li><li><b class="ut">A / B slider: MIDI CC 115 and big steps on PERFORM</b><span class="ud">MIDI CC 115 now moves the A / B slider (0 = A, 127 = B): one slider for the whole kit, so it works on any track or channel the CC mode accepts. On the PERFORM page and the pattern page, SELECT now moves the slider in big steps: one click = 4 values (the ends are exactly 0 and 127) and a quick turn 2 or 3 clicks at once, so the whole slider is crossed in about 32 slow or 11 quick clicks instead of 127. The sound glides between the places (and after a CC), so it stays smooth. ACCENT + SELECT stays fine, 1 value a click.</span></li><li><b class="ut">Smoother pattern pad movement</b><span class="ud">on the PERFORM page and the pattern page, when the next pattern is cued, the blue pad now glides to the left in one smooth, soft-landing movement instead of stepping in a straight line. It moves the same at any frame rate. The purple pad is as before.</span></li><li><b class="ut">User manual: English is up to date</b><span class="ud">the English manual now describes everything new in 1.9.6 and 1.9.7: the new header and the A / B bar, the pattern pads and PERFORM LOOK, ALTER (one track or all eight) and the ALTR button, the diamond RANDOM ALL, the GLOBAL knob order (tempo first), the two quick PLAY presses, the 1 second CLEAR ALL, AUTOSAVE OFF keeping your sound, copying one track of a pattern, and note on / note off on the ARP page. It also fixes the two random rows that were swapped. The other languages are done too (see below).</span></li><li><b class="ut">User manual: Spanish is up to date</b><span class="ud">the Spanish manual (Español) now has everything the English one has: the new header and the A / B bar, the A / B sound morph and lock chapter, the Record and sequencer mode and Song mode chapters, PERFORM LOOK, ALTER and RANDOM ALL, the GLOBAL knob order, the two quick PLAY presses, CLEAR ALL PATTERNS, copying one track of a pattern, note on / note off on the ARP page and AUTOSAVE OFF keeping your sound.</span></li><li><b class="ut">User manual: Italian is up to date</b><span class="ud">the Italian manual (Italiano) now has everything the English one has: the new header and the A / B bar, the A / B sound morph and lock chapter, the Record and sequencer mode and Song mode chapters, PERFORM LOOK, ALTER and RANDOM ALL, the GLOBAL knob order, the two quick PLAY presses, CLEAR ALL PATTERNS, copying one track of a pattern, note on / note off on the ARP page and AUTOSAVE OFF keeping your sound.</span></li><li><b class="ut">User manual: French is up to date</b><span class="ud">The French manual (Français) now has everything the English one has: the new header and the A / B bar, the A / B sound morph and lock chapter, the Record and sequencer mode and Song mode chapters, PERFORM LOOK, ALTER and RANDOM ALL, the GLOBAL knob order, the two quick PLAY presses, CLEAR ALL PATTERNS, copying one track of a pattern, note on / note off on the ARP page and AUTOSAVE OFF keeping your sound.</span></li><li><b class="ut">User manual: Portuguese and German are up to date</b><span class="ud">The Portuguese manual (Português) and the German manual (Deutsch) now have everything the English one has: the new header and the A / B bar, the A / B sound morph and lock chapter, the Record and sequencer mode and Song mode chapters, PERFORM LOOK, ALTER and RANDOM ALL, the GLOBAL knob order, the two quick PLAY presses, CLEAR ALL PATTERNS, copying one track of a pattern, note on / note off on the ARP page and AUTOSAVE OFF keeping your sound. All six languages now have the same text.</span></li></ul><p id="wn-196"><b>What&#39;s new in version 1.9.6</b></p><ul><li><b class="ut">A / B sound morph</b><span class="ud">every track now keeps two sounds, A and B, and ONE slider morphs all eight tracks between them: you hear A at the left end, B at the right end and a smooth blend in between. On the PERFORM page and on the PATTERN page (SEQ, second press) the slider moves with the SELECT knob; on every other page hold ACCENT and turn SELECT. To make your B sound, put the slider at the right end and edit: at the place of one of the two sounds you change that sound; anywhere else the older of the two sounds moves to where the slider is, and the other knobs of the track keep what you were hearing, so nothing jumps. LEVEL, PAN and the SENDS are not morphed, and the settings you choose (a wave shape, for example) switch at the half. Both sounds are saved with the project, the autosave, the backups and every SAVE AS preset; older projects and presets load as they were.</span></li><li><b class="ut">A / B lock for every track</b><span class="ud">on the NOISE FILTER page (LFO button) knob 4 is the lock of the selected track: turn right for OPEN, then A, then B (turn left to go back; ENV held + turn = OPEN). A locked track ignores the slider and plays its own A or its own B, and what you edit goes to that sound only; the other tracks keep following the slider. The lock is saved with each pattern, so a pattern change brings the locks of the new pattern at once. The locks are not part of a SAVE AS preset.</span></li><li><b class="ut">The SOUND MORPH slider on the PERFORM page, and a new header</b><span class="ud">the PERFORM page has the SOUND MORPH slider under the pattern number, above the knobs. On the other pages the header (the top line) now shows only the A / B slider and the battery; hold FUNC to see the pattern, the bank and the track (with the tempo, the play triangle and the REC dot). The PERFORM and ARP pages keep their header.</span></li><li><b class="ut">Pattern pads</b><span class="ud">on the PERFORM page and on the PATTERN page the pattern number is now a raised blue pad (P1), and when you cue another pattern the pad slides to the left and a purple pad with the next pattern blinks on the right. In the GLO settings list, PERFORM LOOK = NUMBER brings the big number back; SQUARES (the pads) is the default, also for older projects.</span></li><li><b class="ut">ALTER: one track or all</b><span class="ud">ALTER makes a small change to a sound (about 6 % of each range; level, pan, sends and choices are not touched). On the SEL page (PITCH MOD) hold a track key (black keys 1 to 8) and turn knob 4: ALTER of that track only. On the GLO first page (VELOCITY) hold track key 8 and turn knob 4: ALTER of all eight tracks. Knob 4 alone shows a reminder.</span></li><li><b class="ut">GLOBAL page: tempo first</b><span class="ud">knob 1 is the TEMPO and knob 2 is QUANTIZATION (they were swapped), knob 3 is FILL RATE as before. The tempo is a big number on a raised pad in the middle of the page.</span></li><li><b class="ut">Two quick PLAY presses stop the sounds</b><span class="ud">press PLAY twice quickly (within half a second) and every sound that is still ringing fades out at once, the sequencer stops, and the message SOUNDS STOPPED shows. A single press starts and stops as before. It saves you from long, loud sounds.</span></li><li><b class="ut">CLEAR ALL PATTERNS: hold 1 second</b><span class="ud">fUNC + PLAY held for 1 second (it was 3) turns CLEAR PATTERN? into CLEAR ALL PATTERNS?, and after YES the sequencer goes to pattern 1.</span></li><li><b class="ut">AUTOSAVE OFF keeps your sound</b><span class="ud">with AUTOSAVE OFF the patterns still wait for SAVE, but the sound, the two A / B sounds and the slider are now kept by themselves a moment after you change them, so a power cut no longer loses them.</span></li><li><b class="ut">CLEAR PATTERN from the start</b><span class="ud">the red CLEAR PATTERN button under REC / PLAY of the emulator is now there as soon as the page opens (it used to appear only after the first PLAY).</span></li><li><b class="ut">User manual: English describes the A / B morph and lock</b><span class="ud">the English manual now has a chapter on the A / B sound morph and the A / B lock. The other languages are not in the manual yet.</span></li></ul><p id="wn-195"><b>What&#39;s new in version 1.9.5</b></p><ul><li><b class="ut">A simpler GLOBAL page</b><span class="ud">the three sliders are gone. The TEMPO is a big number in the middle of the page, turned with knob 2. Knob 1 is QUANTIZATION (it shows its big value when you turn it) and knob 3 is FILL RATE, as before; knob 4 is free. SWING is no longer on this page: it stays on the SEQ page (knob 4) and in the SWING setting.</span></li><li><b class="ut">GLOBAL and MEMORY swap places</b><span class="ud">on the GLO button, GLOBAL is now the 4th press (VEL, MIXER, COMP, GLOBAL) and the MEMORY page is behind it: turn ALGORITHM right to see MEMORY, left to come back to GLOBAL. The next GLO press still opens the SETTINGS list.</span></li><li><b class="ut">NEROTONIC: clearer RNDM buttons</b><span class="ud">on the dark skin the RNDM letters are white on the blue button (GLO first page) and black on the purple button (SEL page), so both read well.</span></li><li><b class="ut">RANDOM ALL stays silent</b><span class="ud">RANDOM ALL no longer plays one track to hear it (one voice says nothing about eight new sounds); the single RANDOM still plays the new sound when the pattern is stopped.</span></li><li><b class="ut">The two RANDOM buttons swap places</b><span class="ud">RANDOM ALL is now on the GLO first page: hold FILL and turn knob 4 (FILL is an extra safety layer, knob 4 alone or with FUNC only shows a reminder). The random sound for the selected track is now on the SEL page: hold FUNC and turn knob 4. The button colours stay where they were (blue on the GLO page, purple on the SEL page).</span></li><li><b class="ut">LOW CUT ring: the mirror of HIGH CUT</b><span class="ud">on the HOME page (MIX 2) and in its zoom, the LOW CUT ring is lit all round at 20 Hz (nothing cut) and goes grey, with no colour, at 663 Hz; the HIGH CUT ring is lit at its open end (22 kHz) and empties as you turn it left, so the two now move the same way.</span></li><li><b class="ut">User manual</b><span class="ud">the GLOBAL and MEMORY rows and the GLO order, in all languages.</span></li></ul><p id="wn-194"><b>What&#39;s new in version 1.9.4</b></p><ul><li><b class="ut">Skin and screen colour are two settings</b><span class="ud">in the SETTINGS list, THEME is the skin (GRIGIOTONIC or NEROTONIC) and the new SCREEN COLOUR row under it is the light colour: ROSSO, ARANCIO, GIALLO, VERDE, BLU or VIOLA. Mix them as you like: GRIGIOTONIC can now be red, orange, yellow, green or violet too (BLU is the colour it always had). A unit that had a NEROTONIC colour keeps it.</span></li><li><b class="ut">Old skins are gone from the THEME row</b><span class="ud">THEME now offers only GRIGIOTONIC and NEROTONIC. A unit that still had one of the old skins (GREEN, AMBER, CYAN, RED, MONO, TONIC) starts on GRIGIOTONIC.</span></li><li><b class="ut">Install page: other firmware</b><span class="ud">if your FM-1 runs firmware we do not recognize, the Install page shows a red warning (back up your FM-1 first, everything on it could be lost) and asks you to tick a box once; then Install works with no more warnings. The original M-VAVE firmware and FM1 Tonic are recognized as before.</span></li><li><b class="ut">User manual</b><span class="ud">the THEME and SCREEN COLOUR rows, in all languages.</span></li></ul><p id="wn-193"><b>What&#39;s new in version 1.9.3</b></p><ul><li><b class="ut">Zoom: bigger names and values</b><span class="ud">when you turn a knob, the grey name and the value are bigger, so the value is easy to read.</span></li><li><b class="ut">PITCH MOD RATE shows its unit</b><span class="ud">ms when the shape is DECAY, Hz (kHz) when it is SINE or RANDOM.</span></li><li><b class="ut">First pitch shape named DECAY</b><span class="ud">on the PITCH MOD page (the NOISE ENVELOPE page keeps EXPONENTIAL).</span></li><li><b class="ut">NEROTONIC VIOLA</b><span class="ud">the last NEROTONIC colour is now a bluish purple called VIOLA (it was ROSA, a pink).</span></li><li><b class="ut">NEROTONIC: cleaner waveform buttons</b><span class="ud">the unlit round mode buttons no longer sit in a grey smudge: only a faint thin shadow is left.</span></li><li><b class="ut">User manual</b><span class="ud">new Clave recipe and every RATE written as the screen shows it, in all languages.</span></li></ul><p id="wn-192"><b>What&#39;s new in version 1.9.2</b></p><ul><li><b class="ut">NEROTONIC</b><span class="ud">a dark skin with a black ground, white words, and the light colour you choose. In the SETTINGS list, turn THEME to NEROTONIC (since 1.9.4 the colour is the SCREEN COLOUR row under it: ROSSO, ARANCIO, GIALLO, VERDE, BLU or VIOLA).</span></li><li><b class="ut">LOUD is louder</b><span class="ud">OUTPUT = LOUD now gives about 6 dB more level, caught by the master limiter (with LIMIT on). NORMAL is unchanged.</span></li><li><b class="ut">Starts on the OSCILLATOR page</b><span class="ud">when you switch on the FM-1, and in the emulator on the web page, it opens on the OSCILLATOR page.</span></li><li><b class="ut">Mode names: EXPONENTIAL is bigger</b><span class="ud">on the PITCH MOD and NOISE ENVELOPE pages the name EXPONENTIAL now has the same size as SINE, RANDOM and the other names.</span></li><li><b class="ut">User manual</b><span class="ud">updated to the new functions, in all languages.</span></li></ul><p id="wn-191"><b>What&#39;s new in version 1.9.1</b></p><ul><li><b class="ut">CHORUS</b><span class="ud">a new effect on the SENDS page: knob 3 is the chorus send of the selected track, shown with blue diamonds that come out from behind the middle one as you turn it up. Every track has its own send, saved with the project, the autosave, the backups and the presets. A wide, full chorus.</span></li><li><b class="ut">MIDI: CC 114 = chorus send</b><span class="ud">a controller can set the chorus send of a track (0-127), the same as knob 3 on the SENDS page.</span></li><li><b class="ut">SIDECHAIN has its own page</b><span class="ud">in the GRIGIOTONIC theme: knob 1 is the THRESHOLD, knob 2 the INPUT track. The blue animation is the live level of the input track with a tick that holds its peak, and the purple bar on the right shows only the gain reduction.</span></li><li><b class="ut">SENDS knob 4 = SIDECHAIN THRESHOLD</b><span class="ud">turning it takes you to the SIDECHAIN page, where you choose the input. ALGORITHM opens the same page. No knob of the SENDS page zooms.</span></li><li><b class="ut">Blinking triangles</b><span class="ud">every triangle hint blinks at the same speed as the one on the PERFORM page. The SIDECHAIN page has a way-back triangle pointing left.</span></li><li><b class="ut">GLOBAL page moved</b><span class="ud">GLOBAL (RATE, SWING, FILL RATE, TEMPO) is now the second page of GLO &gt; MEMORY: press GLO until MEMORY, then turn ALGORITHM right (left goes back). HOME has two pages, MIX 2 and PERFORM.</span></li><li><b class="ut">MEMORY page: new look</b><span class="ud">GLO &gt; MEMORY (in the GRIGIOTONIC theme) shows a pill that fills with blue as the project memory fills. The percentage sits on the fill, a purple line marks 90 %, and from 90 % the pill turns purple and says NEARLY FULL (FULL at 100 %).</span></li><li><b class="ut">Mode names</b><span class="ud">on the OSCILLATOR, NOISE FILTER, NOISE ENVELOPE and PITCH MOD pages, turning knob 1 shows the name of the waveform, the filter, the envelope or the pitch shape (EXPONENTIAL, SINE, RANDOM) in the box at the bottom, as the Hz box does for knob 2.</span></li><li><b class="ut">Song REPEAT up to x16</b><span class="ud">in song mode a line can repeat from x1 to x16 times (it was x1 to x8), then LOOP.</span></li><li><b class="ut">Update check on the web page</b><span class="ud">when your FM-1 is plugged in and the page may use MIDI, it tells you if a newer FM1 Tonic is out and offers the backup and the update (Chrome or Edge).</span></li><li><b class="ut">Changed items are greyed</b><span class="ud">an older What&#39;s new item that no longer applies is greyed, with a note and a link to read more in the version that changed it.</span></li><li><b class="ut">User manual</b><span class="ud">updated to the new functions, in all languages.</span></li></ul><p><b>What&#39;s new in version 1.8h</b></p><ul><li><b class="ut">TRIG % only while the step is held</b><span class="ud">the big TRIG % screen goes away as soon as you let go of the step.</span></li><li><b class="ut">Simple SAVE: one screen</b><span class="ud">SAVE shows SAVE HERE? with the place number and the project&#39;s name. SELECT picks another place (1-30), ALGORITHM makes another name, OCT+ saves, OCT- cancels. The old CHOOSE SLOT step is gone.</span></li><li><b class="ut">SELECT and ALGORITHM swapped on SEQ and ARP</b><span class="ud">SELECT is now the track, ALGORITHM is the step page.</span></li><li><b class="ut">ARP knobs</b><span class="ud">K2 is AUTOSCROLL (like on SEQ), K4 is OCTAVE.</span></li><li><b class="ut">Swing is global</b><span class="ud">a new GLO setting SWING: GLOBAL or PER PATTERN. GLOBAL is the default.</span></li><li><b class="ut">Same top bar on every page</b><span class="ud">three chips: the pattern, PATTERN BANK 1 or 2 (red in bank 2) and the track, with no page name. The battery is bigger.</span></li><li><b class="ut">Manual</b><span class="ud">a Patterns section, and quick cheat sheets for Patterns, Song mode and Saving.</span></li></ul><p><b>What&#39;s new in version 1.8e</b></p><ul><li><b class="ut">ARP page: new look</b><span class="ud">a piano keyboard on the left, your notes as round balls with soft tails in the sequencer colours; OCT- / OCT+ move the octave you see, and notes of another octave are pale with +1 or -1.</span></li><li><b class="ut">Pattern bank (beta)</b><span class="ud">hold FUNC and turn SELECT to choose patterns 1-16 or 17-32 on SEQ, ARP, SONG and HOME. Bank 2 is a beta: a saved project still keeps only patterns 1-16, so patterns 17-32 are lost when you save and load.</span></li><li><b class="ut">New top bar on SEQ and ARP</b><span class="ud">three chips: the pattern, PATTERN BANK 1 or 2 (red in bank 2) and the track.</span></li><li><b class="ut">REC dot in the top bar</b><span class="ud">on every page the red dot now blinks like the REC button.</span></li></ul><p id="wn-18d"><b>What&#39;s new in version 1.8d</b></p><ul><li><b class="ut">Projects keep patterns 1-16</b><span class="ud">a project you save (SAVE, quick save or rename) now keeps all 16 patterns. Before, only patterns 1-8 were kept and 9-16 came back empty. Older projects and the factory presets load as before.</span></li><li><b class="ut">Clear all patterns</b><span class="ud">hold FUNC and PLAY for 3 seconds: the usual CLEAR PATTERN? appears first, then after 3 seconds it changes to CLEAR ALL PATTERNS? with [OCT-] NO and [OCT+] YES. OCT+ empties every pattern (trigs, accents, fills, notes, microtiming) and keeps your sounds, presets, song and settings. A short tap works as before.</span></li><li><b class="ut">Mixer: solo and audition</b><span class="ud">on the GLO mixer a black key is now SOLO (several at once, FILL clears them all), and FUNC held + a black key 1-8 plays that track so you can hear it, without changing anything. The mixer has no mute any more: mute stays on PERFORM and the pattern page.</span></li><li><b class="ut">Song patterns: see which are empty</b><span class="ud">on the song patterns screen (FUNC + SEQ on an empty song) the white keys 1-16 light up when the pattern has notes and stay dark when it is empty.</span></li><li><b class="ut">30 places</b><span class="ud">the PRESETS knob now turns through 30 places (before: 40). Places 1 and 2 are demo presets; places 3-30 are yours, and you can save over the demos too.</span></li><li><b class="ut">A project keeps its song, knob moves and ARP notes</b><span class="ud">SAVE, quick save and rename now store the song, the recorded knob moves and the per-step ARP notes together with the project, and loading it brings them back. If a project does not fit, the FM-1 shows MEMORY FULL: NOT SAVED and writes nothing.</span></li><li><b class="ut">Back up and restore one file per place</b><span class="ud">on this page, Back up my projects gives one zip with one file per place (01 to 30), the song and notes inside the same file. Restore my projects puts each file back into its place, and Clear all places empties 1-30. Export as .mtpreset works for places 1-30. Old backups numbered 31-40 are skipped with a message.</span></li></ul><p><b>What&#39;s new in version 1.8c</b></p><ul><li><b class="ut">Battery indicator</b><span class="ud">three stages in the top right corner of the screen (3 green = full, 2 amber, 1 = one red segment blinking, blue = on USB power). At the last stage a full-screen LOW BATTERY warning appears: plug your device, and press HOME to close it.</span></li><li class="gone"><b class="ut">Sidechain is now a real compressor</b><span class="ud">SENDS page (press HOME twice): knob 3 is the THRESHOLD, from 0.0 dB (all the way right, off) down to -59 dB, then -INF at the very end; knob 4 is the INPUT track (the kick). Turn ALGORITHM right on that page to choose which tracks the sidechain turns down. Fixed 4:1, attack 1 ms, release 30 ms, and the dot shows the real gain reduction.</span><span class="uflag">Changed drastically in version 1.9.1 · <a href="#wn-191" data-wn="wn-191">read more in What&#39;s new 1.9.1</a></span></li><li><b class="ut">Global accent +1 to +10</b><span class="ud">GLO, press it five times to reach the SETTINGS list, then GLOBAL ACCENT: how strong the accent of the AC track is, from +1 to +10, default +3 (+10 = the old full accent). A track&#39;s own accent stays full.</span></li><li><b class="ut">Random all voices</b><span class="ud">SEL page (first press): the 4th place is a purple RNDM button. Hold FUNC and turn knob 4: a new safe random sound for all 8 tracks at once. Knob 4 alone only shows a reminder.</span></li><li class="gone"><b class="ut">Mixer mute and solo</b><span class="ud">GLO twice (the mixer): tap FUNC for MUTE mode, tap FILL for SOLO mode, then black keys 1-8 mute or solo the tracks (a track the solo silences turns grey). White keys 1-16 pick the next pattern. Tap FUNC or FILL again to clear all mutes or all solos.</span><span class="uflag">Changed drastically in version 1.8d · <a href="#wn-18d" data-wn="wn-18d">read more in What&#39;s new 1.8d</a></span></li><li class="gone"><b class="ut">Mute and solo stay on</b><span class="ud">the mode you chose (FUNC = mute, FILL = solo) stays when you leave the page and come back.</span><span class="uflag">Changed in version 1.8d: on the GLO mixer there is no mute any more (a black key solos, FUNC plays the track); PERFORM and the pattern page keep it · <a href="#wn-18d" data-wn="wn-18d">read more in What&#39;s new 1.8d</a></span></li><li><b class="ut">Key blinks at the speed you asked for</b><span class="ud">hold FUNC: the key of the playing pattern blinks slowly; a muted track&#39;s key blinks faster and a soloed track&#39;s key the fastest. On PERFORM, the pattern page and the GLO mixer the black keys no longer flash at every hit, so mute and solo are easy to read.</span></li><li><b class="ut">Song screen: LOOP and lines</b><span class="ud">enter song mode with FUNC + SEQ, then OCT+. On the SONG screen knob 3 REPEAT goes from x1 to x8 and then LOOP, which plays that bar until you stop. OCT+ adds a line after the cursor and OCT- deletes the line.</span></li><li><b class="ut">Song screen: ALGORITHM and key lights</b><span class="ud">turn ALGORITHM to move the bar row, like knob 1 (it stops at both ends). The white keys show the patterns: lit = has notes, dark = empty, and the pattern of the bar under the cursor blinks.</span></li><li><b class="ut">PERFORM in song mode</b><span class="ud">press FX twice while the song plays: a purple PATTERN box blinks with the pattern the song plays next, and the big number shows the one playing now. The white keys do nothing in song mode, because the song decides. Outside song mode they cue the next pattern and the same purple box announces it. Same picture in the Grigiotonic skin.</span></li></ul><p><b>What&#39;s new in version 1.8b</b></p><ul><li><b class="ut">SENDS page: cube and circle</b><span class="ud">in the Grigiotonic skin the two faders are gone: a blue cube fills like a liquid for the reverb send, and a blue circle gets more rings, from the middle out, for the delay send. REVERB and DELAY are written under them, and these two knobs no longer zoom.</span></li><li class="gone"><b class="ut">Sidechain knobs reordered</b><span class="ud">on the SENDS page the third knob is now the sidechain threshold and the fourth the sidechain input, closed together in a blue outline in the Grigiotonic skin.</span><span class="uflag">Changed drastically in version 1.9.1 · <a href="#wn-191" data-wn="wn-191">read more in What&#39;s new 1.9.1</a></span></li><li><b class="ut">Footer hints in black</b><span class="ud">in the Grigiotonic skin the hint line at the bottom of every page is now all black, with no blue words.</span></li></ul><p><b>What&#39;s new in version 1.8a</b></p><ul><li><b class="ut">Level and distortion tied in Random</b><span class="ud">the louder a track&#39;s level is, the lower the random distortion goes, so a loud level and a heavy distortion never come together.</span></li><li><b class="ut">Step pages on the third knob</b><span class="ud">turn SELECT on the sequencer and the arp page to see 1-16, 17-32 and so on big on the third knob; a short loop never shows an empty page.</span></li><li><b class="ut">Sidechain threshold like the compressor</b><span class="ud">the sidechain threshold knob now runs like the compressor&#39;s: all the way right is off, turning left turns the tracks down more.</span></li></ul><button type="button" class="uback" id="nback">Back to the panel</button></div></div></div>
+<div class="uover" id="uover" hidden><div class="upop" role="dialog" aria-modal="true" aria-labelledby="uptitle"><div class="upop-bar"><span id="uptitle">FUTURE UPDATES</span><button type="button" id="upopx" aria-label="Back to the panel">&#x2715;</button></div><div class="upop-body"><p><b>Coming in future updates</b></p><ul><!--fu--><li><b class="ut">Wi-Fi / Bluetooth (in research)</b><span class="ud">the team is exploring wireless connections. Nothing is confirmed yet.</span></li><li><b class="ut">PO-32 data send via audio</b><span class="ud">send patterns and sounds to a Pocket Operator PO-32 by audio, the same way Microtonic does it.</span></li><li><b class="ut">Second processor core (being studied)</b><span class="ud">the FM-1 has two processor cores and the sound engine of the FM1 Tonic uses only one of them. We are studying how to share the work between the two to give the machine more headroom: fewer risks of crackles on the heaviest patterns and room for more features. Nothing is confirmed yet.</span></li><li><b class="ut">Keyboard notes: true length (to fix)</b><span class="ud">on the ARP keyboard the note on and note off of every key will keep its true length: the sound lasts as long as you hold the key, and the length is stored with the recorded note so the sequencer plays it back the same way.</span></li><li><b class="ut">The screen follows the MIDI knob</b><span class="ud">when a MIDI controller moves a parameter with a control change (CC), the FM-1 jumps to the page where that parameter lives, wherever you are, so you always see what you are turning. A knob assigned to the A / B slider, for example, takes you to the page with the slider. A setting will let you switch it off and keep the screen where it is.</span></li><li><b class="ut">Better look for the warning messages</b><span class="ud">the warning messages on the FM-1 screen will get a better, cleaner look.</span></li><!--/fu--></ul><button type="button" class="uback" id="uback">Back to the panel</button></div></div></div>
+<main>
+<header>
+  <h1><span class="fm">FM1</span> <span class="tn">TONIC</span></h1>
+  <p class="insp">Inspired by Microtonic VST by Sonic Charge, FM1 TONIC is an 8-voice drum synthesizer.</p>
+  <div class="hbtns"><a class="upbtn tl" href="#flash-h">Install &amp; Backup</a><a class="upbtn tl" id="editorbtn" href="../editor/">Editor</a><button type="button" class="upbtn tl" id="toolsbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="toolsmenu">Tools &#9662;</button><span class="tsep" aria-hidden="true"></span><button type="button" class="upbtn hglow" id="nbtn" aria-haspopup="dialog">What&#39;s new in 1.9.13</button><button type="button" class="upbtn" id="upbtn" aria-haspopup="dialog">Future updates</button><a class="upbtn man" href="downloads/FM1-Tonic-manual.html" target="_blank" rel="noopener">User manual <!--mv-->1.9.10.1<!--/mv--></a><a class="upbtn tl" href="#cheat" onclick="var d=document.getElementById('cheat');if(d){var m=d.closest('details.more');if(m)m.open=true;d.open=true}">Cheat sheet</a><a class="coffee" id="coffee" href="https://ko-fi.com/luigirossi" target="_blank" rel="noopener">&#9749; Buy me a coffee</a><!-- DONATE_URL: the one place to set your address (also on editor/) --></div>
+</header>
+<div id="toolsmenu" class="toolsmenu" role="menu" hidden><a role="menuitem" href="#xmt-h">Upload / export .mtpresets</a><a role="menuitem" href="#recv-h">Receive projects</a><a role="menuitem" href="#prs-h">Restore projects</a></div>
+
+<p class="turn">Press Full screen under the panel: the phone turns sideways and the panel fills the screen.</p>
+<div id="pastebar" class="pastebar" role="region" aria-label="Preset pasted" hidden>
+  <button type="button" id="pb-x" class="pbx" aria-label="Dismiss">&times;</button>
+  <div id="pb-name" class="pbname"></div>
+  <button type="button" id="pb-send" class="pbsend">SEND TO FM1 TONIC</button>
+  <progress id="pb-bar" max="100" value="0" hidden aria-label="Send progress"></progress>
+  <div id="pb-status" class="pbst" role="status"></div>
+</div>
+<div class="devicebox" id="devicebox">
+<button class="appx" id="appx" type="button" aria-label="Exit full screen">&#x2715;</button>
+<div class="device" id="device" role="group" aria-label="The FM-1" tabindex="-1">
+  <svg id="panel" viewBox="0 0 1000 566" aria-hidden="true" focusable="false"></svg>
+  <canvas id="screen" width="240" height="240" role="img" aria-label="The FM-1's screen."></canvas>
+  <div class="controls" id="controls" inert></div>
+  <button type="button" class="clrpat" id="clrpat">Clear pattern</button>
+  <div class="start" id="start"><button id="go" type="button">Switch on</button></div>
+  <div hidden id="descs"></div>
+</div>
+</div>
+
+<p class="canvas" id="canvas-note"><b>Preset 9 = blank canvas.</b> Turn PRESETS to 09 and press YES / UP: you get the sounds with no trigs at all, to try and build your own beat.</p>
+
+<div class="bar">
+  <span id="status" role="status">Off. Sound starts when you switch it on.</span>
+  <span id="alert" role="alert"></span>
+  <button id="fs" type="button" title="The panel fills the whole screen, like an app">Full screen</button>
+  <button id="mute" type="button" aria-pressed="false">Mute</button>
+  <span class="cpu" id="cpu"></span>
+  <button id="wavs" type="button" disabled title="One hit of each of the 8 voices of the sound playing now, as WAV files in one zip">Download the 8 voices</button>
+  <button id="reset" type="button" title="Forget the saved patterns and sound, and start again from the factory settings">Factory reset</button>
+</div>
+
+<section class="help" aria-label="How to play with the keyboard and the mouse">
+  <div class="hc">
+    <h2>Hold down more than one button</h2>
+    <p class="lead">Some things need two buttons at once. Hold the first, then press the second.</p>
+    <dl class="how">
+      <dt>Mouse</dt><dd><kbd>Shift</kbd>-click or right-click a button to hold it. Click again to let go.</dd>
+      <dt>Keyboard</dt><dd><kbd>Shift</kbd> + a shortcut key holds it. Press it again to let go.</dd>
+    </dl>
+    <div class="eg"><span class="egh">Example</span>
+      <span class="steps"><kbd>Shift</kbd><i>+</i><kbd>-</kbd><em>holds FUNC</em></span>
+      <span class="steps"><kbd>9</kbd><em>copies the pattern</em></span>
+      <span class="steps"><kbd>/</kbd><em>song mode</em></span>
+    </div>
+  </div>
+  <div class="hc">
+    <h2>Tracks and keys</h2>
+    <div class="keyrow"><span class="kl">Select track 1 to 8</span><span class="kk"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><kbd>5</kbd><kbd>6</kbd><kbd>7</kbd><kbd>8</kbd></span></div>
+    <div class="keyrow"><span class="kl">ACCENT &middot; FILL &middot; FUNC</span><span class="kk"><kbd>9</kbd><kbd>0</kbd><kbd>-</kbd></span></div>
+    <details class="kmore"><summary>More keys</summary><div class="kbody">
+    <div class="keyrow"><span class="kl">White keys 1&ndash;8</span><span class="kk"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd><kbd>T</kbd><kbd>Y</kbd><kbd>U</kbd><kbd>I</kbd></span></div>
+    <div class="keyrow"><span class="kl">White keys 9&ndash;16</span><span class="kk"><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd></span></div>
+    <ul class="map">
+      <li><kbd>Space</kbd><span>PLAY</span></li><li><kbd>Enter</kbd><span>REC</span></li><li><kbd>Esc</kbd><span>HOME</span></li>
+      <li><kbd>Z</kbd><span>OCT&minus;</span></li><li><kbd>X</kbd><span>OCT+</span></li><li><kbd>C</kbd><span>SEL</span></li>
+      <li><kbd>V</kbd><span>FX</span></li><li><kbd>B</kbd><span>ENV</span></li><li><kbd>N</kbd><span>LFO</span></li>
+      <li><kbd>M</kbd><span>EDIT</span></li><li><kbd>,</kbd><span>GLO</span></li><li><kbd>.</kbd><span>SAVE</span></li>
+      <li><kbd>/</kbd><span>SEQ</span></li><li><kbd>&uarr;</kbd><kbd>&darr;</kbd><span>SELECT</span></li>
+    </ul>
+    </div></details>
+    <label><input type="checkbox" id="shortcuts" checked> Keyboard shortcuts</label>
+  </div>
+  <div class="hc">
+    <h2>Saving</h2>
+    <p class="lead">SAVE keeps your patterns in this browser, the way the FM-1 keeps them in its memory. A factory reset forgets them.</p>
+    <p class="fine">This is the real firmware running, not a recording, at the FM-1's 44.1 kHz.</p>
+  </div>
+</section>
+
+  <nav class="downloads" aria-label="Downloads">
+    <a href="downloads/FM1-Tonic-cheat-sheet.pdf" download>Button combinations cheat sheet (PDF)</a>
+    <a href="downloads/FM1-Tonic-manual.html" target="_blank" rel="noopener">User manual <!--mv-->1.9.10.1<!--/mv--> (all languages)</a>
+    <a href="downloads/FM1-Tonic-manual.html" download="FM1-Tonic-manual-1.9.10.1.html">Download the manual <!--mv-->1.9.10.1<!--/mv--></a>
+  </nav>
+
+<section class="credits" aria-labelledby="credits-h">
+  <h2 id="credits-h">Credits</h2>
+  <p class="note big"><b>FM1 Tonic is made by Luigi Rossi</b>, the developer and creative mind behind this firmware: the FM1 Tonic drum machine, its sequencer, screens, presets and the web tools (emulator, installer, backup). It is free software under the GNU General Public License, version 3; if you share the firmware you must share its source code. <a class="dl" href="downloads/FM1-Tonic-manual.html" target="_blank" rel="noopener">User manual <!--mv-->1.9.10.1<!--/mv--> (all languages)</a> <a class="dl" href="downloads/FM1-Tonic-manual.html" download="FM1-Tonic-manual-1.9.10.1.html">Download the manual <!--mv-->1.9.10.1<!--/mv--></a></p>
+  <p class="note"><b>Luigi Rossi online:</b> <a href="https://linktr.ee/luigirossi" target="_blank" rel="noopener">linktr.ee/luigirossi</a></p>
+  <details class="more"><summary>Read more</summary>
+  <p class="note"><b>With thanks.</b> FM1 Tonic was inspired by <b>Microtonic</b> by <b>Sonic Charge</b>, a drum synthesizer we admire: thank you for the inspiration.</p>
+  <p class="note">Presets from <b>Patternarium</b> and Microtonic (.mtpreset) work on the FM-1, and FM1 Tonic presets can be exported back to .mtpreset. Thanks to the Patternarium community for the many presets.</p>
+  <details class="cheat" id="cheat">
+    <summary>Read more: the button combinations (cheat sheet)</summary>
+    <div class="cheat-in">
+    <p class="note">Button combinations only, as FM1 Tonic works today. The user manual has the rest. <a class="dl" href="downloads/FM1-Tonic-cheat-sheet.pdf" download>Download the cheat sheet (PDF)</a></p>
+<div class="cheat-body">
+  <h3>1. Works on every page</h3>
+  <p class="note"><span class="r">Red</span> = with FUNC (black key 11) held, <span class="o">orange</span> = with FILL (black key 10) held.</p>
+  <div class="tbl"><table class="t1"><thead><tr><th>Keys</th><th>What it does</th></tr></thead><tbody><tr><td>Black key 1 to 8</td><td>Selects the track and plays it (also while playing).</td></tr><tr><td>White key 1 to 16</td><td>The steps: tap = trig on, tap again = off. A pattern has up to 64 steps, shown 16 at a time.</td></tr><tr><td>White key held + ACCENT / FILL</td><td>That step gets an accent / a fill (again = off).</td></tr><tr><td><span class="r">FUNC + black key 1 to 8</span> / <span class="o">FILL + black key 1 to 8</span></td><td>Mutes the track / solos it (again = back).</td></tr><tr><td><span class="r">FUNC + white key</span></td><td>Changes the pattern (while playing: at the end of the bar).</td></tr><tr><td><span class="r">FUNC + ACCENT</span> / <span class="r">FUNC + FILL</span> / <span class="r">FUNC + PLAY</span></td><td>Copies the pattern / pastes it (it asks PASTE PATTERN?) / clears it (it asks CLEAR PATTERN?). OCT+ = yes, OCT- = no.</td></tr><tr><td><span class="r">FUNC + black key 1 to 8 held, then ACCENT / FILL / PLAY</span></td><td>Copies that track's sound / pastes it / clears that track's pattern (it asks).</td></tr><tr><td><span class="r">FUNC + PLAY</span>, held 1 second</td><td>Clears ALL patterns (it asks CLEAR ALL PATTERNS?).</td></tr><tr><td><span class="r">FUNC + ACCENT</span> held, a black key 1 to 8 held, then a white key</td><td>Copies that track of that pattern; the white keys then paste it (PRESS PATTERN TO PASTE).</td></tr><tr><td><span class="r">FUNC + SEQ</span></td><td>Song mode on / off (it asks).</td></tr><tr><td><span class="r">FUNC + ARP</span></td><td>Deletes the song (it asks).</td></tr><tr><td><span class="r">FUNC + SELECT</span></td><td>Pattern bank 1 / 2 (patterns 1-16 / 17-32). Beta.</td></tr><tr><td><span class="r">FUNC + SAVE</span> / <span class="r">FUNC + HOME</span></td><td>Quick save into the loaded place / renames the project.</td></tr><tr><td><span class="r">FUNC + REC</span></td><td>QUANTIZED REC / UNQUANTIZED REC.</td></tr><tr><td>ENV + a knob</td><td>That knob back to its default.</td></tr><tr><td>GLO + ACCENT / GLO + FILL</td><td>Undo / redo (on every page).</td></tr><tr><td>ACCENT + ALGORITHM</td><td>The A / B sound morph slider (on PERFORM ALGORITHM alone moves it; on the pattern page SELECT alone).</td></tr><tr><td>REC + PLAY, then keys and knobs</td><td>Live recording: black keys 1 to 8 write trigs, the knobs write automation (3 knobs per track).</td></tr><tr><td>PLAY</td><td>Starts and stops the pattern.</td></tr><tr><td>SEQ, held (0.6 s)</td><td>Every sound still ringing fades out and the sequencer stops. The page does not change.</td></tr><tr><td>OCT- / OCT+</td><td>The track's pitch one octave down / up. In a question: NO / YES.</td></tr></tbody></table></div>
+  <p class="exc">Exceptions: on PERFORM and the pattern page the black keys are mute buttons; on ARP every key is a keyboard key. They are all in part 2.</p>
+
+  <h3>2. Only on some pages</h3>
+  <h4>Pages where the keys do something else</h4>
+  <div class="tbl"><table class="g"><thead><tr><th>Page</th><th>Keys</th><th>What they do</th></tr></thead><tbody><tr class="gs"><td class="pg" rowspan="5"><b>ARP</b></td><td class="ky">Every key, white and black</td><td>Keyboard keys for the selected voice (the dim C keys play its own pitch).</td></tr><tr class=""><td class="ky">SELECT</td><td>The voice.</td></tr><tr class=""><td class="ky">ALGORITHM</td><td>The step page (AUTOSCROLL off).</td></tr><tr class=""><td class="ky">OCT- / OCT+</td><td>The keyboard octave (-3 to +3).</td></tr><tr class=""><td class="ky">SEQ</td><td>Back.</td></tr><tr class="gs"><td class="pg" rowspan="5"><b>PERFORM</b> and the <b>PATTERN</b> page (SEQ, 2nd press)</td><td class="ky">Black keys 1 to 8</td><td>Mute buttons (solo buttons in SOLO mode), not track select.</td></tr><tr class=""><td class="ky">White keys 1 to 16</td><td>The next pattern.</td></tr><tr class=""><td class="ky"><span class="r">FUNC</span>, tapped</td><td>MUTE mode (or unmute all).</td></tr><tr class=""><td class="ky"><span class="o">FILL</span>, tapped</td><td>SOLO mode (or clear all solos).</td></tr><tr class=""><td class="ky">REC + PLAY</td><td>Does not record here.</td></tr><tr class="gs"><td class="pg" rowspan="2"><b>SIDECHAIN</b> (SENDS, ALGORITHM right)</td><td class="ky">Black keys 1 to 8</td><td>Choose which tracks the sidechain turns down (blue = turned down, purple = the sidechain input).</td></tr><tr class=""><td class="ky">ALGORITHM left or HOME</td><td>Back.</td></tr><tr class="gs"><td class="pg" rowspan="2"><b>CHOKE</b> (EDIT, ALGORITHM right)</td><td class="ky">Black keys 1 to 8</td><td>Choose which tracks are in the choke group (blue = in).</td></tr><tr class=""><td class="ky">ALGORITHM left or HOME</td><td>Back.</td></tr><tr class="gs"><td class="pg" rowspan="3"><b>SONG</b> and <b>PATTERNS</b> screens (song mode)</td><td class="ky">White keys 1 to 16</td><td>Write a pattern into the bar on the cursor and move on.</td></tr><tr class=""><td class="ky"><span class="o">FILL</span>, tapped</td><td>Deletes the bar at once.</td></tr><tr class=""><td class="ky">OCT- / OCT+ (PATTERNS)</td><td>Takes the last pattern off / OK.</td></tr><tr class="gs"><td class="pg" rowspan="3"><b>Copy-paste mode</b> (after <span class="r">FUNC + ACCENT</span>)</td><td class="ky">Pattern keys 1 to 16</td><td>The places to paste into (they blink; an empty pattern blinks dimmer). The screen says PRESS PATTERN TO PASTE.</td></tr><tr class=""><td class="ky"><span class="r">FUNC</span>, tapped alone</td><td>Stay in the mode to paste in many places.</td></tr><tr class=""><td class="ky">SEQ (it blinks) or any button</td><td>Leaves the mode (PRESS SEQ TO EXIT). SEQ opens the sequencer page.</td></tr><tr class="gs"><td class="pg" rowspan="1"><b>FUNC held</b></td><td class="ky">White keys 1 to 16</td><td>Patterns 1 to 16 (17 to 32 in bank 2). The keys light where a pattern or a track has notes.</td></tr></tbody></table></div>
+  <h4>Things that exist only on some pages</h4>
+  <div class="tbl"><table class="g"><thead><tr><th>Page</th><th>Keys</th><th>What it does</th></tr></thead><tbody><tr class="gs"><td class="pg" rowspan="2"><b>Sound pages</b>: MIX 1, SEL, ENV, LFO, EDIT, VEL</td><td class="ky">White key held + knob 1 to 4</td><td><b>P-lock</b>: that step gets its own value of the knob. A track holds 3 locked knobs per pattern (the screen says 3 OF 3 USED: MAX 3 AUTOMATIONS OR PARAMETER LOCKS PER TRACK when it is full).</td></tr><tr class=""><td class="ky">White key held + SAVE + the same knob</td><td>Removes the p-lock.</td></tr><tr class="gs"><td class="pg" rowspan="1"><b>Every page</b> but PERFORM, HOME, SONG, COMP and the lists</td><td class="ky">White key held + SELECT</td><td>That step's <b>chance</b>: 5 to 100 %, then 1:2, 2:2, 1:3 ... 8:8.</td></tr><tr class="gs"><td class="pg" rowspan="1"><b>ENV</b></td><td class="ky">OCT- / OCT+</td><td>The oscillator frequency one octave down / up.</td></tr><tr class="gs"><td class="pg" rowspan="3"><b>EDIT</b></td><td class="ky"><span class="r">FUNC + knob 2</span></td><td>Right = the track joins the choke group, left = it leaves.</td></tr><tr class=""><td class="ky"><span class="r">FUNC, tap EDIT</span></td><td>DELETE AUTOMATION? (OCT+ yes): the track's p-locks and recorded motion in the playing pattern.</td></tr><tr class=""><td class="ky">EDIT or LFO held + <span class="r">FUNC + ACCENT / FILL / PLAY</span></td><td>Copies / pastes / resets <b>this page</b> of the track (track pages only).</td></tr><tr class="gs"><td class="pg" rowspan="3"><b>SEQ</b></td><td class="ky"><span class="o">FILL + SEQ</span></td><td>The SONG screen (in song mode).</td></tr><tr class=""><td class="ky">SELECT</td><td>The track (1 to 8, then AC).</td></tr><tr class=""><td class="ky">ALGORITHM</td><td>The step page (AUTOSCROLL off).</td></tr><tr class="gs"><td class="pg" rowspan="2"><b>SEL</b></td><td class="ky"><span class="r">FUNC + knob 4</span></td><td>The selected track gets a new random sound (the 21 sound settings).</td></tr><tr><td class="ky">A track key (black 1 to 8) held + knob 4</td><td>ALTER: a small change to that track&#39;s sound.</td></tr><tr class="gs"><td class="pg" rowspan="2"><b>GLO &gt; VEL</b></td><td class="ky"><span class="o">FILL + knob 4</span></td><td>All 8 tracks get a new random sound.</td></tr><tr><td class="ky">Black key 8 held + knob 4</td><td>ALTER ALL: a small change to all 8 sounds.</td></tr><tr class="gs"><td class="pg" rowspan="1"><b>GLOBAL</b> (GLO &gt; GLOBAL)</td><td class="ky">Knob 1 (or HOME held + SELECT)</td><td>The tempo.</td></tr></tbody></table></div>
+
+  <h3>3. Song mode</h3>
+  <div class="tbl"><table class="t1"><thead><tr><th>What</th><th>Buttons</th></tr></thead><tbody><tr><td><b>SONG MODE ENTER</b></td><td><span class="r">FUNC + SEQ</span> (then OCT+ = yes)</td></tr><tr><td><b>SONG MODE EXIT</b></td><td><span class="r">FUNC + SEQ</span> again (then OCT+ = yes)</td></tr><tr><td><b>SONG MODE EDIT</b></td><td><span class="o">FILL + SEQ</span></td></tr><tr><td><b>IN SONG MODE EDIT: ADD A ROW</b></td><td><b>OCT+</b></td></tr><tr><td><b>IN SONG MODE EDIT: DELETE A ROW</b></td><td><b>OCT-</b></td></tr><tr><td><b>SONG MODE DELETE</b></td><td><span class="r">FUNC + ARP</span> (then OCT+ = yes)</td></tr></tbody></table></div>
+
+  <h3>4. Saving</h3>
+  <div class="tbl"><table class="t1"><thead><tr><th>What</th><th>Buttons</th></tr></thead><tbody><tr><td><b>SAVE (it asks SAVE HERE?)</b></td><td><b>SAVE</b></td></tr><tr><td><b>IN SAVE HERE?: OTHER SPOT</b></td><td><b>SELECT</b></td></tr><tr><td><b>IN SAVE HERE?: OTHER NAME</b></td><td><b>ALGORITHM</b></td></tr><tr><td><b>IN SAVE HERE?: SAVE</b></td><td><b>OCT+</b></td></tr><tr><td><b>IN SAVE HERE?: CANCEL</b></td><td><b>OCT-</b> (or <b>HOME</b>)</td></tr><tr><td><b>QUICK SAVE (loaded place)</b></td><td><span class="r">FUNC + SAVE</span></td></tr><tr><td><b>RENAME THE PROJECT</b></td><td><span class="r">FUNC + HOME</span></td></tr><tr><td><b>LOAD A PLACE</b></td><td><b>PRESETS</b> knob, then <b>OCT+</b></td></tr></tbody></table></div>
+</div>
+    </div>
+  </details>
+  <p class="note">LICENSING.md lists every file's origin and licence. It stands on the work of:</p>
+  <ul>
+    <li><b>libpo32</b> by Eric Lewis (MIT): the starting point of the FM1 Tonic drum synthesis code. Nothing is sampled.</li>
+    <li><b>X0X</b> by Charles Vestal, the firmware FM1 Tonic grew from, and the web pages (emulator, installer, backup); X0X is a fork of <b>Felucca</b> by Leo Kuroshita (@kurogedelic), Hügelton Instruments: the platform (hardware layer, USB, update loader, installer, storage) and the recovery board FM-1-transporter.</li>
+    <li>The reverb and delay are ported from <b>9W9</b> by athousanddetails, based on <b>ER-99</b> by Matthew Cieplak (GPL-3.0). The master compressor follows Giannoulis, Massberg and Reiss; the master filter is Vadim Zavalishin's TPT state-variable filter.</li>
+    <li><b>Melodee</b> by keremimo and <b>Jangada</b> by zednaked: what they found about the FM-1's second core.</li>
+    <li>Fonts: Barlow Semi Condensed (The Barlow Project Authors), Terminus (Dimitar Toshkov Zhekov), DotGothic16 (The DotGothic16 Project Authors), all SIL Open Font License.</li>
+  </ul>
+  <p class="note fine">M-VAVE and FM-1 are trademarks of their owners. FM1 Tonic is not connected with, or endorsed by, M-VAVE, Sonic Charge or Luigi Rossi.</p>
+  </details>
+</section>
+
+<section class="flash install" aria-labelledby="flash-h">
+  <h2 id="flash-h">Install FM1 Tonic Latest Version</h2>
+  <p>Connect the FM-1 to the computer with a USB data cable, directly (no hub), and use Chrome or Edge. Do not unplug the cable
+    while it writes: it takes a few minutes and the FM-1 restarts by itself.</p>
+  <p class="warn"><b>The firmware update deletes your presets.</b> Already using FM1 Tonic on your FM-1 and just updating?
+    Press <b>Back Up my Projects</b> first. It saves them to a zip, and the Restore section below puts them back.</p>
+  <div class="actions">
+    <!--inst--><button id="flash-go" type="button" class="primary" disabled style="font-size:1.4rem;line-height:1.15">Install<small id="instp" hidden style="display:flex;width:fit-content;align-items:center;gap:.4em;margin:.45em auto 0;padding:.18em .75em;border-radius:999px;background:rgba(255,255,255,.38);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);font-size:.76rem;font-weight:600;line-height:1.3;white-space:nowrap"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M3 13.5h10"/></svg><span><b id="instn" style="font-weight:800"></b> installs</span></small></button><script>(function(){var N=null,sent=0;function show(){if(N>0){document.getElementById("instn").textContent=N.toLocaleString("en");document.getElementById("instp").hidden=false}}try{fetch("https://api.github.com/repos/luigirossi-music/fm1-tonic/releases?per_page=100").then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.length)return;var n=0;j.forEach(function(r){(r.assets||[]).forEach(function(a){n+=a.download_count||0})});N=n+sent;show()}).catch(function(){})}catch(e){}window.fm1Counted=function(pkg){if(window.fm1CountedOnce)return;window.fm1CountedOnce=1;try{var f=String(pkg||"").split("/").pop();if(f)fetch("https://github.com/luigirossi-music/fm1-tonic/releases/latest/download/"+f,{mode:"no-cors",cache:"no-store"}).catch(function(){})}catch(e){}sent=1;if(N!==null){N+=1;show()}};})();</script><!--/inst-->
+    <button id="pbk-go" type="button">Back Up my Projects</button>
+  </div>
+  <progress id="flash-bar" max="100" value="0" aria-label="Install progress"></progress>
+  <p id="flash-status" role="status">Checking the update file.</p>
+  <progress id="pbk-bar" max="100" hidden aria-label="Back up progress"></progress>
+  <p id="pbk-status" role="status"></p>
+  <details class="more"><summary>Read more: what Back Up my Projects saves</summary>
+  <p class="fine">Back Up my Projects downloads one zip with every preset you saved in places 1-30 (01_name.tnp ... 30_name.tnp, and so on). A place keeps its song, recorded knob moves and ARP notes inside the same file.
+    Presets 1-8 are part of the firmware and are not included. Nothing on the FM-1 changes, and it can keep playing.</p>
+  </details>
+  <details class="more"><summary>Read more: about this custom firmware</summary>
+  <p class="fine">This is custom firmware, version 1.0. The author accepts no responsibility if your FM-1 is damaged or misbehaves because of this
+    firmware. If an install fails and the FM-1 no longer starts, recovering it needs a Transporter.
+    To go back to the official firmware you need M-VAVE's updater, M-UPGRADE, and the official FM-1 V15 firmware
+    from <a href="https://www.m-vave.com/download">m-vave.com/download</a>.</p>
+  </details>
+  <pre id="flash-log" hidden></pre>
+</section>
+
+<dialog id="sure" aria-labelledby="sure-h">
+  <h2 id="sure-h">Are you sure?</h2>
+  <p>The firmware update <b>deletes your presets</b>.<span id="sure-ask"> If you came here just to update and you already use FM1 Tonic on your FM-1,
+    press <b>Back Up my Projects</b> first, then Install.</span></p>
+  <div class="actions">
+    <button type="button" id="sure-backup" class="primary">Back Up my Projects</button>
+    <button type="button" id="sure-install">Install anyway</button>
+    <button type="button" id="sure-cancel">Cancel</button>
+  </div>
+</dialog>
+
+<section class="flash" aria-labelledby="recv-h">
+  <h2 id="recv-h">Receive the project from your FM-1</h2>
+  <p>Connect the FM-1 with FM1 Tonic running (USB data cable, Chrome or Edge) and press Receive. The page reads the whole
+    project from the FM-1: the 8 voices' sounds, the patterns, the song and the knob motion. Then switch on here to play it,
+    and use Download the 8 voices to get its WAV files. This replaces the project kept in this browser. The FM-1 can keep playing;
+    changes on the FM-1 that are not saved yet are left out (stop it first to include them).</p>
+  <p><button id="recv-go" type="button">Receive from the FM-1</button></p>
+  <progress id="recv-bar" max="100" hidden aria-label="Receive progress"></progress>
+  <p id="recv-status" role="status"></p>
+</section>
+
+<section class="flash" aria-labelledby="xmt-h">
+  <h2 id="xmt-h">Export my presets as .mtpreset</h2>
+  <p>Reads presets from the FM-1 (USB data cable, Chrome or Edge) and saves them as <b>.mtpreset</b> files, the format of the Patternarium presets.
+    <b>Export all</b> downloads one zip with a file per saved place (<code>01_name.mtpreset</code>, <code>02_name.mtpreset</code>, and so on, places 1-30);
+    <b>Export one</b> downloads the file of the place you choose. Nothing on the FM-1 changes, and it can keep playing. The song and notes of a place are not part of a .mtpreset.</p>
+  <p class="fine">A .mtpreset has no place for what the FM1 Tonic added, so these are left out: ARP notes, late hits, per-track cuts and sends, compressor, reverb and delay,
+    and the muted state. Drum names become &ldquo;Drum n&rdquo;. Only the 8 patterns the FM-1 holds are written. The sounds, tempo, swing and those patterns come across.</p>
+  <p><label>Place <select id="xmt-slot" aria-label="Place to export"></select></label></p>
+  <div class="actions">
+    <button id="xmt-all" type="button">Export all as .mtpreset (zip)</button>
+    <button id="xmt-one" type="button">Export one as .mtpreset</button>
+  </div>
+  <progress id="xmt-bar" max="100" hidden aria-label="Export progress"></progress>
+  <p id="xmt-status" role="status"></p>
+</section>
+
+<section class="flash" aria-labelledby="prs-h">
+  <h2 id="prs-h">Restore my projects</h2>
+  <p>Choose what to restore: the zip made by Back up my projects, or <b>.mtpreset</b> files (Patternarium downloads), one or many, or a whole
+    folder of them. The page converts the .mtpreset files itself (the same way as the tool that made the factory presets) and shows what it will write
+    into which place. Each preset in the list has a place menu (1-30): choose where it goes. A number 1-30 at the start of the file name
+    (<code>09_name.tnp</code>) is chosen for you; "first empty" puts it into the first empty place of the FM-1. A backup file holds one place: the preset and, when it has one, its song and notes. You confirm, then it sends them to the FM-1 (USB data cable, Chrome or Edge). Each place it writes replaces what is in that place now (a file without song and notes also clears the old song and notes there); other
+    places stay. Press STOP on the FM-1 first: it refuses while playing. A Patternarium preset keeps its 8 sounds, tempo, swing and the first 8 patterns.</p>
+  <p><label>Files (zip, .tnp, .mtpreset) <input id="prs-file" type="file" multiple accept=".zip,.tnp,.mtpreset" aria-label="Zip, .tnp or .mtpreset files"></label></p>
+  <p><label>or a folder <input id="prs-dir" type="file" webkitdirectory multiple aria-label="A folder of .mtpreset or .tnp files"></label></p>
+  <div id="prs-list" hidden aria-label="Presets to upload and their places"></div>
+  <p><button id="prs-go" type="button" disabled>Restore to the FM-1</button></p>
+  <progress id="prs-bar" max="100" hidden aria-label="Restore progress"></progress>
+  <p id="prs-status" role="status"></p>
+  <h3 id="clr-h">Clear all places</h3>
+  <p>Empties all 30 places (1-30) on the FM-1, songs and notes included, to start with a white canvas. It works only after Back up my projects
+    has downloaded a zip on this page, so your presets are safe in a file first.</p>
+  <p><button id="clr-go" type="button" disabled>Clear all places</button></p>
+  <p id="clr-status" role="status">Back up first: this button is off until a backup was downloaded.</p>
+</section>
+
+</main>
+<script>(function(){function o(){if(location.hash==="#cheat"){var d=document.getElementById("cheat");if(d){d.open=true;setTimeout(function(){d.scrollIntoView();},50);}}}o();window.addEventListener("hashchange",o);})();</script>
+<script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[data-wn]"):null;if(!a)return;e.preventDefault();var t=document.getElementById(a.getAttribute("data-wn"));if(t&&t.scrollIntoView)t.scrollIntoView({block:"start"});});</script>
+<script>(function(){var o=document.getElementById("nover"),b=document.getElementById("nbtn");function op(){o.hidden=false;document.getElementById("nback").focus({preventScroll:true});o.scrollTop=0;var q=o.querySelectorAll(".upop,.upop-body");for(var i=0;i<q.length;i++)q[i].scrollTop=0;}function cl(){o.hidden=true;b.focus();}b.addEventListener("click",op);document.getElementById("nopx").addEventListener("click",cl);document.getElementById("nback").addEventListener("click",cl);o.addEventListener("click",function(e){if(e.target===o)cl();});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!o.hidden)cl();});})();</script>
+<script>(function(){var o=document.getElementById("uover"),b=document.getElementById("upbtn");function op(){o.hidden=false;document.getElementById("uback").focus({preventScroll:true});o.scrollTop=0;var q=o.querySelectorAll(".upop,.upop-body");for(var i=0;i<q.length;i++)q[i].scrollTop=0;}function cl(){o.hidden=true;b.focus();}b.addEventListener("click",op);document.getElementById("upopx").addEventListener("click",cl);document.getElementById("uback").addEventListener("click",cl);o.addEventListener("click",function(e){if(e.target===o)cl();});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!o.hidden)cl();});})();</script>
+
+<script src="fm1tools.js"></script>
+<script src="kofi.js"></script>
+<script type="module">
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+//
+// FM-1 .fwsc packages in the browser: the package identity and the image the
+// device reads during an update.
+
+const BLOCKS = 20, BLK = 0x30, KEEP = 0x2F;
+
+// the package identity ("FM-1_904"): one marker byte after each of the first 20 blocks
+function productOf(fwsc) {
+  if (fwsc.length < BLOCKS * BLK) throw new Error("not an FM-1 package (too short)");
+  let s = "";
+  for (let i = 0; i < BLOCKS; i++) {
+    const m = fwsc[i * BLK + KEEP];
+    if (m !== 0x7D) s += String.fromCharCode((m - i - 1) & 0xFF);
+  }
+  return s;
+}
+
+// the image the device addresses during an update: the .fwsc without the 20 marker bytes
+function logicalImage(fwsc) {
+  const out = new Uint8Array(fwsc.length - BLOCKS);
+  for (let i = 0; i < BLOCKS; i++) out.set(fwsc.subarray(i * BLK, i * BLK + KEEP), i * KEEP);
+  out.set(fwsc.subarray(BLOCKS * BLK), BLOCKS * KEEP);
+  return out;
+}
+
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments
+//
+// The FM-1 USB-MIDI update protocol (M-UPGRADE compatible) over WebMIDI.
+// Step 1: the running firmware reads parts of the package and stages the update
+// loader. Step 2: the loader reads the whole image and writes it. In both steps
+// the device sends cmd 0x30 read requests on the logical image and we answer.
+
+const HS_QUERY = [0xF0, 0x00, 0x32, 0x45, 0x00, 0x00, 0x00, 0x40, 0x7F, 0xF7];
+const UPGRADE = [0xF0, 0x22, 0x24, 0x35, 0x7F, 0xF7];
+const MAXDATA = 512;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const IS_OTA = (id) => /^ota-/i.test(id.model);
+
+// errors carry a code the pages translate: notfound, model, stopped, noloader, lost, noreturn,
+// mismatch (detail: the identity the device reports), badreq
+function fail(code, msg, detail = "") { const e = new Error(msg); e.code = code; e.detail = detail; return e; }
+
+function pack7(data) {
+  const out = []; let acc = 0, nb = 0;
+  for (const b of data) {
+    acc |= b << nb; nb += 8;
+    while (nb >= 7) { out.push(acc & 0x7F); acc >>>= 7; nb -= 7; }
+  }
+  if (nb) out.push(acc & 0x7F);
+  return out;
+}
+
+function unpack7(s) {
+  const out = []; let acc = 0, nb = 0;
+  for (const b of s) {
+    acc |= (b & 0x7F) << nb; nb += 7;
+    while (nb >= 8) { out.push(acc & 0xFF); acc >>>= 8; nb -= 8; }
+  }
+  return out;
+}
+
+function response(addr, data, fl = 0) {
+  const len = data.length;
+  const body = [0x00, 0x59, 0x30, (len + 8) & 0xFF, ((len + 8) >> 8) & 0xFF, 0, fl,
+    addr & 0xFF, (addr >>> 8) & 0xFF, (addr >>> 16) & 0xFF, (addr >>> 24) & 0xFF,
+    len & 0xFF, (len >> 8) & 0xFF, 0, ...data];
+  let s = 0;
+  for (let i = 6; i < body.length; i++) s += body[i];
+  body.push(~s & 0xFF);
+  return [0xF0, ...pack7(body), 0xF7];
+}
+
+function parseRequest(pkt) {
+  if (pkt[0] !== 0xF0 || pkt[pkt.length - 1] !== 0xF7) return null;
+  const u = unpack7(pkt.slice(1, -1));
+  if (u.length !== 15 || u[0] !== 0 || u[1] !== 0x59 || u[2] !== 0x30) return null;
+  let s = 0;
+  for (let i = 6; i < 14; i++) s += u[i];
+  if ((~s & 0xFF) !== u[14]) return null;
+  return { fl: u[6], addr: (u[7] | (u[8] << 8) | (u[9] << 16) | (u[10] << 24)) >>> 0, len: u[11] | (u[12] << 8) | (u[13] << 16) };
+}
+
+function parseIdentity(pkt) {
+  const d = unpack7(pkt.slice(1, -1));
+  if (d.length !== 34 || d[0] !== 0 || d[1] !== 0x59 || d[2] !== 0x11) return null;
+  const txt = String.fromCharCode(...d.slice(6, 33)).replace(/\0+$/, "");
+  const m = /^([^_]+)_(\d+)$/.exec(txt);
+  return m ? { text: txt, model: m[1], version: parseInt(m[2], 10) } : null;
+}
+
+// one MIDI in/out pair with a SysEx queue
+class Link {
+  constructor(input, output) {
+    this.input = input; this.output = output; this.q = []; this.waiter = null;
+    input.onmidimessage = (ev) => {
+      if (ev.data[0] !== 0xF0) return;
+      this.q.push(Array.from(ev.data));
+      if (this.waiter) { const w = this.waiter; this.waiter = null; w(); }
+    };
+  }
+  get lost() { return this.input.state === "disconnected" || this.output.state === "disconnected"; }
+  // false when the port is gone (unplugged): WebMIDI throws on a disconnected output
+  send(bytes) {
+    try { this.output.send(bytes); return true; } catch (_) { return false; }
+  }
+  drain() { this.q.length = 0; }
+  async read(ms) {
+    if (!this.q.length) {
+      let tm;
+      await Promise.race([new Promise((r) => { this.waiter = r; }), new Promise((r) => { tm = setTimeout(r, ms); })]);
+      clearTimeout(tm);
+      this.waiter = null;
+    }
+    return this.q.shift() || null;
+  }
+  close() { this.input.onmidimessage = null; }
+}
+
+async function handshake(link, tries = 3) {
+  link.drain();
+  for (let t = 0; t < tries; t++) {
+    if (!link.send(HS_QUERY)) return null;
+    const end = Date.now() + 1000;
+    while (Date.now() < end) {
+      const p = await link.read(end - Date.now());
+      if (!p) break;
+      const id = parseIdentity(p);
+      if (id) return id;
+    }
+  }
+  return null;
+}
+
+class Updater {
+  constructor(access, log) {
+    this.access = access;
+    this.log = log || (() => {});
+  }
+
+  // every in/out pair with the same port name that answers the handshake
+  async find(filter) {
+    const outs = [...this.access.outputs.values()];
+    for (const input of this.access.inputs.values()) {
+      if (input.state === "disconnected") continue;
+      if (!/x0x|fm-?1|tonic|felucca|ota|composite|sinco|usb-midi/i.test(input.name || "")) continue;   // never probe other gear
+      const output = outs.find((o) => o.name === input.name) || (outs.length === 1 ? outs[0] : null);
+      if (!output) continue;
+      try { await input.open(); await output.open(); } catch (_) { continue; }
+      const link = new Link(input, output);
+      const id = await handshake(link, 2);
+      if (id && (!filter || filter(id))) return { link, id, name: input.name };
+      link.close();
+    }
+    return null;
+  }
+
+  async waitFor(filter, ms) {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      const dev = await this.find(filter);
+      if (dev) return dev;
+      await sleep(1000);
+    }
+    return null;
+  }
+
+  // serve read requests until the device asks for one of the finish addresses; stops early
+  // when the port disappears (lost: true) instead of waiting out idleMs
+  async serve(link, image, finishAddr, idleMs, onProgress) {
+    let served = 0, last = Date.now();
+    for (;;) {
+      const pkt = await link.read(1000);
+      if (!pkt) {
+        if (link.lost) return { served, finished: false, lost: true };
+        if (Date.now() - last > idleMs) return { served, finished: false };
+        continue;
+      }
+      const r = parseRequest(pkt);
+      if (!r) continue;
+      last = Date.now();
+      if (r.addr === 0xE0000000 || r.addr === 0xF0000000) {
+        link.send(response(r.addr, [...new TextEncoder().encode("success"), 0]));
+        if (r.addr === finishAddr) return { served, finished: true };
+        continue;
+      }
+      if (r.len > MAXDATA || r.addr + r.len > image.length) throw fail("badreq", `bad request ${r.addr.toString(16)}+${r.len}`);
+      await sleep(10);
+      if (!link.send(response(r.addr, Array.from(image.subarray(r.addr, r.addr + r.len)), r.fl))) {
+        return { served, finished: false, lost: true };
+      }
+      served++;
+      if (onProgress) onProgress(served, r.addr);
+    }
+  }
+
+  // full install: running firmware -> loader -> new firmware
+  async install(image, product, onStep) {
+    const step = onStep || (() => {});
+    const dev = await this.find((id) => !IS_OTA(id));
+    if (!dev) throw fail("notfound", "FM-1 not found (USB cable, and no other app using it?)");
+    const [model] = product.split("_");
+    if (dev.id.model !== model) { dev.link.close(); throw fail("model", `the device is ${dev.id.text}, the package is for ${product}`); }
+    step("start", dev.id.text);
+    dev.link.send(UPGRADE);
+    await sleep(2000);
+    const s1 = await this.serve(dev.link, image, 0xE0000000, 8000, (n) => step("verify", n));
+    dev.link.close();
+    if (!s1.finished) throw fail(s1.lost ? "lost" : "stopped", `the device ${s1.lost ? "was disconnected" : "stopped"} after ${s1.served} requests: nothing was written`);
+    step("loader");
+    await sleep(3000);
+    const ota = await this.waitFor(IS_OTA, 30000);
+    if (!ota) throw fail("noloader", "the update loader did not appear. Replug the USB cable and press Install again: the device stays in update mode until it is finished.");
+    const s2 = await this.write(ota, image, step);
+    if (!s2.finished) throw fail(s2.lost ? "lost" : "stopped", `the loader ${s2.lost ? "was disconnected" : "stopped"} after ${s2.served} requests. Replug and press Install again to resume.`);
+    step("reboot");
+    await sleep(3000);
+    const back = await this.waitFor((id) => !IS_OTA(id), 40000);
+    if (!back) throw fail("noreturn", "the device did not come back: power-cycle it");
+    back.link.close();
+    if (back.id.text !== product) throw fail("mismatch", `installed, but the device reports ${back.id.text}`, back.id.text);
+    step("done", back.id.text);
+    return back.id.text;
+  }
+
+  // step 2 with the loader found by find()/waitFor()
+  async write(ota, image, step) {
+    ota.link.send(UPGRADE);
+    await sleep(2000);
+    const s2 = await this.serve(ota.link, image, 0xF0000000, 180000, (n) => step("write", n));
+    ota.link.close();
+    return s2;
+  }
+
+  // resume: the device is already in update mode (loader) -> true when the write finished
+  async resume(image, onStep) {
+    const ota = await this.find(IS_OTA);
+    if (!ota) return false;
+    return (await this.write(ota, image, onStep || (() => {}))).finished;
+  }
+}
+
+// Put FM1 Tonic on the FM-1 (WebMIDI update, the same code as the installer page). tools/make_pages.py inlines
+// fm1pkg.js + fm1ota.js at the first line of this script and the package's metadata at the FLASH_META line;
+// in a plain dev build both are missing and the section says so.
+const $f = (id) => document.getElementById(id);
+const fsay = (txt) => { $f("flash-status").textContent = txt; };
+const flog = (txt) => { const l = $f("flash-log"); l.hidden = false; const a = (l.textContent + txt + "\n").split("\n"); l.textContent = a.slice(-31).join("\n"); };   // last 30 lines only: the page never grows
+const FLASH_META = {"version": "1.9.13", "product": "FM-1_77010913", "pkg": "../firmware/fm1-tonic-1.9.13.fwsc"};
+const FLASH_ERR = {
+  denied: "MIDI (SysEx) access was not allowed. Allow MIDI in the site settings (address bar) and press Install again.",
+  notfound: "FM-1 not found. Check the USB cable (a data cable), close other apps that use MIDI, and press Install again.",
+  model: "The connected device is not an FM-1.",
+  lost: "The USB connection was lost. Replug it and press Install again.",
+  noloader: "The FM-1 in update mode was not found. Replug the USB cable and press Install again (it stays in update mode until it is finished).",
+  noreturn: "The FM-1 did not come back. Power-cycle it.",
+  mismatch: "Written, but the FM-1 reports another version: ",
+};
+let flashImage = null, flashWriting = false;
+window.addEventListener("beforeunload", (e) => { if (flashWriting) { e.preventDefault(); e.returnValue = "Writing. Do not close the page."; } });
+(async () => {
+  if (!FLASH_META || typeof Updater === "undefined") { fsay("The installer is on the published page, not in this local copy."); return; }
+  if (!navigator.requestMIDIAccess) { fsay("This browser cannot do it. Open the page in Chrome or Edge."); return; }
+  try {
+    const r = await fetch(FLASH_META.pkg);
+    if (!r.ok) throw new Error(`${FLASH_META.pkg}: HTTP ${r.status}`);
+    const pkg = new Uint8Array(await r.arrayBuffer());
+    if (productOf(pkg) !== FLASH_META.product) { fsay("The file to install is damaged. Reload the page."); return; }
+    flashImage = logicalImage(pkg);
+    fsay(`FM1 Tonic ${FLASH_META.version}: ready.`);
+    $f("flash-go").disabled = false;
+  } catch (e) { fsay("Could not load the update file: " + e.message); }
+})();
+// Install asks first: the update deletes the presets. The dialog offers the backup right there.
+const sure = $f("sure");
+$f("flash-go").addEventListener("click", () => { const done = !!window.fm1BackupDone; $f("sure-backup").hidden = done; $f("sure-ask").hidden = done; $f("sure-install").textContent = done ? "Install" : "Install anyway"; $f("sure-install").classList.toggle("primary", done); if (sure.showModal) sure.showModal(); else if (confirm("Are you sure? The firmware update deletes your presets. If you use FM1 Tonic now, press Back Up my Projects first.")) flashInstall(); });
+$f("sure-cancel").addEventListener("click", () => sure.close());
+$f("sure-install").addEventListener("click", () => { sure.close(); flashInstall(); });
+$f("sure-backup").addEventListener("click", () => { sure.close(); document.getElementById("pbk-go").click(); });
+async function flashInstall() {
+  const go = $f("flash-go"), bar = $f("flash-bar");
+  go.disabled = true;
+  let midi;
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (e) { fsay(FLASH_ERR.denied); go.disabled = false; return; }
+  flashWriting = true;
+  const pct = (w, a) => `${w} ${Math.round(bar.value)}%`;
+  try {
+    const up = new Updater(midi, flog);
+    const total = 74 + 1167;
+    const step = (k, a) => {
+      if (k !== "verify" && k !== "write") flog(`${k} ${a ?? ""}`);   // verify / write come 1000+ times: the status line shows them in place
+      if (k === "start") { fsay("Starting."); try { if (window.fm1Counted) window.fm1Counted(FLASH_META.pkg); } catch (e) {} }   // one more install in the counter (the release file is asked for once, so GitHub counts it too)
+      if (k === "verify") { bar.value = (a / total) * 100; fsay(pct("Verifying")); }
+      if (k === "loader") fsay("Switching to update mode.");
+      if (k === "write") { bar.value = ((74 + a) / total) * 100; fsay(pct("Writing")); }
+      if (k === "reboot") fsay("Restarting.");
+      if (k === "done") { bar.value = 100; fsay("Done. FM1 Tonic is on your FM-1."); }
+    };
+    const ota = await up.find((id) => /^ota-/i.test(id.model));
+    if (ota) {
+      ota.link.close();
+      fsay((await up.resume(flashImage, step)) ? "Done. FM1 Tonic is on your FM-1." : "Stopped. Replug the USB cable and press Install again.");
+    } else {
+      await up.install(flashImage, FLASH_META.product, step);
+    }
+  } catch (e) {
+    if (e && e.code && FLASH_ERR[e.code]) fsay(FLASH_ERR[e.code] + (e.code === "mismatch" ? (e.detail || "") : ""));
+    else fsay("Error: " + (e && e.message));
+    flog(String((e && e.stack) || e));
+  }
+  flashWriting = false;
+  go.disabled = !flashImage;
+}
+</script>
+<script type="module">
+const NS = "http://www.w3.org/2000/svg";
+const BTN = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, "OCT-": 12, "OCT+": 13 };
+const ENC = { SELECT: 0, ALGORITHM: 1, PRESETS: 2, KNOB1: 3, KNOB2: 4, KNOB3: 5, KNOB4: 6 };
+const WHITE_K = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26];
+const BLACK_K = [1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25];
+const BLACK_AFTER = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14];
+const BODY = "#1d1d1f", TRAY = "#141415", KNOB = "#2a2a2d", BTNC = "#2a2a2d", EDGE = "#3a3a3e", LABEL = "#d6d6d8";   // the FM1 Tonic webapp's panel colours
+const DOT = "'DotGothic16', monospace";
+const STORE_KEY = "x0x-emu-store", PREFS_KEY = "x0x-emu-prefs";
+// what each control does (the manual's panel drawing), for its description
+const DOES = { MASTER: "Volume.", SELECT: "Page (on SEQ and ARP: the track).", PRESETS: "Pattern.", ALGORITHM: "Second page (on SEQ and ARP: the step page).", KNOB: "One of the page's four values.",
+  "OCT-": "16 steps back.", "OCT+": "16 steps forward.", FX: "Mix, EQ, distort; again: sends.", SEL: "List all.", ENV: "Hold: accent.", LFO: "Mixer.",
+  EDIT: "Noise envelope.", GLO: "Mixer; again: settings.", HOME: "Mix 2; again: perform.", SAVE: "Save; hold: copy.", ARP: "Keyboard.", SEQ: "Steps.",
+  PLAY: "Play and stop.", REC: "Record." };
+const TRACKS = ["bass drum", "snare", "low tom", "mid tom", "high tom", "rimshot", "clap", "closed hat", "open hat", "crash", "ride"];
+const SPOKEN = { "OCT-": "OCT minus", "OCT+": "OCT plus" };
+
+const $ = (id) => document.getElementById(id);
+const prefs = (() => { try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch { return {}; } })();
+const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* private window */ } };
+
+const svg = $("panel");
+function el(tag, attrs, parent = svg) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, size, fill = "#202020", weight = 700) {
+  const t = el("text", { x, y, "text-anchor": "middle", "font-family": "Arial, Helvetica, sans-serif", "font-size": size, "font-weight": weight,
+                         fill, class: "btn", "pointer-events": "none" }, parent);
+  t.textContent = s;
+  return t;
+}
+
+// ---------------------------------------------------------------- the panel (a picture: the controls are over it)
+// wip391: drawn like the manual's panel (docs/img/fm1-tonic-panel.svg): same grey body, same coloured buttons and keys
+// with their names, same labels. viewBox 1000 x 700.
+const defs = el("defs", {});
+// R-2 (wip1095): the panel has the REAL unit's shape (1000 x 590, a wide body with big round corners, the screen left of the middle, the 12 buttons
+// in a dark tray top right, the 27 rubber keys in a long dark tray) and its look: grey body, light blue arcs / dots / stripes, black knobs, dark
+// rubber buttons and keys. PAINT ONLY: same names, labels, ids, classes (.ctl .btnface .glow .keyface .slit), the 49 controls; only the places moved.
+const grad = (id, stops, radial) => { const g = el(radial ? "radialGradient" : "linearGradient", radial ? { id, cx: .38, cy: .32, r: .8 } : { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs); stops.forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, g)); };
+grad("bodyg", [[0, "#cfd0cf"], [1, "#b2b3b2"]]);                          // the grey of the body (kept id)
+grad("knobg", [[0, "#4a4a4c"], [.55, "#161617"], [1, "#050505"]], true);   // black knob, lit from the top left (kept id)
+const hg = el("radialGradient", { id: "halog", cx: .5, cy: .5, r: .5 }, defs);   // the recess round each knob
+el("stop", { offset: .6, "stop-color": "#a6a7a6" }, hg); el("stop", { offset: 1, "stop-color": "#8c8d8c" }, hg);
+grad("rubg", [[0, "#4d5056"], [1, "#2c2e33"]]);                            // rubber keys
+grad("btng", [[0, "#4b4e55"], [1, "#2d2f34"]]);                            // buttons
+const bclip = el("clipPath", { id: "bodyclip" }, defs);
+el("rect", { x: 8, y: 8, width: 984, height: 550, rx: 48 }, bclip);
+el("rect", { x: 6, y: 12, width: 988, height: 554, rx: 52, fill: "#000", opacity: .14 });      // the soft shadow under the body
+el("rect", { x: 4, y: 4, width: 992, height: 558, rx: 52, fill: "#dcdddc" });                   // the light rim
+el("rect", { x: 8, y: 8, width: 984, height: 550, rx: 48, fill: "url(#bodyg)" });
+const art = el("g", { "clip-path": "url(#bodyclip)", "pointer-events": "none" });
+[[30, 450, 46, .5], [985, 500, 48, .5]].forEach(([cx, cy, r, o]) => el("circle", { cx, cy, r, fill: "#9fb3c8", opacity: o }, art));
+const stripe = (x1, y1, x2, y2) => el("line", { x1, y1, x2, y2, stroke: "#7ea2cb", "stroke-width": 4, opacity: .9 }, art);
+for (let i = 0; i < 4; i++) { stripe(12 + 8 * i, 40, 40 + 8 * i, 12); stripe(944 + 8 * i, 12, 972 + 8 * i, 40); }
+for (let i = 0; i < 3; i++) stripe(14 + 9 * i, 552, 42 + 9 * i, 530);
+for (let i = 0; i < 7; i++) el("circle", { cx: 26, cy: 70 + 15 * i, r: 3.2, fill: "#5aa9e6", opacity: i % 3 === 1 ? .45 : .95 }, art);
+for (let i = 0; i < 14; i++) el("circle", { cx: 974, cy: 70 + 18 * i, r: 3.2, fill: "#5aa9e6", opacity: i % 4 === 1 ? .45 : .8 }, art);
+el("line", { x1: 524, y1: 138, x2: 918, y2: 138, stroke: "#6bb8ec", "stroke-width": 1.6, opacity: .75 }, art);   // the thin blue line under the 4 right knobs
+const TR2 = "#2c2e32";
+el("rect", { x: 55, y: 236, width: 172, height: 48, rx: 12, fill: TR2 });             // OCT tray
+el("rect", { x: 521, y: 158, width: 396, height: 130, rx: 16, fill: TR2 });           // button tray
+el("rect", { x: 261, y: 41, width: 238, height: 233, rx: 33, fill: "#0b0b0c" });      // the black screen frame
+el("rect", { x: 265, y: 45, width: 230, height: 225, rx: 29, fill: "none", stroke: "#3a3a3d", "stroke-width": 2, "pointer-events": "none" });
+{ // wip1102: FM1 TONIC written on the plastic, above the screen frame
+  const tt = el("text", { id: "fm1-brand", x: 380, y: 33, "text-anchor": "middle", "font-family": "Arial, Helvetica, sans-serif", "font-size": 20, "font-weight": 800, "letter-spacing": 1, "pointer-events": "none" });
+  const a = el("tspan", { fill: "#3d6f9e" }, tt); a.textContent = "FM1"; const b = el("tspan", { fill: "#2f2f2f", dx: 6 }, tt); b.textContent = "TONIC";
+}
+const knobs = {};
+function knob(x, y, r, label, role, sub, below) {
+  const g = el("g", { class: "ctl knob" }), R = r + 10, dx = R * .9397, dy = R * .342;
+  const arc = `M ${x - dx} ${y - dy} A ${R} ${R} 0 0 1 ${x + dx} ${y - dy}`;
+  el("path", { d: arc, fill: "none", stroke: "#8fd0f5", "stroke-width": 6, "stroke-linecap": "round", opacity: .35 }, g);   // the blue arc: glow + line
+  el("path", { d: arc, fill: "none", stroke: "#4fb3ea", "stroke-width": 2.4, "stroke-linecap": "round" }, g);
+  el("circle", { cx: x, cy: y, r: r + 6, fill: "url(#halog)" }, g);
+  el("circle", { cx: x, cy: y, r, fill: "url(#knobg)", stroke: "#0d0d0e", "stroke-width": 1.5 }, g);
+  el("circle", { cx: x, cy: y, r: r * .72, fill: "none", stroke: "#2b2b2d", "stroke-width": 1.2 }, g);
+  const ind = el("line", { x1: x, y1: y, x2: x, y2: y - r * 0.8, stroke: "#7cc8f4", "stroke-width": 3.4, "stroke-linecap": "round" }, g);   // the pointer (the code rotates this line)
+  const ny = below ? y + r + 18 : y - r - 32, sy = below ? y + r + 30 : y - r - 20;
+  text(g, x, ny, label.replace(/^KNOB(\d)$/, "KNOB $1"), 13, "#26282b", 700);
+  text(g, x, sy, sub, 8.8, "#444a52", 600);
+  const hitEl = el("circle", { cx: x, cy: y, r: r + 12, fill: "transparent" }, g);
+  knobs[label] = { g, ind, x, y, angle: 0, role, label, hitEl };
+  return knobs[label];
+}
+knob(97, 92, 24, "MASTER", "master", "VOLUME");
+knob(197, 92, 24, "SELECT", ENC.SELECT, "PAGE / TRACK");
+knob(97, 176, 24, "PRESETS", ENC.PRESETS, "PRESET (30)", true);
+knob(197, 176, 24, "ALGORITHM", ENC.ALGORITHM, "2nd PAGE / STEP PAGE", true);
+for (let i = 0; i < 4; i++) knob(563 + i * 108, 92, 22, `KNOB${i + 1}`, ENC[`KNOB${i + 1}`], `VALUE ${i + 1}`);
+
+const buttons = {};
+// a lit / dim control gets a veil of its own colour over the dark face (.glow); text is drawn after it
+function glow(g, x, y, w, h, rx, color = "#fff") { el("rect", { x, y, width: w, height: h, rx, fill: color, class: "glow", "pointer-events": "none" }, g); }
+function button(x, y, w, h, label, face, lines, size = 10.6, sub = label, subSize = 9) {
+  const g = el("g", { class: "ctl" + (label === "REC" ? " rec" : "") });
+  el("rect", { x, y: y + 2, width: w, height: h, rx: 10, fill: "#16171a", opacity: .6, "pointer-events": "none" }, g);   // the shadow under the rubber
+  el("rect", { x, y, width: w, height: h, rx: 10, fill: "url(#btng)", stroke: face[1], "stroke-width": 1.6, class: "btnface" }, g);   // dark face, the group colour as a thin edge
+  el("rect", { x: x + 3, y: y + 2, width: w - 6, height: h * .36, rx: 8, fill: "#fff", opacity: .07, "pointer-events": "none" }, g);
+  glow(g, x, y, w, h, 10, face[1]);
+  const cx = x + w / 2;
+  if (lines.length === 2) { text(g, cx, y + 18, lines[0], size, "#fff"); text(g, cx, y + 30, lines[1], size, "#fff"); }
+  else text(g, cx, y + 26, lines[0], size, "#fff");
+  text(g, cx, y + h - 7, sub, subSize, face[1], 700);
+  buttons[label] = { g, bit: BTN[label], label };
+}
+const TEAL = ["#1d6b73", "#45b3bd"], BLUE = ["#2b4a8c", "#6f93e0"], PURPLE = ["#6a3a8c", "#b080d8"], GREYB = ["#4a4f5c", "#8a90a0"],
+      BROWN = ["#8a5a12", "#d9a040"], GREEN = ["#2a7d32", "#5cc464"], REDB = ["#a32a24", "#ff6a60"];
+const ROW1 = [["FX", TEAL, ["MIX /", "SENDS"]], ["SEL", BLUE, ["PITCH", "MOD"]], ["ENV", BLUE, ["OSCILLATOR"], 7.6],
+              ["LFO", BLUE, ["NOISE"]], ["EDIT", BLUE, ["NOISE", "ENV"]], ["GLO", PURPLE, ["MASTER /", "MIXER"], 9.4]];
+const ROW2 = [["HOME", TEAL, ["MIX 2 /", "PERFORM"]], ["SAVE", GREYB, ["SAVE"]], ["ARP", BROWN, ["KEYBOARD"], 9.2],
+              ["SEQ", BROWN, ["STEPS"]], ["PLAY", GREEN, ["PLAY /", "STOP"]], ["REC", REDB, ["RECORD"]]];
+ROW1.forEach(([n, f, l, sz], i) => button(529 + i * 64, 164, 60, 56, n, f, l, sz));
+ROW2.forEach(([n, f, l, sz], i) => button(529 + i * 64, 226, 60, 56, n, f, l, sz));
+for (const [n, x, top] of [["OCT-", 62, "NO / DOWN"], ["OCT+", 144, "YES / UP"]]) {      // the two small buttons: dark, two lines
+  const g = el("g", { class: "ctl" });
+  el("rect", { x, y: 242, width: 76, height: 36, rx: 9, fill: "url(#btng)", stroke: "#5a5d64", "stroke-width": 1.4, class: "btnface" }, g);
+  glow(g, x, 242, 76, 36, 9);
+  text(g, x + 38, 257, top, 11, "#fff"); text(g, x + 38, 270, n, 9, "#aeb4bf", 600);
+  buttons[n] = { g, bit: BTN[n], label: n };
+}
+// the colour key, one line along the bottom of the body (the colours of the button edges)
+const leg = el("g", { "font-family": "Arial, Helvetica, sans-serif", "font-size": 13, "font-weight": 700, fill: "#26282b" });
+for (const [x, c, t] of [[84, BLUE[1], "SOUND OF THE TRACK"], [276, TEAL[1], "MIX AND EFFECTS"], [438, PURPLE[1], "GLOBAL"], [536, BROWN[1], "SEQUENCER"]]) {
+  el("rect", { x, y: 538, width: 14, height: 14, rx: 3, fill: c }, leg);
+  const t2 = el("text", { x: x + 20, y: 549.5 }, leg); t2.textContent = t;
+}
+
+const keys = [];
+// black keys: TRACK 1 to 8, ACCENT, FILL, FUNC (the manual's colours: now the thin edge + the slot of each key)
+const BKEY = [...Array(8).fill(["#3b82d6", "#8dbcf0"]), ["#1c3f9a", "#6f8fe0"], ["#e0b000", "#ffe066"], ["#c0281c", "#ff8a80"]];
+(function keybed(x0, y0, w) {
+  el("rect", { x: x0, y: y0, width: w, height: 233, rx: 22, fill: TR2 });   // the long dark tray: two rows of keys, the numbers and the writing under them
+  const pitch = (w - 24) / 16, kw = pitch * 0.8, sw = Math.max(3, kw * 0.14);
+  const key = (x, top, kh, cls, edge, veil) => {
+    const g = el("g", { class: "ctl" });
+    el("rect", { x: x - kw / 2, y: top + 2, width: kw, height: kh, rx: kw / 2, fill: "#16171a", opacity: .6, "pointer-events": "none" }, g);
+    el("rect", { x: x - kw / 2, y: top, width: kw, height: kh, rx: kw / 2, fill: "url(#rubg)", stroke: edge, "stroke-width": 1.6, class: "keyface " + cls }, g);
+    if (cls !== "white") glow(g, x - kw / 2, top, kw, kh, kw / 2, veil);   // (a white key has no veil: only its slot lights)
+    return g;
+  };
+  for (let i = 0; i < 16; i++) {
+    const x = x0 + 12 + (i + 0.5) * pitch, g = key(x, 400, 80, "white", "#17181b");
+    el("rect", { x: x - sw / 2, y: 400 + kw * 0.4, width: sw, height: 80 - kw * 0.8, rx: sw / 2, class: "slit" }, g);   // the LED: the slot of the key
+    text(svg, x, 498, String(i + 1), 15, "#fff", 700);
+    keys[WHITE_K[i]] = { g, label: `White key ${i + 1}`, does: `Step ${i + 1} (on HOME, pattern ${i + 1}).` };
+  }
+  BLACK_AFTER.forEach((a, k) => {
+    const x = x0 + 12 + (a + 1) * pitch, top = 306, g = key(x, top, 82, "black", BKEY[k][1], BKEY[k][1]);
+    el("rect", { x: x - sw / 2, y: top + 9, width: sw, height: 17, rx: sw / 2, fill: BKEY[k][0] }, g);   // the coloured slot
+    if (k < 8) { text(g, x, top + 45, "TRACK", 9.5, "#d6dae2"); text(g, x, top + 72, String(k + 1), 26, "#fff"); }
+    else if (k === 8) text(g, x, top + 50, "ACCENT", 9.2, "#fff");
+    else text(g, x, top + 51, k === 9 ? "FILL" : "FUNC", 12, "#fff");
+    keys[BLACK_K[k]] = { g, label: `Black key ${k + 1}`, does: `Drum track ${k + 1}, ${TRACKS[k]}; on the break, slice ${k + 1}.` };
+  });
+})(44, 297, 912);
+// a thin light line around the white keys, their numbers and the label (inside it): one label for all 16 keys
+el("rect", { x: 52, y: 393, width: 896, height: 131, rx: 12, fill: "none", stroke: "#8c919b", "stroke-width": 1.5 });
+text(svg, 500, 516, "WHITE KEYS = TRIGS / PATTERNS", 14, "#cfd3da", 700);
+
+// ---------------------------------------------------------------- the controls
+// The drawing is only a picture (pointer-events: none). Each control gets an invisible HTML control over it, in
+// reading order: a knob a slider (MASTER) or a button you turn (the endless ones), a button or key a <button>.
+// Browsers (iOS Safari above all) honour touch-action and touchstart on HTML elements but not on SVG ones, so
+// the controls keep their touches while a finger anywhere else on the device scrolls the page natively.
+const device = $("device"), controls = $("controls"), descs = $("descs");
+const HOW = {
+  enc: "Endless knob: turn it with the arrow keys, faster with Page Up and Page Down.",
+  btn: "Space or Enter presses it for as long as you hold the key. Shift+Space keeps it held down until you press it again.",
+  key: "Space or Enter presses it for as long as you hold the key.",
+};
+for (const [id, t] of Object.entries(HOW)) { const d = document.createElement("span"); d.id = "how-" + id; d.textContent = t; descs.append(d); }
+let nDesc = 0;
+function hit(c, kind, name, does) {
+  const b = (c.hitEl || c.g).getBBox(), d = document.createElement(kind === "knob" ? "div" : "button");
+  d.className = "hit" + (kind === "knob" ? " knob" : "");
+  Object.assign(d.style, { left: `${b.x / 10}%`, top: `${b.y / 5.9}%`, width: `${b.width / 10}%`, height: `${b.height / 5.9}%` });
+  if (kind !== "knob") d.type = "button";
+  const own = document.createElement("span");
+  own.id = `does-${nDesc++}`;
+  own.textContent = does;
+  descs.append(own);
+  d.setAttribute("aria-label", name);
+  if (kind === "knob" && c.role === "master") {
+    Object.assign(d, { tabIndex: 0 });
+    d.setAttribute("role", "slider");
+    d.setAttribute("aria-valuemin", "0");
+    d.setAttribute("aria-valuemax", "100");
+    d.setAttribute("aria-describedby", own.id);
+  } else if (kind === "knob") {
+    d.tabIndex = 0;
+    d.setAttribute("role", "button");
+    d.setAttribute("aria-describedby", `${own.id} how-enc`);
+  } else {
+    d.setAttribute("aria-describedby", `${own.id} how-${kind}`);
+  }
+  d.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+  controls.append(d);
+  c.hit = d;
+  c.name = name;
+}
+for (const n of ["MASTER", "SELECT", "PRESETS", "ALGORITHM"]) hit(knobs[n], "knob", n, DOES[n]);
+for (const n of ["OCT-", "OCT+"]) hit(buttons[n], "btn", SPOKEN[n], DOES[n]);
+for (let i = 1; i <= 4; i++) hit(knobs[`KNOB${i}`], "knob", `KNOB ${i}`, DOES.KNOB);
+for (const n of [...ROW1, ...ROW2].map((r) => r[0])) hit(buttons[n], "btn", n, DOES[n]);
+for (const k of BLACK_K) hit(keys[k], "key", keys[k].label, keys[k].does);
+for (const k of WHITE_K) hit(keys[k], "key", keys[k].label, keys[k].does);
+
+// a control's name says its light: "PLAY, lit", "White key 5, dim"; a latched button "held down"
+function nameOf(c) { return c.name + (c.lit === 2 ? ", lit" : c.lit === 1 ? ", dim" : "") + (c.latched ? ", held down" : ""); }
+function setState(c, lit, latched = false) {
+  if (c.lit === lit && !!c.latched === latched) return;
+  c.lit = lit;
+  c.latched = latched;
+  c.hit.setAttribute("aria-label", nameOf(c));
+}
+
+// ---------------------------------------------------------------- state and input
+let ac0 = null, node = null, gain = null, btnMask = 0, keyMask = 0, latched = 0, latchedKeys = 0, master = 2800;
+const btnHeldBy = new Map(), keyHeldBy = new Map();      // pointer / key id -> bit
+let pendingTnp = null;   // wip520: a pasted preset waiting for the emulator to be switched on
+function send(m) { if (node) node.port.postMessage(m); }
+let litButtons = 0;
+let clrSeen = false;
+function syncButtons() {
+  let m = latched;
+  for (const b of btnHeldBy.values()) m |= 1 << b;
+  if (m !== btnMask) { btnMask = m; send({ type: "buttons", mask: m }); }
+  if (!clrSeen && (m & (1 << BTN.PLAY))) { clrSeen = true; const c = $("clrpat"); if (c) { c.classList.add("on", "blink"); } }   // wip515: first PLAY press shows Clear pattern
+  for (const b of Object.values(buttons)) {
+    b.g.classList.toggle("held", !!(m & (1 << b.bit)));
+    b.g.classList.toggle("latched", !!(latched & (1 << b.bit)));
+    b.hit.classList.toggle("latched", !!(latched & (1 << b.bit)));
+    setState(b, litButtons & (1 << b.bit) ? 2 : 0, !!(latched & (1 << b.bit)));
+  }
+}
+function syncKeys() {
+  let m = latchedKeys;
+  for (const k of keyHeldBy.values()) m |= 1 << k;
+  if (m !== keyMask) { keyMask = m; send({ type: "keys", mask: m }); }
+  keys.forEach((k, i) => k.g.classList.toggle("held", !!(m & (1 << i))));
+}
+// a press from a screen reader or a click without a pointer (no keydown, no pointerdown): a short tap
+function tap(map, id, bit, sync) {
+  map.set(id, bit);
+  sync();
+  setTimeout(() => { map.delete(id); sync(); }, 120);
+}
+const pointerAt = { t: -1e9 }, keyAt = { t: -1e9 };
+
+for (const b of Object.values(buttons)) {
+  b.hit.addEventListener("contextmenu", (e) => e.preventDefault());
+  b.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    b.hit.focus({ preventScroll: true });
+    pointerAt.t = performance.now();
+    shiftCancel();
+    if (e.shiftKey || e.button === 2) { latched ^= 1 << b.bit; syncButtons(); return; }
+    if (latched & (1 << b.bit)) { latched &= ~(1 << b.bit); syncButtons(); return; }
+    b.hit.setPointerCapture(e.pointerId);
+    btnHeldBy.set("p" + e.pointerId, b.bit);
+    syncButtons();
+  });
+  b.hit.addEventListener("click", () => {
+    const now = performance.now();
+    if (now - pointerAt.t < 800 || now - keyAt.t < 800) return;
+    if (latched & (1 << b.bit)) { latched &= ~(1 << b.bit); syncButtons(); return; }
+    tap(btnHeldBy, "c" + b.bit, b.bit, syncButtons);
+  });
+}
+keys.forEach((k, i) => {
+  k.hit.addEventListener("contextmenu", (e) => e.preventDefault());
+  k.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    k.hit.focus({ preventScroll: true });
+    pointerAt.t = performance.now();
+    if (e.shiftKey || e.button === 2) { latchedKeys ^= 1 << i; syncKeys(); return; }   // Shift-click: held until pressed again
+    if (latchedKeys & (1 << i)) { latchedKeys &= ~(1 << i); syncKeys(); return; }
+    k.hit.setPointerCapture(e.pointerId);
+    keyHeldBy.set("p" + e.pointerId, i);
+    syncKeys();
+  });
+  k.hit.addEventListener("click", () => {
+    const now = performance.now();
+    if (now - pointerAt.t < 800 || now - keyAt.t < 800) return;
+    if (latchedKeys & (1 << i)) { latchedKeys &= ~(1 << i); syncKeys(); return; }
+    tap(keyHeldBy, "c" + i, i, syncKeys);
+  });
+});
+// wip521: Clear pattern (WEB ONLY): one press clears the playing pattern at once, no question, and song mode goes off, so the
+// panel stays on the empty pattern (the wasm export web_clear_pattern, through the worklet). The device itself still asks (FUNC + PLAY).
+(function clearPatternButton() {
+  const b = $("clrpat"); if (!b) return;
+  let back = 0;
+  b.addEventListener("click", () => {
+    b.classList.remove("blink");
+    send({ type: "clearpat" });
+    b.textContent = "Pattern cleared";
+    clearTimeout(back); back = setTimeout(() => { b.textContent = "Clear pattern"; }, 1800);
+  });
+})();
+
+function pointerUp(e) {
+  const id = "p" + e.pointerId;
+  if (btnHeldBy.delete(id)) syncButtons();
+  if (keyHeldBy.delete(id)) syncKeys();
+}
+device.addEventListener("pointerup", pointerUp);
+device.addEventListener("pointercancel", pointerUp);
+device.addEventListener("lostpointercapture", pointerUp);
+device.addEventListener("pointerdown", (e) => { if (e.target === device || e.target === controls) device.focus({ preventScroll: true }); });
+
+function drawKnob(k) {
+  k.ind.setAttribute("transform", `rotate(${k.angle} ${k.x} ${k.y})`);
+}
+function masterValue(k) {
+  const pct = Math.round(master * 100 / 4096);
+  k.hit.setAttribute("aria-valuenow", String(pct));
+  k.hit.setAttribute("aria-valuetext", `${pct} percent`);
+}
+function turn(k, n) {
+  if (!n) return;
+  if (k.role === "master") {
+    master = Math.max(0, Math.min(4096, master + n * 64));
+    k.angle = -135 + 270 * master / 4096;
+    masterValue(k);
+    send({ type: "master", value: master });
+  } else {
+    k.angle = (k.angle + n * 18) % 360;
+    send({ type: "enc", role: k.role, n });
+  }
+  drawKnob(k);
+}
+for (const k of Object.values(knobs)) {
+  if (k.role === "master") { k.angle = -135 + 270 * master / 4096; drawKnob(k); masterValue(k); }
+  // wip448b: in the turned full screen (upright phone) panel-up is screen-right
+  const dragPos = (e) => (document.querySelector(".devicebox.app") && matchMedia("(orientation: portrait)").matches ? -e.clientX : e.clientY);
+  let drag = null, wheel = 0;
+  k.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    k.hit.focus({ preventScroll: true });
+    k.hit.setPointerCapture(e.pointerId);
+    drag = { y: dragPos(e), acc: 0 };
+  });
+  k.hit.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    drag.acc += drag.y - dragPos(e);
+    drag.y = dragPos(e);
+    const step = k.role === "master" ? 3 : 7;
+    const n = Math.trunc(drag.acc / step);
+    if (n) { drag.acc -= n * step; turn(k, n); }
+  });
+  const end = () => { drag = null; };
+  k.hit.addEventListener("pointerup", end);
+  k.hit.addEventListener("pointercancel", end);
+  k.hit.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    if (Math.abs(dy) >= 50) { turn(k, dy < 0 ? 1 : -1); wheel = 0; return; }   // a mouse wheel notch: one detent
+    wheel -= dy;                                                                   // a trackpad: by distance
+    const n = Math.trunc(wheel / 25);
+    if (n) { wheel -= n * 25; turn(k, n); }
+  }, { passive: false });
+  k.hit.addEventListener("keydown", (e) => {
+    const n = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 8, PageDown: -8 }[e.key] ??
+              (k.role === "master" ? { Home: -64, End: 64 }[e.key] : undefined);
+    if (n === undefined) return;
+    turn(k, n);
+    e.preventDefault();
+    e.stopPropagation();
+  });
+}
+
+// keyboard: a focused button or key is pressed with Space or Enter; the playing shortcuts work only while the FM-1
+// (the panel) has focus, and can be turned off. Shift is SEL, but only once something else is pressed with it or
+// after a moment: Shift+Tab moves back without pressing SEL.
+const KEYMAP = {};
+"qwertyui".split("").forEach((c, i) => KEYMAP["Key" + c.toUpperCase()] = { key: WHITE_K[i] });
+"asdfghjk".split("").forEach((c, i) => KEYMAP["Key" + c.toUpperCase()] = { key: WHITE_K[8 + i] });
+"1234567890".split("").forEach((c, i) => KEYMAP["Digit" + c] = { key: BLACK_K[i] });
+KEYMAP.Minus = { key: BLACK_K[10] };
+Object.assign(KEYMAP, { Space: { btn: BTN.PLAY }, Enter: { btn: BTN.REC }, Escape: { btn: BTN.HOME }, KeyZ: { btn: BTN["OCT-"] }, KeyX: { btn: BTN["OCT+"] },
+  KeyC: { btn: BTN.SEL }, KeyV: { btn: BTN.FX }, KeyB: { btn: BTN.ENV }, KeyN: { btn: BTN.LFO }, KeyM: { btn: BTN.EDIT },
+  Comma: { btn: BTN.GLO }, Period: { btn: BTN.SAVE }, Slash: { btn: BTN.SEQ } });
+const shortcuts = $("shortcuts");
+if (prefs.shortcuts === false) shortcuts.checked = false;
+shortcuts.addEventListener("change", () => { prefs.shortcuts = shortcuts.checked; savePrefs(); });
+const inPanel = () => device.contains(document.activeElement);
+let shift = null;                                  // {code, timer, down}
+function shiftCommit() {
+  if (!shift || shift.down) return;
+  clearTimeout(shift.timer);
+  shift.down = true;
+  btnHeldBy.set("k" + shift.code, BTN.SEL);
+  syncButtons();
+}
+function shiftCancel() {
+  if (!shift) return;
+  clearTimeout(shift.timer);
+  if (shift.down && btnHeldBy.delete("k" + shift.code)) syncButtons();
+  shift = null;
+}
+function controlOf(t) {
+  for (const b of Object.values(buttons)) if (b.hit === t) return { btn: b.bit };
+  const i = keys.findIndex((k) => k && k.hit === t);
+  return i >= 0 ? { key: i } : null;
+}
+addEventListener("keydown", (e) => {
+  if (!node || e.metaKey || e.ctrlKey || e.altKey || !inPanel()) return;
+  if (e.key === "Tab") { shiftCancel(); return; }
+  const own = (e.code === "Space" || e.code === "Enter" || e.code === "NumpadEnter") ? controlOf(e.target) : null;
+  if (own) {                                       // the focused button or key
+    e.preventDefault();
+    keyAt.t = performance.now();
+    if (e.repeat) return;
+    if (e.shiftKey) {                                // Shift+Space: held down until pressed again
+      if (own.btn !== undefined) latched ^= 1 << own.btn; else latchedKeys ^= 1 << own.key;
+      syncButtons(); syncKeys();
+      return;
+    }
+    shiftCommit();
+    downAt.set("k" + e.code, performance.now());
+    if (own.key !== undefined) { keyHeldBy.set("k" + e.code, own.key); syncKeys(); }
+    else if (latched & (1 << own.btn)) { latched &= ~(1 << own.btn); syncButtons(); }
+    else { btnHeldBy.set("k" + e.code, own.btn); syncButtons(); }
+    return;
+  }
+  if (!shortcuts.checked) return;
+  if (e.code === "ShiftLeft" || e.code === "ShiftRight") return;   // Shift is not a button: it holds down what is pressed with it
+  if (e.code === "ArrowUp" || e.code === "ArrowDown") { shiftCommit(); turn(knobs.SELECT, e.code === "ArrowUp" ? 1 : -1); e.preventDefault(); return; }
+  const m = KEYMAP[e.code];
+  if (!m) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (e.shiftKey) {                                 // Shift + a shortcut: held down until pressed again with Shift
+    if (m.key !== undefined) { latchedKeys ^= 1 << m.key; syncKeys(); }
+    else { latched ^= 1 << m.btn; syncButtons(); }
+    return;
+  }
+  if (m.key !== undefined && (latchedKeys & (1 << m.key))) { latchedKeys &= ~(1 << m.key); syncKeys(); return; }
+  if (m.btn !== undefined && (latched & (1 << m.btn))) { latched &= ~(1 << m.btn); syncButtons(); return; }
+  shiftCommit();
+  downAt.set("k" + e.code, performance.now());
+  if (m.key !== undefined) { keyHeldBy.set("k" + e.code, m.key); syncKeys(); }
+  else { btnHeldBy.set("k" + e.code, m.btn); syncButtons(); }
+});
+// a key let go at once (a screen reader's, or a fast typist's) is still held for 60 ms: the device reads its
+// inputs between audio blocks, and a press shorter than that would go unseen
+const downAt = new Map();
+function letGo(id) {
+  const wait = Math.max(0, 60 - (performance.now() - (downAt.get(id) || 0)));
+  downAt.delete(id);
+  setTimeout(() => {
+    if (keyHeldBy.delete(id)) syncKeys();
+    if (btnHeldBy.delete(id)) syncButtons();
+  }, wait);
+}
+addEventListener("keyup", (e) => {
+  if (shift && e.code === shift.code) {
+    if (!shift.down) {                              // Shift on its own, quickly: a SEL press
+      clearTimeout(shift.timer);
+      shift = null;
+      tap(btnHeldBy, "kshift", BTN.SEL, syncButtons);
+    } else shiftCancel();
+    return;
+  }
+  if (keyHeldBy.has("k" + e.code) || btnHeldBy.has("k" + e.code)) letGo("k" + e.code);
+  if (e.code === "Space" && controlOf(e.target)) e.preventDefault();
+});
+function letGoKeys() {
+  if (shift) { clearTimeout(shift.timer); shift = null; }
+  for (const id of [...btnHeldBy.keys()]) if (id[0] === "k") btnHeldBy.delete(id);
+  for (const id of [...keyHeldBy.keys()]) if (id[0] === "k") keyHeldBy.delete(id);
+  syncButtons(); syncKeys();
+}
+addEventListener("blur", letGoKeys);
+device.addEventListener("focusout", (e) => { if (!device.contains(e.relatedTarget)) letGoKeys(); });
+
+// ---------------------------------------------------------------- screen and lights
+const ctx = $("screen").getContext("2d");
+const img = ctx.createImageData(240, 240);
+function drawScreen(fb) {
+  const d = img.data;
+  for (let i = 0; i < 240 * 240; i++) {
+    const v = fb[i], p = ((v >> 8) | (v << 8)) & 0xFFFF;
+    d[i * 4] = ((p >> 11) & 31) * 255 / 31;
+    d[i * 4 + 1] = ((p >> 5) & 63) * 255 / 63;
+    d[i * 4 + 2] = (p & 31) * 255 / 31;
+    d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function drawLights(b, k, d = 0) {
+  litButtons = b;
+  for (const x of Object.values(buttons)) {
+    x.g.classList.toggle("lit", !!(b & (1 << x.bit)));
+    setState(x, b & (1 << x.bit) ? 2 : 0, !!(latched & (1 << x.bit)));
+  }
+  keys.forEach((x, i) => {
+    const lit = !!(k & (1 << i)), dim = !lit && !!(d & (1 << i));
+    x.g.classList.toggle("lit", lit);
+    x.g.classList.toggle("dim", dim);
+    setState(x, lit ? 2 : dim ? 1 : 0);
+  });
+}
+
+// ---------------------------------------------------------------- storage
+function loadStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"), out = {};
+    for (const [o, b64] of Object.entries(raw)) out[o] = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer;
+    return out;
+  } catch { return {}; }
+}
+function saveStore(store) {
+  try {
+    const raw = {};
+    for (const [o, u8] of Object.entries(store)) { let s = ""; for (const c of u8) s += String.fromCharCode(c); raw[o] = btoa(s); }
+    localStorage.setItem(STORE_KEY, JSON.stringify(raw));
+  } catch { /* storage unavailable: this session only */ }
+}
+
+// ---------------------------------------------------------------- switching on
+const status = $("status"), cpu = $("cpu");
+let muted = false;
+$("mute").addEventListener("click", () => {
+  muted = !muted;
+  $("mute").setAttribute("aria-pressed", String(muted));
+  if (gain) gain.gain.value = muted ? 0 : 1;
+});
+async function switchOn() {
+  const go = $("go");
+  go.disabled = true;
+  go.textContent = "Starting...";
+  $("alert").textContent = "";
+  try {
+    const ac = ac0 = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
+    const [wasm] = await Promise.all([fetch("x0x.wasm").then((r) => { if (!r.ok) throw new Error(`x0x.wasm: ${r.status}`); return r.arrayBuffer(); }),
+                                      ac.audioWorklet.addModule("worklet.js")]);
+    node = new AudioWorkletNode(ac, "x0x", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+    gain = ac.createGain();
+    gain.gain.value = muted ? 0 : 1;
+    node.connect(gain).connect(ac.destination);
+    const ready = new Promise((res) => {
+      node.port.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === "ready") { res(); if (pendingTnp) { send({ type: "preset", bytes: pendingTnp }); } }
+        else if (m.type === "preset") { const st = $("pb-status"); if (st && !prsBusy) st.textContent = m.rc === 0 ? "It is in the panel: play it. SEND TO FM1 TONIC puts it on your FM-1." : "The panel could not load it (code " + m.rc + "), but SEND TO FM1 TONIC still works."; }
+        else if (m.type === "hits") saveHits(m.voices);
+        else if (m.type === "frame") {
+          if (m.fb) drawScreen(m.fb);
+          drawLights(m.buttons, m.keys, m.dim);
+          window.x0xLast = m;
+          if (m.load !== undefined) cpu.textContent = `FM1 Tonic uses ${m.load}% of this computer's time`;
+          if (m.store) saveStore(m.store);
+        }
+      };
+    });
+    node.port.postMessage({ type: "load", wasm, store: loadStore(), master }, [wasm]);
+    await ready;
+    $("wavs").disabled = false;
+    await ac.resume();
+    $("start").hidden = true;
+    { const c = $("clrpat"); if (c && !clrSeen) { clrSeen = true; c.classList.add("on", "blink"); } }   // wip855: the red Clear pattern button shows as soon as the panel is switched on (it was only after the first PLAY press)
+    controls.inert = false;
+    device.focus({ preventScroll: true });          // the Switch on button is gone: the FM-1 has the focus
+    status.textContent = ac.sampleRate === 44100 ? "On." : `On (the browser runs audio at ${ac.sampleRate} Hz).`;
+    syncButtons(); syncKeys();
+  } catch (err) {
+    go.disabled = false;
+    go.textContent = "Switch on";
+    $("alert").textContent = "Could not start: " + (err && err.message || err) + ". Chrome, Edge, Firefox and Safari should all work.";
+  }
+}
+// Download the 8 voices: the device renders one dry hit of each voice from a copy of the sound playing now
+// (worklet "hits"); here the pieces become 16-bit stereo 44.1 kHz WAV files in one stored (uncompressed) zip.
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function wavBytes(pcm) {                            // pcm: interleaved Int16 stereo; the silent tail is cut (50 ms kept)
+  let n = pcm.length / 2;
+  while (n > 1 && pcm[2 * n - 2] === 0 && pcm[2 * n - 1] === 0) n--;
+  n = Math.min(pcm.length / 2, n + 2205);
+  const out = new Uint8Array(44 + n * 4), dv = new DataView(out.buffer);
+  const tag = (o, t) => { for (let i = 0; i < 4; i++) out[o + i] = t.charCodeAt(i); };
+  tag(0, "RIFF"); dv.setUint32(4, 36 + n * 4, true); tag(8, "WAVE"); tag(12, "fmt "); dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, 44100, true); dv.setUint32(28, 44100 * 4, true);
+  dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); tag(36, "data"); dv.setUint32(40, n * 4, true);
+  for (let i = 0; i < n * 2; i++) dv.setInt16(44 + 2 * i, pcm[i], true);
+  return out;
+}
+function zipStored(files) {                         // files: [{name, data: Uint8Array}]
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, f.data.length, true); lh.setUint32(22, f.data.length, true); lh.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(lh.buffer), nm, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, f.data.length, true); ch.setUint32(24, f.data.length, true);
+    ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), nm);
+    off += 30 + nm.length + f.data.length;
+  }
+  const csize = central.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, csize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+function saveHits(voices) {
+  const files = voices.map((pcm, v) => ({ name: `fm1-tonic-voice-${v + 1}.wav`, data: wavBytes(pcm) }));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(zipStored(files));
+  a.download = "fm1-tonic-8-voices.zip";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  $("wavs").disabled = false;
+  status.textContent = "Downloaded fm1-tonic-8-voices.zip: one hit of each voice.";
+}
+$("wavs").addEventListener("click", () => { $("wavs").disabled = true; send({ type: "hits" }); });
+// Receive the project from the FM-1 (PB, from the classic script above): its backup image holds the objects as the
+// firmware stored them (format word first), the same bytes this page keeps as its saved objects. They replace the
+// project kept in this browser (not OBJ_PANEL, which the image does not carry), then the page restarts, so the
+// firmware here boots from them.
+const RNOTE_KEY = "x0x-emu-note";
+try { const n = sessionStorage.getItem(RNOTE_KEY); if (n) { sessionStorage.removeItem(RNOTE_KEY); $("recv-status").textContent = n; } } catch {}
+let recvBusy = false;
+window.addEventListener("beforeunload", (e) => { if (recvBusy) { e.preventDefault(); e.returnValue = ""; } });
+$("recv-go").addEventListener("click", async () => {
+  if (recvBusy) return;
+  const st = $("recv-status"), bar = $("recv-bar"), btn = $("recv-go");
+  recvBusy = true; btn.disabled = true;
+  let dev = null;
+  try {
+    if (!navigator.requestMIDIAccess) throw new Error("This browser cannot do it. Open the page in Chrome or Edge.");
+    let access;
+    try { access = await navigator.requestMIDIAccess({ sysex: true }); }
+    catch { throw new Error("MIDI with SysEx was not allowed. Allow MIDI in the site settings (the address bar), then try again."); }
+    st.textContent = "Looking for FM1 Tonic on the FM-1.";
+    dev = await PB.find(access, (i, o) => new Link(i, o));
+    st.textContent = "Receiving the project from the FM-1.";
+    bar.hidden = false; bar.removeAttribute("value");
+    const { image, flags } = await PB.backup(dev.link, (n) => { st.textContent = `Receiving the project: ${n.toLocaleString("en")} bytes.`; });
+    const { objs } = PB.parse(image);
+    const store = {};
+    for (const [o, buf] of Object.entries(loadStore())) store[o] = new Uint8Array(buf);       // (what the image does not carry stays)
+    for (const { obj, data } of objs) { if (data.length) store[obj] = data.slice(); else delete store[obj]; }
+    if (ac0) { try { await ac0.close(); } catch {} }                                           // no write from the running device over it
+    saveStore(store);
+    try {
+      sessionStorage.setItem(RNOTE_KEY, "Received the project from the FM-1" + (flags & 1 ? " (it was playing: changes not saved yet on the FM-1 are not in it)" : "") + ". Press Switch on to play it.");
+    } catch {}
+    location.reload();
+  } catch (e) {
+    st.textContent = (e && e.message) || String(e);
+    bar.hidden = true;
+  } finally {
+    if (dev) dev.link.close();
+    recvBusy = false; btn.disabled = false;
+  }
+});
+// Back up my projects: the used places 1-30 from the FM-1 (PB.presets) into one stored zip, NN_name.tnp each.
+let pbkBusy = false, pbkDone = false, prsBusy = false;
+window.addEventListener("beforeunload", (e) => { if (pbkBusy) { e.preventDefault(); e.returnValue = ""; } });
+$("pbk-go").addEventListener("click", async () => {
+  if (pbkBusy || recvBusy) return;
+  const st = $("pbk-status"), bar = $("pbk-bar"), btn = $("pbk-go");
+  pbkBusy = true; btn.disabled = true;
+  let dev = null;
+  try {
+    if (!navigator.requestMIDIAccess) throw new Error("This browser cannot do it. Open the page in Chrome or Edge.");
+    let access;
+    try { access = await navigator.requestMIDIAccess({ sysex: true }); }
+    catch { throw new Error("MIDI with SysEx was not allowed. Allow MIDI in the site settings (the address bar), then try again."); }
+    st.textContent = "Looking for FM1 Tonic on the FM-1.";
+    dev = await PB.find(access, (i, o) => new Link(i, o));
+    bar.hidden = false; bar.removeAttribute("value");
+    st.textContent = "Asking the FM-1 which slots hold a preset.";
+    const list = await PB.presets(dev.link, (n, total) => {
+      st.textContent = total ? `Receiving presets: ${n} of ${total}.` : "";
+      if (total) { bar.max = total; bar.value = n; }
+    });
+    if (!list.length) { st.textContent = "No presets saved in places 1-30 on this FM-1: nothing to back up."; return; }
+    const files = PB.presetBackupFiles(list);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(zipStored(files));
+    a.download = "fm1-tonic-presets.zip";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    pbkDone = true; window.fm1BackupDone = true;   // the Install question knows a backup was made
+    $("clr-go").disabled = false; $("clr-status").textContent = "A backup was downloaded: Clear all places is on. Check the zip first.";
+    st.textContent = `Downloaded fm1-tonic-presets.zip: ${list.length} preset${list.length === 1 ? "" : "s"} (places ${list.map((p) => p.number).join(", ")}), ${list.filter((p) => p.ext).length} with song and notes inside.`;
+  } catch (e) {
+    st.textContent = (e && e.message) || String(e);
+  } finally {
+    bar.hidden = true;
+    if (dev) dev.link.close();
+    pbkBusy = false; btn.disabled = false;
+  }
+});
+// Export my presets as .mtpreset (wip323): the used places 1-30 from the FM-1 (PB.presets / PB.presetGet), each turned into a .mtpreset
+// (PB.tnpToMtpreset) and saved as NN_name.mtpreset: all in one stored zip, or one slot as one file.
+(() => {
+  const sel = $("xmt-slot");
+  for (let n = 1; n <= 30; n++) sel.add(new Option(String(n).padStart(2, "0"), String(n)));
+  let busy = false;
+  function save(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+  const fileOf = (number, name) => `${String(number).padStart(2, "0")}_${name}.mtpreset`;
+  const textOf = (blob) => new TextEncoder().encode(PB.tnpToMtpreset(blob));
+  async function run(all) {
+    if (busy || pbkBusy || recvBusy || prsBusy) return;
+    const st = $("xmt-status"), bar = $("xmt-bar");
+    busy = true; $("xmt-all").disabled = $("xmt-one").disabled = true;
+    let dev = null;
+    try {
+      const slot = PB.slotOf(+sel.value);
+      const dev0 = await connectFm1(st); dev = dev0;
+      bar.hidden = false; bar.removeAttribute("value");
+      if (all) {
+        st.textContent = "Asking the FM-1 which places hold a preset.";
+        const list = await PB.presets(dev.link, (n, total) => {
+          st.textContent = total ? `Receiving presets: ${n} of ${total}.` : "";
+          if (total) { bar.max = total; bar.value = n; }
+        });
+        if (!list.length) { st.textContent = "No presets saved in places 1-30 on this FM-1: nothing to export."; return; }
+        const files = [], skipped = [];
+        for (const p of list) {
+          try { files.push({ name: fileOf(p.number, p.name), data: textOf(p.blob) }); }
+          catch (e) { skipped.push(`${p.number} (${(e && e.message) || e})`); }
+        }
+        if (!files.length) { st.textContent = "None of the presets could be converted: " + skipped.join("; ") + "."; return; }
+        save(zipStored(files), "fm1-tonic-mtpresets.zip");
+        st.textContent = `Downloaded fm1-tonic-mtpresets.zip: ${files.length} preset${files.length === 1 ? "" : "s"}.` +
+          (skipped.length ? ` Not converted: ${skipped.join("; ")}.` : "");
+      } else {
+        st.textContent = `Receiving place ${PB.placeNo(slot)}.`;
+        const blob = await PB.presetGet(dev.link, slot);
+        const name = fileOf(PB.placeNo(slot), PB.presetName(blob));
+        save(new Blob([textOf(blob)], { type: "text/plain" }), name);
+        st.textContent = `Downloaded ${name}.`;
+      }
+    } catch (e) {
+      st.textContent = (e && e.message) || String(e);
+    } finally {
+      bar.hidden = true;
+      if (dev) dev.link.close();
+      busy = false; $("xmt-all").disabled = $("xmt-one").disabled = false;
+    }
+  }
+  $("xmt-all").addEventListener("click", () => run(true));
+  $("xmt-one").addEventListener("click", () => run(false));
+})();
+// Restore my projects: a zip (or one .tnp) -> the slots named in the file names (PB.presetFiles), each put to the FM-1
+// (PB.presetPut), then the FM-1's list checked. Clear all places: only after a backup was downloaded on this page.
+let prsItems = [];
+async function connectFm1(st) {
+  if (!navigator.requestMIDIAccess) throw new Error("This browser cannot do it. Open the page in Chrome or Edge.");
+  let access;
+  try { access = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch { throw new Error("MIDI with SysEx was not allowed. Allow MIDI in the site settings (the address bar), then try again."); }
+  st.textContent = "Looking for FM1 Tonic on the FM-1.";
+  return PB.find(access, (i, o) => new Link(i, o));
+}
+
+function prsRender() {                          // one row per preset: its name, notes and a place menu (first empty, 1-30)
+  const box = $("prs-list");
+  box.textContent = ""; box.hidden = !prsItems.length;
+  for (const it of prsItems) {
+    const row = document.createElement("div"), lab = document.createElement("span"), sel = document.createElement("select");
+    lab.textContent = `${it.name}${it.notes && it.notes.length ? "  [" + it.notes.join("; ") + "]" : ""}  goes into place `;
+    sel.setAttribute("aria-label", `Place for ${it.name}`);
+    sel.add(new Option("first empty", "0"));
+    for (let n = 1; n <= 30; n++) sel.add(new Option(String(n).padStart(2, "0"), String(n)));
+    sel.value = String(it.sel || 0);
+    sel.addEventListener("change", () => { it.sel = +sel.value; prsRefresh(); });
+    row.append(lab, sel); box.append(row);
+  }
+}
+function prsRefresh() {
+  const seen = new Map();
+  for (const it of prsItems) if (it.sel) seen.set(it.sel, (seen.get(it.sel) || 0) + 1);
+  const dup = [...seen.entries()].filter(([, c]) => c > 1).map(([n]) => n);
+  $("prs-go").disabled = prsBusy || !prsItems.length || dup.length > 0;
+  if (dup.length) $("prs-status").textContent = `Two presets want place ${dup.join(", ")}. Choose a different place for one of them.`;
+}
+async function prsLoad(files, other) {
+  const st = $("prs-status");
+  if (other) other.value = "";
+  prsItems = []; st.textContent = ""; prsRender(); prsRefresh();
+  if (!files.length) return;
+  const skipped = [];
+  try {
+    for (const f of files) {
+      const r = await PB.presetFiles(f.name, new Uint8Array(await f.arrayBuffer()));
+      prsItems.push(...r.items); skipped.push(...r.skipped);
+    }
+    prsItems.sort((x, y) => (x.number || 99) - (y.number || 99) || x.file.localeCompare(y.file));
+    for (const it of prsItems) it.sel = it.number || 0;
+    if (prsItems.length > 30) { skipped.push(`${prsItems.length - 30} more presets than the 30 places`); prsItems = prsItems.slice(0, 30); }
+    const n = prsItems.length;
+    st.textContent = (n ? `${n} preset${n === 1 ? "" : "s"} ready. ` : "No presets found in that. ") + (skipped.length ? `Skipped: ${skipped.join("; ")}.` : "");
+  } catch (e) { st.textContent = (e && e.message) || String(e); }
+  prsRender(); prsRefresh();
+}
+// wip518: paste anywhere on the page (Ctrl+V / Cmd+V). Patternarium's Copy button gives the same text as a .mtpreset file: it is loaded like a dropped file
+// (first empty slot) and the bar with SEND TO FM1 TONIC appears. Text that is not a preset is ignored; typing in a field is left alone.
+function pbShow(on) { $("pastebar").hidden = !on; }
+document.addEventListener("paste", async (e) => {
+  const tg = e.target;
+  if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+  const t = (e.clipboardData && e.clipboardData.getData("text")) || "";
+  if (!/^\uFEFF?\s*MicroTonicPresetV3/i.test(t)) return;
+  e.preventDefault();
+  if (prsBusy) return;
+  $("prs-file").value = ""; $("prs-dir").value = "";
+  $("pb-status").textContent = "";
+  await prsLoad([new File([t.trim()], "pasted.mtpreset", { type: "text/plain" })], null);
+  const it = prsItems[0];
+  if (it) { pendingTnp = it.blob; if (node) send({ type: "preset", bytes: it.blob }); else $("pb-status").textContent = "Press Switch on: the preset goes into the panel."; $("pb-name").textContent = `Preset "${it.name}" is ready` + (it.notes && it.notes.length ? ` (${it.notes.join("; ")})` : ""); $("pb-send").disabled = false; pbShow(true); }
+  else { $("pb-name").textContent = "That preset could not be read"; $("pb-status").textContent = $("prs-status").textContent; $("pb-send").disabled = true; pbShow(true); }
+});
+$("pb-x").addEventListener("click", () => { if (!prsBusy) pbShow(false); });
+$("pb-send").addEventListener("click", () => $("prs-go").click());
+$("prs-file").addEventListener("change", () => prsLoad([...$("prs-file").files], $("prs-dir")));
+$("prs-dir").addEventListener("change", () => prsLoad([...$("prs-dir").files].filter((f) => !/^\./.test(f.name)), $("prs-file")));
+$("prs-go").addEventListener("click", async () => {
+  if (prsBusy || pbkBusy || recvBusy || !prsItems.length) return;
+  const mirror = (a, b, props) => { const o = {}; for (const k of props) Object.defineProperty(o, k, { get: () => a[k], set: (v) => { a[k] = v; b[k] = v; } }); return o; };
+  const st = mirror($("prs-status"), $("pb-status"), ["textContent"]), bar = mirror($("prs-bar"), $("pb-bar"), ["hidden", "max", "value"]), btn = $("prs-go");
+  const one = prsItems.length === 1, onlyEmpty = prsItems.every((it) => !it.sel);
+  $("pb-send").disabled = true;
+  const todo = prsItems.map((it) => ({ ...it, slot: it.sel ? PB.slotOf(it.sel) : -1 }));
+  prsBusy = true; btn.disabled = true; bar.hidden = false; bar.max = 100; bar.value = 0;
+  let dev = null, done = 0, ok = false;
+  try {
+    let filled = null;
+    if (todo.some((t) => t.slot < 0)) {          // files without a number take the first empty places of the FM-1 (place 1 first, then 2 ... 30)
+      dev = await connectFm1(st);
+      st.textContent = "Looking for empty places on the FM-1.";
+      filled = await PB.presetFilled(dev.link);
+      const taken = new Set(todo.filter((t) => t.slot >= 0).map((t) => t.slot));
+      const order = filled.places ? [...Array(8).keys()].map((i) => 32 + i).concat([...Array(22).keys()]) : [...Array(32).keys()];   // older firmware: no places 1-8
+      const free = order.filter((s) => !filled.main.has(s) && !taken.has(s));
+      const need = todo.filter((t) => t.slot < 0);
+      if (need.length > free.length) throw new Error(`${need.length} presets have no place number but the FM-1 has only ${free.length} empty place${free.length === 1 ? "" : "s"}. Name some files 01_..., 02_... to choose their places, or clear places first.`);
+      need.forEach((t, i) => { t.slot = free[i]; });
+    }
+    const names = todo.map((t) => PB.placeNo(t.slot)).join(", ");
+    if (!onlyEmpty && !confirm(`Write ${todo.length} preset${one ? "" : "s"} into place${one ? "" : "s"} ${names} of the FM-1? What is in ${one ? "that place" : "those places"} now (song and notes too) is replaced.`)) { st.textContent = "Cancelled. Nothing was written."; return; }
+    if (!dev) dev = await connectFm1(st);
+    if (!filled) filled = await PB.presetFilled(dev.link);
+    if (todo.some((t) => t.slot >= 32) && !filled.places) throw new Error("This FM-1's firmware has no places 1-8. Install FM1 Tonic again (above), or choose places 9-30.");
+    for (const t of todo) {
+      st.textContent = `Sending place ${PB.placeNo(t.slot)} (${t.name}): ${done} of ${todo.length} done.`;
+      const rc = await PB.restorePlace(dev.link, t.slot, t, (ev, pct) => { if (ev === "progress") bar.value = pct; }, filled.places);
+      if (rc) throw new Error(`Place ${PB.placeNo(t.slot)} (${t.name}) was not written: ${PB.PUT_ERRORS[rc] || "error " + rc}.${done ? ` ${done} place${done === 1 ? " was" : "s were"} written before.` : ""}`);
+      done++;
+    }
+    st.textContent = "Checking the FM-1's places.";
+    const after = await PB.presetFilled(dev.link);
+    const missing = todo.filter((t) => !after.main.has(t.slot) || (after.places && !!t.ext !== after.ext.has(t.slot)));
+    st.textContent = missing.length ? `Sent, but place${missing.length === 1 ? "" : "s"} ${missing.map((t) => PB.placeNo(t.slot)).join(", ")} did not show up right in the FM-1's list. Try again.`
+      : `Restored ${todo.length} preset${one ? "" : "s"} into place${one ? "" : "s"} ${names}` + (todo.some((t) => t.ext) ? ` (${todo.filter((t) => t.ext).length} with song and notes).` : ".");
+    ok = !missing.length;
+  } catch (e) { st.textContent = (e && e.message) || String(e); }
+  finally { bar.hidden = true; if (dev) dev.link.close(); prsBusy = false; prsRefresh(); $("pb-send").disabled = ok || !prsItems.length; }
+});
+let clrArmed = false;
+$("clr-go").addEventListener("click", async () => {
+  if (prsBusy || pbkBusy || recvBusy || !pbkDone) return;
+  const st = $("clr-status"), btn = $("clr-go");
+  if (!clrArmed) { clrArmed = true; btn.textContent = "Click again to clear all 30 places"; st.textContent = "This empties places 1-30 on the FM-1, songs and notes too."; return; }
+  clrArmed = false; btn.textContent = "Clear all places";
+  prsBusy = true; btn.disabled = true;
+  let dev = null;
+  try {
+    dev = await connectFm1(st);
+    const f = await PB.presetFilled(dev.link);
+    let n = 0;
+    for (const slot of [...f.main].sort((x, y) => PB.placeNo(x) - PB.placeNo(y))) {
+      st.textContent = `Clearing place ${PB.placeNo(slot)}.`;
+      await PB.presetErase(dev.link, slot);
+      n++;
+    }
+    for (const slot of f.ext) {                    // second spots (also of a place whose preset is gone)
+      st.textContent = `Clearing song and notes of place ${PB.placeNo(slot)}.`;
+      await PB.presetErase(dev.link, slot, true);
+    }
+    st.textContent = n || f.ext.size ? `Cleared ${n} place${n === 1 ? "" : "s"}. The FM-1 starts with a white canvas.` : "All places were empty already.";
+  } catch (e) { st.textContent = (e && e.message) || String(e); }
+  finally { if (dev) dev.link.close(); prsBusy = false; btn.disabled = !pbkDone; prsRefresh(); }
+});
+$("go").addEventListener("click", switchOn);
+$("reset").addEventListener("click", () => {
+  if ($("reset").dataset.armed) {
+    try { localStorage.removeItem(STORE_KEY); } catch {}
+    location.reload();
+  } else {
+    $("reset").dataset.armed = "1";
+    $("reset").textContent = "Click again to forget everything";
+  }
+});
+
+// ---- wip448: full screen only by the Full screen button (no auto start): native full screen + landscape lock, X / Esc / back leaves.
+(() => {
+  const box = document.getElementById("devicebox"), fsBtn = document.getElementById("fs"), x = document.getElementById("appx");
+  const on = () => box.classList.contains("app");
+  const enter = () => {
+    if (on()) return;
+    box.classList.add("app"); document.body.classList.add("appmode"); fsBtn.textContent = "Exit full screen"; scrollTo(0, 0);
+    // like YouTube: native full screen, then lock landscape (Android Chrome). iPhone Safari has neither: the CSS quarter turn (wip448b) does the same
+    const lock = () => { try { const o = screen.orientation; if (o && o.lock) o.lock("landscape").catch(() => {}); } catch (e) {} };
+    try { const r = box.requestFullscreen && box.requestFullscreen({ navigationUI: "hide" }); if (r && r.then) r.then(lock, () => {}); else lock(); } catch (e) {}
+  };
+  const leave = () => {
+    if (!on()) return;
+    box.classList.remove("app"); document.body.classList.remove("appmode"); fsBtn.textContent = "Full screen";
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+  };
+  fsBtn.addEventListener("click", () => (on() ? leave() : enter()));
+  x.addEventListener("click", leave);
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && on()) leave(); });   // the system back gesture / Esc leaves it too
+})();
+
+/* wip1126: header Tools menu */
+(function () {
+  const btn = document.getElementById("toolsbtn"), menu = document.getElementById("toolsmenu");
+  if (!btn || !menu) return;
+  function shut(back) { if (menu.hidden) return; menu.hidden = true; btn.setAttribute("aria-expanded", "false"); if (back) btn.focus(); }
+  function open() {
+    menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+    const r = btn.getBoundingClientRect();
+    menu.style.top = (r.bottom + 4) + "px";
+    menu.style.left = Math.max(6, Math.min(r.left, innerWidth - menu.offsetWidth - 6)) + "px";
+    menu.querySelector("a").focus();
+  }
+  btn.addEventListener("click", () => { menu.hidden ? open() : shut(false); });
+  menu.addEventListener("click", (e) => { if (e.target.closest("a")) shut(false); });
+  document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) shut(false); }, true);
+  document.addEventListener("keydown", (e) => {
+    if (menu.hidden) return;
+    if (e.key === "Escape") { e.stopPropagation(); shut(true); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault(); const L = [...menu.querySelectorAll("a")], i = L.indexOf(document.activeElement);
+      L[(i + (e.key === "ArrowDown" ? 1 : L.length - 1)) % L.length].focus();
+    }
+  }, true);
+  window.addEventListener("scroll", () => shut(false), true); window.addEventListener("resize", () => shut(false));
+})();
+</script>
+<script src="../fm1check.js"></script>
+</body>
+</html>
